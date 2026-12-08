@@ -1,0 +1,108 @@
+---
+/**
+ * /books/: every free book on one page (the five lesson books, the 42 hadith, the resource guides), why the
+ * books exist, and how to tell whether a saved book is the newest version. The banner above the header links
+ * here. Sizes come from the files in public/downloads, so a missing PDF fails the build instead of linking to
+ * a 404. The version date is BOOKS_VERSION, which is printed on every book's cover too.
+ */
+import PlainLayout from '../../layouts/PlainLayout.astro';
+import { getCollection } from 'astro:content';
+import { LEVEL_COPY } from '../../data/learn-copy';
+import { BOOK_LEVELS, bookLessons, bookPdfHref, bookPdfName } from '../../lib/lesson-book';
+import { BOOKS_VERSION, pdfSize, siteBookPdfHref, siteBookPdfName } from '../../lib/site-books';
+
+const lessons = await getCollection('lessons');
+const hadithCount = (await getCollection('hadith')).length;
+const guideCount = (await getCollection('resources')).length;
+
+interface Book { title: string; titleAr?: string; about: string; screen: { href: string; size: string }; print: { href: string; size: string } }
+
+const lessonBooks: Book[] = BOOK_LEVELS.map((level) => ({
+  title: `Level ${level}: ${LEVEL_COPY[level].title}`,
+  titleAr: LEVEL_COPY[level].titleAr,
+  about: `${LEVEL_COPY[level].blurb} ${bookLessons(lessons, level).length} lessons, with the answers to every question.`,
+  screen: { href: bookPdfHref(level), size: pdfSize(bookPdfName(level)) },
+  print: { href: bookPdfHref(level, 'print'), size: pdfSize(bookPdfName(level, 'print')) },
+}));
+
+const otherBooks: Book[] = [
+  {
+    title: 'Forty Hadith of al-Nawawi',
+    titleAr: 'الأربعون النووية',
+    about: `All ${hadithCount} hadith, each with the Arabic and every vowel mark, an English translation, and why every word is written the way it is.`,
+    screen: { href: siteBookPdfHref('forty-hadith'), size: pdfSize(siteBookPdfName('forty-hadith')) },
+    print: { href: siteBookPdfHref('forty-hadith', 'print'), size: pdfSize(siteBookPdfName('forty-hadith', 'print')) },
+  },
+  {
+    title: 'Resources',
+    about: `All ${guideCount} guides: case endings, pronouns, verb tables, the most common words, the root system and a glossary of grammar terms.`,
+    screen: { href: siteBookPdfHref('resources'), size: pdfSize(siteBookPdfName('resources')) },
+    print: { href: siteBookPdfHref('resources', 'print'), size: pdfSize(siteBookPdfName('resources', 'print')) },
+  },
+];
+
+const groups = [
+  { id: 'lessons', heading: 'The lessons', books: lessonBooks },
+  { id: 'more', heading: 'Hadith and resources', books: otherBooks },
+];
+---
+<PlainLayout
+  title="Free books"
+  description="Every lesson, the 42 hadith and the resource guides as free PDF books. Download them once, then read them with no internet, or print them."
+  path="/books/"
+  eyebrow="Books"
+  updated={BOOKS_VERSION}
+>
+  <h2>Why there are books</h2>
+  <p>I have been to countries where the internet does not always work. In villages and in the countryside it is often even harder. Many people who want to learn the Arabic of the Quran cannot keep a website open while they study.</p>
+  <p>So everything on this site is also here as a book, and every book is free. When you have internet, download the books you need. Then read them on your phone or computer whenever you have time, with no connection. If you can, print them and share them with others.</p>
+
+  {groups.map((g) => (
+    <section class="bk-group" aria-labelledby={`bk-${g.id}`}>
+      <h2 id={`bk-${g.id}`}>{g.heading}</h2>
+      <ul class="bk-list">
+        {g.books.map((b) => (
+          <li class="bk">
+            <div class="bk-text">
+              <h3 class="bk-title">{b.title}{b.titleAr && <span class="bk-ar" lang="ar" dir="rtl">{b.titleAr}</span>}</h3>
+              <p class="bk-about">{b.about}</p>
+            </div>
+            <p class="bk-links">
+              <a class="bk-main" href={b.screen.href} download>Download <span>PDF, {b.screen.size}</span></a>
+              <a href={b.print.href} download>Print version <span>PDF, {b.print.size}</span></a>
+            </p>
+          </li>
+        ))}
+      </ul>
+    </section>
+  ))}
+
+  <p class="bk-note">The download has a list of chapters you can jump to in your PDF reader. The print version is laid out for paper.</p>
+
+  <h2>Get the newest version</h2>
+  <p>We keep fixing mistakes and making the lessons better. A book you have saved does not change by itself, so it will not have the fixes we make after you download it. We know this. When we change the books, we make all of them again with a new date.</p>
+  <p>These books are the <b>version of {BOOKS_VERSION}</b>. The same date is at the bottom of the first page of every book. When you have internet, come back to this page now and then. If the date here is newer than the date in your book, download the book again.</p>
+  <p>Found a mistake in a book? Please <a href="/about/#feedback">tell us</a>, so we can fix it for everyone.</p>
+</PlainLayout>
+
+<style>
+  .bk-group { margin-top: 2.2em; }
+  .bk-list { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--soft-2); }
+  .bk { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 12px 28px; align-items: center; margin: 0; padding: 20px 0; border-bottom: 1px solid var(--soft-2); }
+  .bk-title { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 16px; margin: 0; font-size: 1.125rem; font-weight: 500; line-height: 1.35; color: var(--ink); }
+  .bk-ar { font-family: var(--font-ar); font-size: 1.35rem; font-weight: 400; line-height: 1.4; color: var(--accent); }
+  .bk-about { margin: 4px 0 0; font-size: 1rem; line-height: 1.6; color: var(--muted); }
+  .bk-links { display: flex; flex-direction: column; gap: 8px; margin: 0; }
+  .bk-links a { display: inline-flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 44px; padding: 0 16px; border-radius: var(--r-btn); font-size: .9375rem; font-weight: 500; text-decoration: none; color: var(--accent); box-shadow: inset 0 0 0 1.5px var(--edge); transition: box-shadow .2s var(--ease), background .2s var(--ease); }
+  .bk-links a span { font-weight: 400; color: var(--muted); font-variant-numeric: tabular-nums; }
+  .bk-links a.bk-main { background: var(--accent); color: #fff; box-shadow: none; }
+  .bk-links a.bk-main span { color: oklch(92% 0.03 178); }
+  .bk-links a:hover { box-shadow: inset 0 0 0 1.5px var(--accent); }
+  .bk-links a.bk-main:hover { background: oklch(34% 0.09 178); }
+  .bk-links a:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
+  .bk-note { margin-top: 1.2em; font-size: .9375rem; color: var(--muted); }
+  @media (max-width: 640px) {
+    .bk { grid-template-columns: 1fr; }
+    .bk-links { flex-direction: row; flex-wrap: wrap; }
+  }
+</style>

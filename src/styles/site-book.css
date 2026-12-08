@@ -99,8 +99,9 @@ body.sb {
   font-size: 1rem;
   line-height: 1.55;
   --sb-accent: oklch(40% 0.1 178);
-  --sb-accent-2: oklch(58% 0.15 58);
-  --sb-accent-2-text: oklch(46% 0.13 55);
+  /* Black and green only: the second accent is the same green (no gold). */
+  --sb-accent-2: var(--sb-accent);
+  --sb-accent-2-text: var(--sb-accent);
   --sb-muted: #59646b;
   --sb-line: #dfe4e7;
   --sb-line-2: #b9c2c7;
@@ -132,24 +133,24 @@ body.sb {
   flex-direction: column;
   justify-content: space-between;
   background: #fff;
-  border-top: 9mm solid var(--sb-accent);
   break-after: page;
 }
+/* The logo, large and green, with the name of the site under it. */
 .sb-cover-brand {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 1.1rem;
   margin: 0;
-  font-size: 1rem;
-  letter-spacing: 0.24em;
-  text-transform: uppercase;
-  color: var(--sb-accent);
+  font-size: 1.35rem;
   font-weight: 500;
+  letter-spacing: -0.01em;
+  color: #14212a;
 }
-.sb-cover-kicker {
-  margin: 0 0 0.6rem;
-  font-size: 1.4rem;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-  color: var(--sb-accent-2-text);
-  font-weight: 500;
+.sb-cover-logo {
+  width: 30mm;
+  height: auto;
+  color: var(--sb-accent);
 }
 .sb-cover-title {
   margin: 0;
@@ -224,10 +225,8 @@ body.sb {
 }
 .sb-toc-group {
   margin: 1.6rem 0 0.3rem;
-  font-size: 0.85rem;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-  color: var(--sb-accent-2-text);
+  font-size: 1.05rem;
+  color: var(--sb-accent);
   font-weight: 500;
 }
 .sb .sb-toc {
@@ -268,12 +267,11 @@ body.sb {
 }
 
 /* ---------- start of a hadith or a guide ---------- */
-.sb-kicker {
-  margin: 0 0 0.8rem;
-  font-size: 0.85rem;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-  color: var(--sb-accent-2-text);
+/* The hadith number, in the green of the contents page. */
+.sb-num {
+  margin: 0 0 0.4rem;
+  font-size: 1.05rem;
+  color: var(--sb-accent);
   font-weight: 500;
 }
 .sb-title {
@@ -295,15 +293,12 @@ body.sb {
   margin: 1.4rem 0 0;
   padding: 0.9rem 1.1rem;
   border: 1px solid var(--sb-line-2);
-  border-left: 4px solid var(--sb-accent);
   border-radius: 8px;
   break-inside: avoid;
 }
 .sb-sum-h {
   margin: 0 0 0.4rem;
-  font-size: 0.85rem;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
+  font-size: 1.05rem;
   color: var(--sb-accent);
   font-weight: 600;
 }
@@ -370,15 +365,6 @@ body.sb {
   font-size: 1.25rem;
   line-height: 1.55;
   font-weight: 500;
-}
-.hb-sub {
-  margin: 0 0 0.6rem;
-  font-size: 0.85rem;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-  color: var(--sb-accent);
-  font-weight: 600;
-  break-after: avoid;
 }
 .hb-part {
   margin: 0 0 1.4rem;
@@ -563,6 +549,10 @@ body.sb {
   border: 1px solid var(--sb-line-2);
   border-radius: 10px;
   break-inside: auto;
+  /* A long one may run over a page: close the frame at the foot of the page
+     and open it again at the top of the next, instead of leaving it open. */
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
 }
 .sb .prose details > summary {
   display: block;
@@ -593,7 +583,6 @@ body.sb {
   margin: 1rem 0 1.2rem;
   padding: 0.8rem 1rem;
   border: 1px solid var(--sb-line-2);
-  border-left: 4px solid var(--sb-accent-2);
   border-radius: 8px;
   background: #fff;
   break-inside: avoid;
@@ -619,14 +608,6 @@ body.sb {
 }
 
 /* ---------- answer pages ---------- */
-.sb-answers-kicker {
-  margin: 0;
-  font-size: 0.85rem;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-  color: var(--sb-accent-2-text);
-  font-weight: 500;
-}
 .sb-answers-title {
   margin: 0.2rem 0 0.4rem;
   padding-bottom: 0.6rem;
@@ -680,4 +661,29 @@ body.sb {
     height: auto;
     min-height: 240mm;
   }
+}
+
+/* ---------- black and green only ----------
+   On the site each guide has its own hue, and guide.css mixes it with two more hues for the
+   gradients (heading rules, table and verse headers). In the books every guide uses the one green,
+   and those gradients become solid green. The coloured teaching boxes keep their colours. */
+.sb.guide {
+  --c2: var(--c);
+  --c3: var(--c);
+  --c2-soft: var(--c-soft);
+  --c3-soft: var(--c-soft);
+}
+.sb .prose h2::after {
+  height: 2px;
+  background: var(--sb-accent);
+}
+.sb .prose .table-wrapper .grammar-table caption,
+.sb .prose figure.console .c-top {
+  background: var(--sb-accent);
+}
+.sb-cover-title {
+  text-wrap: balance;
+}
+.sb .nowrap {
+  white-space: nowrap;
 }

@@ -10,6 +10,8 @@
 import { getCollection, render } from 'astro:content';
 import '../../../styles/lesson-steps.css';
 import '../../../styles/lesson-book.css';
+import LogoMark from '../../../components/LogoMark.astro';
+import { BOOKS_VERSION } from '../../../lib/site-books';
 import { LEVEL_COPY } from '../../../data/learn-copy';
 import { BOOK_EDITIONS, BOOK_LEVELS, PRINT_WORDING, bookLessons, bookReview, bookSlug, lessonCode, optionLetter, type BookEdition, type BookLevel } from '../../../lib/lesson-book';
 import { inlineHtml } from '../../../lib/lesson-steps';
@@ -58,7 +60,7 @@ const runningHead = `QURANIC GRAMMAR · LEVEL ${level} · ${copy.title.toUpperCa
   <body class="lb">
     <div class="lx lb-book">
       <section class="lb-cover" data-unit="cover">
-        <p class="lb-cover-brand">Quranic Grammar</p>
+        <p class="lb-cover-brand"><LogoMark class="lb-cover-logo" color="currentColor" />Quranic Grammar</p>
         <div class="lb-cover-mid">
           <p class="lb-cover-level">Level {level}</p>
           <h1 class="lb-cover-title">{copy.title}</h1>
@@ -67,7 +69,7 @@ const runningHead = `QURANIC GRAMMAR · LEVEL ${level} · ${copy.title.toUpperCa
         </div>
         <div class="lb-cover-foot">
           <p data-book-counts>{lessons.length} lessons · questions with answers{review ? ' · review test' : ''}</p>
-          <p>The lesson book from quranic-grammar.com · free to print and share</p>
+          <p>The lesson book from quranic-grammar.com · free to print and share · version of {BOOKS_VERSION}</p>
         </div>
       </section>
 
@@ -118,12 +120,11 @@ const runningHead = `QURANIC GRAMMAR · LEVEL ${level} · ${copy.title.toUpperCa
 
       {lessons.map((l) => (
         <section class="lb-lesson lb-newpage" id={l.unit} data-unit={l.unit} data-lesson={l.code} data-lesson-title={l.entry.data.title}>
-          <p class="lb-lesson-code">Lesson {l.code} · Level {level}</p>
+          <p class="lb-lesson-code">{l.code}</p>
           <article class="lx-article">
             <l.Content />
           </article>
           <section class="lb-answers lb-newpage" data-answers>
-            <p class="lb-answers-kicker">Lesson {l.code}</p>
             <h2 class="lb-answers-title">Answers</h2>
             <p class="lb-answers-lede" set:html={`For <i>${inlineHtml(l.entry.data.title)}</i>. Mark your own answers before you read the reasons.`} />
             <ol class="lb-answer-list" data-answer-list></ol>
@@ -133,7 +134,6 @@ const runningHead = `QURANIC GRAMMAR · LEVEL ${level} · ${copy.title.toUpperCa
 
       {review && (
         <section class="lb-review lb-newpage" id="review" data-unit="review">
-          <p class="lb-lesson-code">Review test · Level {level}</p>
           <h2 class="lb-review-title">Ready for Level {review.nextLevel}?</h2>
           <p class="lb-review-lede">Ten questions on {reviewScope}. Circle one letter for each. Aim for seven or more before you start Level {review.nextLevel}. The answers are on the next page.</p>
           <ol class="lb-review-list">
@@ -149,7 +149,6 @@ const runningHead = `QURANIC GRAMMAR · LEVEL ${level} · ${copy.title.toUpperCa
             ))}
           </ol>
           <section class="lb-answers lb-newpage">
-            <p class="lb-answers-kicker">Review test · Level {level}</p>
             <h2 class="lb-answers-title">Answers</h2>
             <ol class="lb-answer-list">
               {review.questions.map((q, i) => (

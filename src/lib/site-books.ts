@@ -78,3 +78,10 @@ export function pdfSize(file: string): string {
 /** The line next to every book download on the site: who the books are for. */
 export const OFFLINE_NOTE =
   'Download it once and read it on your phone or computer with no internet. It is a good choice if your connection comes and goes, for example if you live in the countryside.';
+
+/**
+ * The version of all the books: the date they were last made. It is printed on the cover of every book and on
+ * /books/, so a reader can see whether the book they saved is older than the one online. Change it whenever the
+ * books are rendered again with changed content, and render every book, so the covers match the page.
+ */
+export const BOOKS_VERSION = '8 December 2026';

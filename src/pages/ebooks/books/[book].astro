@@ -14,9 +14,10 @@ import { getCollection, getEntry, render } from 'astro:content';
 import '../../../styles/fonts.css';
 import '../../../styles/guide.css';
 import '../../../styles/site-book.css';
+import LogoMark from '../../../components/LogoMark.astro';
 import { parseHadithBody, splitArabicRuns, type Section } from '../../../lib/hadith-ebook';
 import { GUIDES } from '../../../data/guide-copy';
-import { RESOURCE_WORDING, SCREEN_ONLY, SITE_BOOKS, SITE_BOOK_EDITIONS, siteBookSlug, type SiteBook, type SiteBookEdition } from '../../../lib/site-books';
+import { BOOKS_VERSION, RESOURCE_WORDING, SCREEN_ONLY, SITE_BOOKS, SITE_BOOK_EDITIONS, siteBookSlug, type SiteBook, type SiteBookEdition } from '../../../lib/site-books';
 
 export function getStaticPaths() {
   return SITE_BOOKS.flatMap((book) =>
@@ -78,29 +79,27 @@ const runningHead = isHadith ? 'FORTY HADITH · AL-NAWAWI' : 'QURANIC GRAMMAR ·
     <div class="sb-book">
       {isHadith ? (
         <section class="sb-cover" data-unit="cover">
-          <p class="sb-cover-brand">Quranic Grammar</p>
+          <p class="sb-cover-brand"><LogoMark class="sb-cover-logo" color="currentColor" />Quranic Grammar</p>
           <div>
-            <p class="sb-cover-kicker">Word by word, with the grammar</p>
-            <p class="sb-cover-title">Forty Hadith of al-Nawawi</p>
+            <p class="sb-cover-title">Forty Hadith of <span class="nowrap">al-Nawawi</span></p>
             <p class="sb-cover-ar" lang="ar" dir="rtl">الأربعون النووية</p>
             <p class="sb-cover-blurb">{hadithAbout!.data.description}</p>
           </div>
           <div class="sb-cover-foot">
             <p>{hadith.length} hadith · the Arabic with every vowel mark · a word-by-word table for each</p>
-            <p>The hadith book from quranic-grammar.com · free to print and share</p>
+            <p>The hadith book from quranic-grammar.com · free to print and share · version of {BOOKS_VERSION}</p>
           </div>
         </section>
       ) : (
         <section class="sb-cover" data-unit="cover">
-          <p class="sb-cover-brand">Quranic Grammar</p>
+          <p class="sb-cover-brand"><LogoMark class="sb-cover-logo" color="currentColor" />Quranic Grammar</p>
           <div>
-            <p class="sb-cover-kicker">Resources</p>
-            <p class="sb-cover-title">Charts, lists and guides</p>
-            <p class="sb-cover-blurb">Case endings, pronouns, verb tables, the most common words, the root system, a glossary of grammar terms, and where to start. Keep it next to any lesson.</p>
+            <p class="sb-cover-title">Resources</p>
+            <p class="sb-cover-blurb">Charts, lists and guides. Case endings, pronouns, verb tables, the most common words, the root system, a glossary of grammar terms, and where to start. Keep it next to any lesson.</p>
           </div>
           <div class="sb-cover-foot">
             <p data-book-counts>{guides.length} guides</p>
-            <p>The resources book from quranic-grammar.com · free to print and share</p>
+            <p>The resources book from quranic-grammar.com · free to print and share · version of {BOOKS_VERSION}</p>
           </div>
         </section>
       )}
@@ -161,10 +160,10 @@ const runningHead = isHadith ? 'FORTY HADITH · AL-NAWAWI' : 'QURANIC GRAMMAR ·
 
       {hadith.map((h) => (
         <section class="sb-unit sb-newpage" id={h.unit} data-unit={h.unit}>
-          <p class="sb-kicker">Hadith {h.data.number} · Narrated by {h.data.narrator}</p>
+          <p class="sb-num">Hadith {h.data.number}</p>
           <h1 class="sb-title">{h.data.title}</h1>
           <p class="sb-title-ar" lang="ar" dir="rtl">{h.data.titleArabic}</p>
-          <p class="sb-source">Recorded by {h.data.recordedBy}{h.data.ibnRajabAddition ? ' · Added by Ibn Rajab' : ''}</p>
+          <p class="sb-source">Narrated by {h.data.narrator} · Recorded by {h.data.recordedBy}{h.data.ibnRajabAddition ? ' · Added by Ibn Rajab' : ''}</p>
           {h.doc.intro && <p class="sb-intro">{h.doc.intro}</p>}
           <div class="hb-whole">
             <p class="hb-arabic" lang="ar" dir="rtl">{h.doc.whole.arabic}</p>
@@ -180,7 +179,6 @@ const runningHead = isHadith ? 'FORTY HADITH · AL-NAWAWI' : 'QURANIC GRAMMAR ·
                   <p class="hb-part-translation">{part.translation}</p>
                 </div>
               )}
-              <h3 class="hb-sub">Word by word</h3>
               <table class="hb-words">
                 <thead><tr><th>Arabic</th><th>Sound and meaning</th><th>Why it is written this way</th></tr></thead>
                 <tbody>
@@ -201,8 +199,7 @@ const runningHead = isHadith ? 'FORTY HADITH · AL-NAWAWI' : 'QURANIC GRAMMAR ·
       ))}
 
       {guides.map((x) => (
-        <section class="sb-unit sb-newpage" id={x.unit} data-unit={x.unit} data-guide={x.g.title} style={`--hue:${x.g.hue}`}>
-          <p class="sb-kicker">Guide {x.n} · {x.g.eyebrow}</p>
+        <section class="sb-unit sb-newpage" id={x.unit} data-unit={x.unit} data-guide={x.g.title}>
           <h1 class="sb-title">{x.g.title}</h1>
           <p class="sb-dek">{x.g.dek}</p>
           {x.g.summary && (
@@ -216,7 +213,6 @@ const runningHead = isHadith ? 'FORTY HADITH · AL-NAWAWI' : 'QURANIC GRAMMAR ·
             <x.Content />
           </article>
           <section class="sb-answers sb-newpage" data-answers>
-            <p class="sb-answers-kicker">Guide {x.n}</p>
             <h2 class="sb-answers-title">Answers</h2>
             <p class="sb-answers-lede">For <i>{x.g.title}</i>. Mark your own answers before you read these.</p>
             <ol class="sb-answer-list" data-answer-list></ol>
