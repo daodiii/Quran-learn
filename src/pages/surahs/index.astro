@@ -192,6 +192,8 @@ body:has(#rb) .nav{top:40px}
 .stage-foot{position:fixed;left:var(--pad-x);bottom:14px;z-index:6;padding:0;font-family:var(--font-mono);font-size:9.5px;letter-spacing:.14em;color:var(--ink-faint)}
 .stage-foot a{color:var(--ink-dim);text-decoration:underline;text-underline-offset:2px}
 .stage-foot a:hover{color:var(--gold-bright)}
+/* Phones already ask this under the list (.m-head .note). */
+@media (max-width:700px){.stage-foot .ask-book{display:none}}
 
 /* ============================================================
    MOBILE — the astrolabe is a drag-to-spin instrument that can't
@@ -334,7 +336,7 @@ body:has(#rb) .nav{top:40px}
 </noscript>
 
 <footer class="stage-foot">
-  <span>Made by <a href="https://www.nidus.no" target="_blank" rel="noopener">Nidus</a></span>
+  <span class="ask-book">Would a free book of the surahs help you, to read with no internet? <a href="/about/#feedback">Tell us</a> · </span><span>Made by <a href="https://www.nidus.no" target="_blank" rel="noopener">Nidus</a></span>
 </footer>
 
 </main>
