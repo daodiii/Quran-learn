@@ -26,7 +26,7 @@ export const bookPdfName = (level: BookLevel, edition: BookEdition = 'screen') =
   `quranic-grammar-level-${level}${editionSuffix(edition)}.pdf`;
 
 /** Download link for the PDF. */
-export const bookPdfHref = (level: BookLevel) => `/downloads/${bookPdfName(level)}`;
+export const bookPdfHref = (level: BookLevel, edition: BookEdition = 'screen') => `/downloads/${bookPdfName(level, edition)}`;
 
 interface LessonLike {
   id: string;

@@ -18,7 +18,7 @@ import { CURRICULUM_MAP, clusterForLesson } from '../../data/curriculum-map';
 import { READING_TRACK } from '../../data/reading-track';
 import { LEVEL_COPY, LEARN_PAGE } from '../../data/learn-copy';
 import { normalize } from '../../lib/learn';
-import { bookPdfName, bookPdfHref, isBookLevel } from '../../lib/lesson-book';
+import { bookPdfName, bookPdfHref, isBookLevel, type BookEdition } from '../../lib/lesson-book';
 import { statSync } from 'node:fs';
 
 const lessons = await getCollection('lessons');
@@ -60,9 +60,13 @@ const levels = CURRICULUM_MAP.map(({ level, clusters }) => {
   // The printable book for this level (npm run ebook:lessons writes it). Its size comes from the file, so a
   // missing book fails the build instead of linking to a 404.
   if (!isBookLevel(level)) throw new Error(`learn: no lesson book for level ${level}`);
-  const bookMb = statSync(`public/downloads/${bookPdfName(level)}`).size / 1048576;
-  const book = { href: bookPdfHref(level), size: `${bookMb < 10 ? bookMb.toFixed(1) : Math.round(bookMb)} MB` };
-  return { level, ...copy, groups, count: groups.reduce((n, g) => n + g.lessons.length, 0), reading, book };
+  const bookFile = (edition: BookEdition) => {
+    const mb = statSync(`public/downloads/${bookPdfName(level, edition)}`).size / 1048576;
+    return { href: bookPdfHref(level, edition), size: `${mb < 10 ? mb.toFixed(1) : Math.round(mb)} MB` };
+  };
+  const book = bookFile('screen');
+  const printBook = bookFile('print');
+  return { level, ...copy, groups, count: groups.reduce((n, g) => n + g.lessons.length, 0), reading, book, printBook };
 });
 
 const total = levels.reduce((n, l) => n + l.count, 0);
@@ -227,7 +231,8 @@ const ICON = {
               <a href={`/learn/level-${l.level}/quiz/`}>Quiz<span class="vh"> for Level {l.level}</span><Fragment set:html={ICON.arrow} /></a>
               {l.level >= 2 && <a href={`/learn/level-${l.level}/review/`}>Review<span class="vh"> for Level {l.level}</span><Fragment set:html={ICON.arrow} /></a>}
               <a href={`/learn/level-${l.level}/vocabulary/`}>Vocabulary<span class="vh"> for Level {l.level}</span><Fragment set:html={ICON.arrow} /></a>
-              <a href={l.book.href} download title={`Every Level ${l.level} lesson with its questions and answers, to read offline or print`}>Book to print<span class="vh">: every Level {l.level} lesson,</span> <span class="size">(PDF, {l.book.size})</span><Fragment set:html={ICON.book} /></a>
+              <a href={l.book.href} download title={`Every Level ${l.level} lesson with its questions and answers, to read offline`}>Download the book<span class="vh">: every Level {l.level} lesson,</span> <span class="size">(PDF, {l.book.size})</span><Fragment set:html={ICON.book} /></a>
+              <a class="alt" href={l.printBook.href} download title={`The Level ${l.level} book laid out for paper`}>Print version<span class="vh"> of the Level {l.level} book,</span> <span class="size">(PDF, {l.printBook.size})</span></a>
               {l.reading.length > 0 && (
                 <span class="read">Read now: {l.reading.slice(0, 3).map((r, i) => <>{i > 0 && ', '}<a href={r.href}>{r.name}</a></>)}{l.reading.length > 3 && <>, and <a href="/surahs/">{l.reading.length - 3} more</a></>}</span>
               )}
