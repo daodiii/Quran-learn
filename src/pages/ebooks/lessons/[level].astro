@@ -11,14 +11,18 @@ import { getCollection, render } from 'astro:content';
 import '../../../styles/lesson-steps.css';
 import '../../../styles/lesson-book.css';
 import { LEVEL_COPY } from '../../../data/learn-copy';
-import { BOOK_LEVELS, bookLessons, bookReview, lessonCode, optionLetter, type BookLevel } from '../../../lib/lesson-book';
+import { BOOK_EDITIONS, BOOK_LEVELS, PRINT_WORDING, bookLessons, bookReview, bookSlug, lessonCode, optionLetter, type BookEdition, type BookLevel } from '../../../lib/lesson-book';
 import { inlineHtml } from '../../../lib/lesson-steps';
 
 export function getStaticPaths() {
-  return BOOK_LEVELS.map((level) => ({ params: { level: `level-${level}` }, props: { level } }));
+  // /ebooks/lessons/level-N/ is the screen edition, /ebooks/lessons/level-N-print/ the print edition.
+  return BOOK_LEVELS.flatMap((level) =>
+    BOOK_EDITIONS.map((edition) => ({ params: { level: bookSlug(level, edition).replace('lessons/', '') }, props: { level, edition } })),
+  );
 }
 
-const { level } = Astro.props as { level: BookLevel };
+const { level, edition } = Astro.props as { level: BookLevel; edition: BookEdition };
+const print = edition === 'print';
 const copy = LEVEL_COPY[level];
 const all = await getCollection('lessons');
 const lessons = await Promise.all(
@@ -83,7 +87,7 @@ const runningHead = `QURANIC GRAMMAR · LEVEL ${level} · ${copy.title.toUpperCa
         )}
         <h3>How to read the examples</h3>
         <p>Arabic is read from right to left. In the word-by-word examples each word has its sound in Latin letters and its meaning under it. A small label says whether it is a <b>noun</b>, a <b>verb</b> or a <b>little word</b>, so the examples still make sense in black and white.</p>
-        <p>Each lesson names its sources at the end, such as Tanzil for the Quran text and al-Jadwal fi Iʿrab al-Quran (Mahmud Safi) for the grammar of verses. A few lessons say "press" or "Next" for things that move on the website; on paper, every card is already shown. Found a mistake? Tell us at quranic-grammar.com/about.</p>
+        <p>Each lesson names its sources at the end, such as Tanzil for the Quran text and al-Jadwal fi Iʿrab al-Quran (Mahmud Safi) for the grammar of verses.{!print && ' A few lessons say "press" or "Next" for things that move on the website; on paper, every card is already shown.'} Found a mistake? Tell us at quranic-grammar.com/about.</p>
       </section>
 
       <section class="lb-page lb-newpage" data-unit="contents">
@@ -169,8 +173,22 @@ const runningHead = `QURANIC GRAMMAR · LEVEL ${level} · ${copy.title.toUpperCa
       Exercises (<Exercise>) keep their question and get space to write; the worked answer moves.
       ?only=<unit> keeps one unit, so the render script can count its pages for the contents.
     -->
-    <script is:inline define:vars={{ site }}>
+    <script is:inline define:vars={{ site, printWording: print ? PRINT_WORDING : null }}>
       (function () {
+        // Print edition: reword the lines that say "Press Next word", and drop the panel's buttons.
+        // If any "Next word" is left, data-book-error says so and the render script stops.
+        if (printWording) {
+          document.querySelectorAll('.lx-parse-ctl').forEach(function (el) { el.remove(); });
+          document.querySelectorAll('.lx-article p').forEach(function (p) {
+            if (p.innerHTML.indexOf('Next word') === -1) return;
+            var html = p.innerHTML;
+            printWording.forEach(function (rule) { html = html.replace(new RegExp(rule[0], 'g'), rule[1]); });
+            p.innerHTML = html;
+          });
+          if (document.querySelector('.lb-book').textContent.indexOf('Next word') !== -1) {
+            document.documentElement.setAttribute('data-book-error', 'a lesson still says "Next word"');
+          }
+        }
         // Links in the lessons point at site pages; on paper and in the PDF they must name the site.
         document.querySelectorAll('.lb-book a[href^="/"]').forEach(function (a) {
           a.setAttribute('href', site + a.getAttribute('href'));

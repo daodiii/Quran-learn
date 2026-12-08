@@ -1,6 +1,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { bookLessons, bookReview, lessonCode, optionLetter, bookPdfName, isBookLevel } from './lesson-book.ts';
+import { readdirSync, readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { bookLessons, bookReview, lessonCode, optionLetter, bookPdfName, bookSlug, isBookLevel, printWording, PRINT_WORDING } from './lesson-book.ts';
 import { REVIEW_QUESTIONS } from '../data/review-questions/index.ts';
 
 const lesson = (id: string, level: number, order: number, draft = false) => ({ id, data: { level, order, draft } });
@@ -29,4 +31,35 @@ test('labels', () => {
   assert.equal(bookPdfName(4), 'quranic-grammar-level-4.pdf');
   assert.ok(isBookLevel(5));
   assert.ok(!isBookLevel(6));
+});
+
+test('editions: the print book has its own route and file', () => {
+  assert.equal(bookSlug(2), 'lessons/level-2');
+  assert.equal(bookSlug(2, 'print'), 'lessons/level-2-print');
+  assert.equal(bookPdfName(2, 'print'), 'quranic-grammar-level-2-print.pdf');
+});
+
+test('print wording rewrites every "Next word" sentence in the lessons, and every rule is used', () => {
+  const dir = 'src/content/lessons';
+  const files = readdirSync(dir, { recursive: true }).map(String).filter((f) => f.endsWith('.mdx'));
+  const hits = PRINT_WORDING.map(() => 0);
+  let before = 0;
+  for (const f of files) {
+    // MDX bold becomes <strong> in the rendered lesson, which is what the book page rewrites.
+    const html = readFileSync(join(dir, f), 'utf8').replace(/\*\*Next word\*\*/g, '<strong>Next word</strong>');
+    before += (html.match(/Next word/g) ?? []).length;
+    const out = printWording(html);
+    out.hits.forEach((n, i) => { hits[i] += n; });
+    assert.ok(!out.html.includes('Next word'), `${f} still says "Next word" after the print rewording`);
+  }
+  assert.ok(before >= 30, `expected about 33 "Next word" mentions, found ${before}`);
+  assert.equal(hits.reduce((a, b) => a + b, 0), before, 'each mention is rewritten by exactly one rule');
+  hits.forEach((n, i) => assert.ok(n > 0, `rule ${i} (${PRINT_WORDING[i][0]}) matches nothing`));
+});
+
+test('print wording keeps the sentence readable', () => {
+  const nw = '<strong>Next word</strong>';
+  assert.equal(printWording(`Press ${nw} and try each answer first.`).html, 'Try each answer first.');
+  assert.equal(printWording(`Press ${nw}. Before you read each card, say it.`).html, 'Before you read each card, say it.');
+  assert.equal(printWording(`Say each answer first, then press ${nw}. For each phrase`).html, 'Say each answer first, then read the card. For each phrase');
 });

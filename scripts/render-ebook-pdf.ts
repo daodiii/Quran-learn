@@ -30,6 +30,7 @@ interface EbookTarget {
   pdfName: string;       // output filename in dist/ebooks/
   listingPrefix: string; // prefix for listing PNGs
   kind?: 'hadith' | 'lessons'; // flowing-page book: numbers its own TOC, no listing images, free download copy
+  print?: boolean;       // lesson book, print edition: no PDF outline
 }
 
 const EBOOKS: EbookTarget[] = [
@@ -55,6 +56,14 @@ const EBOOKS: EbookTarget[] = [
     pdfName: bookPdfName(level),
     listingPrefix: '',
     kind: 'lessons',
+  })),
+  // The print edition of the same books: no outline, no "Press Next word" (target "lessons-print").
+  ...BOOK_LEVELS.map((level): EbookTarget => ({
+    slug: bookSlug(level, 'print'),
+    pdfName: bookPdfName(level, 'print'),
+    listingPrefix: '',
+    kind: 'lessons',
+    print: true,
   })),
 ];
 
@@ -176,6 +185,7 @@ const PDF_OPTIONS = {
 
 /** The lesson books are A4; their @page rules set the size, this only matches it. */
 const A4_PDF_OPTIONS = { ...PDF_OPTIONS, width: '210mm', height: '297mm', outline: true, tagged: true } as const;
+const A4_PRINT_PDF_OPTIONS = { ...A4_PDF_OPTIONS, outline: false } as const;
 
 /** Counts pages in a Chromium-written PDF (its page objects are plain, uncompressed dictionaries). */
 function countPdfPages(pdf: Buffer): number {
@@ -189,11 +199,13 @@ function countPdfPages(pdf: Buffer): number {
  * starts on a fresh page, so the counts add up exactly; the final PDF is checked against the sum.
  */
 async function renderHadithPdf(page: Page, target: EbookTarget) {
-  const options = target.kind === 'lessons' ? A4_PDF_OPTIONS : PDF_OPTIONS;
+  const options = target.print ? A4_PRINT_PDF_OPTIONS : target.kind === 'lessons' ? A4_PDF_OPTIONS : PDF_OPTIONS;
   const base = `http://localhost:${PORT}/ebooks/${target.slug}/`;
   await page.emulateMedia({ media: 'print' });
   await page.goto(base, { waitUntil: 'networkidle' });
   await page.evaluate(() => document.fonts.ready);
+  const bookError = await page.evaluate(() => document.documentElement.getAttribute('data-book-error'));
+  if (bookError) throw new Error(`${target.slug}: ${bookError}`);
   const units: string[] = await page.evaluate(() =>
     Array.from(document.querySelectorAll('[data-unit]')).map((el) => el.getAttribute('data-unit') as string),
   );
@@ -284,10 +296,13 @@ async function main() {
   await fs.mkdir(OUT_DIR, { recursive: true });
   const slugFilter = process.argv[2];
 
-  // "lessons" renders the five level books; a slug renders one book; nothing renders all of them.
+  // "lessons" renders the five level books, "lessons-print" their print edition; a slug renders one book;
+  // nothing renders all of them.
   const targets = slugFilter === 'lessons'
-    ? EBOOKS.filter(e => e.kind === 'lessons')
-    : slugFilter
+    ? EBOOKS.filter(e => e.kind === 'lessons' && !e.print)
+    : slugFilter === 'lessons-print'
+      ? EBOOKS.filter(e => e.print)
+      : slugFilter
       ? EBOOKS.filter(e => e.slug === slugFilter)
       : EBOOKS;
 
