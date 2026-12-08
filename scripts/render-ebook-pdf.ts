@@ -18,6 +18,7 @@ import { createServer } from 'http';
 import { promises as fs } from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
+import { BOOK_LEVELS, bookSlug, bookPdfName } from '../src/lib/lesson-book.ts';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const DIST = path.resolve(__dirname, '..', 'dist');
@@ -28,7 +29,7 @@ interface EbookTarget {
   slug: string;          // route slug under /ebooks/
   pdfName: string;       // output filename in dist/ebooks/
   listingPrefix: string; // prefix for listing PNGs
-  kind?: 'hadith';       // flowing-page book: numbers its own TOC, no listing images, free download copy
+  kind?: 'hadith' | 'lessons'; // flowing-page book: numbers its own TOC, no listing images, free download copy
 }
 
 const EBOOKS: EbookTarget[] = [
@@ -48,6 +49,13 @@ const EBOOKS: EbookTarget[] = [
     listingPrefix: '',
     kind: 'hadith',
   },
+  // One A4 book per level: every lesson, answers after each lesson (src/pages/ebooks/lessons/[level].astro).
+  ...BOOK_LEVELS.map((level): EbookTarget => ({
+    slug: bookSlug(level),
+    pdfName: bookPdfName(level),
+    listingPrefix: '',
+    kind: 'lessons',
+  })),
 ];
 
 // The free hadith PDF is committed here so the deployed site can serve it.
@@ -166,6 +174,9 @@ const PDF_OPTIONS = {
   margin: { top: 0, right: 0, bottom: 0, left: 0 },
 } as const;
 
+/** The lesson books are A4; their @page rules set the size, this only matches it. */
+const A4_PDF_OPTIONS = { ...PDF_OPTIONS, width: '210mm', height: '297mm', outline: true, tagged: true } as const;
+
 /** Counts pages in a Chromium-written PDF (its page objects are plain, uncompressed dictionaries). */
 function countPdfPages(pdf: Buffer): number {
   return (pdf.toString('latin1').match(/\/Type\s*\/Page(?![s\w])/g) ?? []).length;
@@ -178,6 +189,7 @@ function countPdfPages(pdf: Buffer): number {
  * starts on a fresh page, so the counts add up exactly; the final PDF is checked against the sum.
  */
 async function renderHadithPdf(page: Page, target: EbookTarget) {
+  const options = target.kind === 'lessons' ? A4_PDF_OPTIONS : PDF_OPTIONS;
   const base = `http://localhost:${PORT}/ebooks/${target.slug}/`;
   await page.emulateMedia({ media: 'print' });
   await page.goto(base, { waitUntil: 'networkidle' });
@@ -190,7 +202,16 @@ async function renderHadithPdf(page: Page, target: EbookTarget) {
   for (const unit of units) {
     await page.goto(`${base}?only=${unit}`, { waitUntil: 'networkidle' });
     await page.evaluate(() => document.fonts.ready);
-    pageCounts[unit] = countPdfPages(await page.pdf(PDF_OPTIONS));
+    // Chrome's first print after a load is sometimes far too long (a lesson of 38 pages came out at 172),
+    // so print until two counts in a row agree.
+    let count = countPdfPages(await page.pdf(options));
+    for (let tries = 0; tries < 5; tries += 1) {
+      const again = countPdfPages(await page.pdf(options));
+      if (again === count) break;
+      console.warn(`  ${unit}: ${count} pages, then ${again}; printing again`);
+      count = again;
+    }
+    pageCounts[unit] = count;
   }
 
   const firstPage: Record<string, number> = {};
@@ -216,9 +237,17 @@ async function renderHadithPdf(page: Page, target: EbookTarget) {
     });
     return n;
   }, firstPage);
-  if (filled !== 42) throw new Error(`Expected 42 contents entries to get a page number, filled ${filled}`);
+  const slots = await page.evaluate(() => document.querySelectorAll('[data-toc-page-for]').length);
+  const expectedSlots = target.kind === 'hadith' ? 42 : slots;
+  if (filled !== expectedSlots || slots === 0) {
+    throw new Error(`Expected ${expectedSlots} contents entries to get a page number, filled ${filled}`);
+  }
 
-  const pdf = await page.pdf(PDF_OPTIONS);
+  let pdf = await page.pdf(options);
+  // Same first-print problem as above: print again until the page count settles.
+  for (let tries = 0; tries < 5 && countPdfPages(pdf) !== expectedTotal; tries += 1) {
+    pdf = await page.pdf(options);
+  }
   const total = countPdfPages(pdf);
   if (total !== expectedTotal) {
     throw new Error(`Page numbers in the contents are wrong: the PDF has ${total} pages, the units add up to ${expectedTotal}`);
@@ -255,9 +284,12 @@ async function main() {
   await fs.mkdir(OUT_DIR, { recursive: true });
   const slugFilter = process.argv[2];
 
-  const targets = slugFilter
-    ? EBOOKS.filter(e => e.slug === slugFilter)
-    : EBOOKS;
+  // "lessons" renders the five level books; a slug renders one book; nothing renders all of them.
+  const targets = slugFilter === 'lessons'
+    ? EBOOKS.filter(e => e.kind === 'lessons')
+    : slugFilter
+      ? EBOOKS.filter(e => e.slug === slugFilter)
+      : EBOOKS;
 
   if (targets.length === 0) {
     throw new Error(`No ebook target matches slug "${slugFilter}". Known: ${EBOOKS.map(e => e.slug).join(', ')}`);
@@ -272,7 +304,7 @@ async function main() {
     const page = await browser.newPage();
     for (const t of targets) {
       console.log(`\n=== Rendering: ${t.slug} ===`);
-      if (t.kind === 'hadith') {
+      if (t.kind === 'hadith' || t.kind === 'lessons') {
         await renderHadithPdf(page, t);
         continue; // no listing images: the hadith book is a free download, not a shop listing
       }
