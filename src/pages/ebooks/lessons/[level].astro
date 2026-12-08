@@ -231,6 +231,7 @@ const runningHead = `QURANIC GRAMMAR · LEVEL ${level} · ${copy.title.toUpperCa
               var lines = document.createElement('div');
               lines.className = 'lb-lines';
               lines.setAttribute('aria-hidden', 'true');
+              lines.innerHTML = '<span></span><span></span><span></span>';
               if (details) details.replaceWith(lines);
               if (n) n.textContent = 'Ex ' + ex;
             }

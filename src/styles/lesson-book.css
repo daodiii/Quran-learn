@@ -221,18 +221,38 @@ body.lb {
   break-after: avoid;
 }
 
-/* Example panels: no gradient wash, a thin frame, never split over two pages. (Letting a panel break
-   between its cards was tried: Chrome overlaps the pieces of a split flex panel.) */
+/* Chrome splits grid and flex boxes across pages badly: a box taller than the space left gets cut, and
+   the text after it prints on top of it. On screen the steps, sections and example panels are grids
+   and flex columns (the panel is lifted above the text with `order`). In the book they are plain
+   blocks; every panel already comes first in the source, so the reading order is the same. */
+.lb .lx-step,
+.lb .lx-block,
+.lb .lx-stage {
+  display: block;
+}
+.lb .lx-stage-label {
+  display: inline-block;
+}
 .lb * {
   box-shadow: none !important;
 }
+/* Example panels: no gradient wash, a thin frame. A tall panel may break between its cards, so it never
+   runs off a page; each card, sentence and table inside stays whole. */
 .lb .lx-stage {
   min-height: 0;
   padding: 0.8rem;
   border-radius: 10px;
   background: #fff;
   border: 1px solid var(--lx-line-2);
+  break-inside: auto;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+}
+.lb .lx-stage > * {
   break-inside: avoid;
+}
+.lb .lx-stage > * + * {
+  margin-top: 0.5rem;
 }
 .lb .lx-sentence,
 .lb .lx-note,
@@ -279,6 +299,7 @@ body.lb {
   font-weight: 500;
 }
 .lb .lx-qn {
+  align-self: flex-start;
   display: inline-block;
   min-width: 0;
   margin-inline-end: 0.5rem;
@@ -322,10 +343,14 @@ body.lb {
   font-size: 0.85rem;
   font-weight: 600;
 }
+/* Three ruled lines to write on. Real borders: a gradient drew them thick on some pages and not at all on others. */
 .lb-lines {
-  height: 4.2rem;
-  margin-top: 0.4rem;
-  background: repeating-linear-gradient(to bottom, transparent 0, transparent 1.37rem, var(--lx-line) 1.37rem, var(--lx-line) calc(1.37rem + 1px));
+  margin-top: 0.2rem;
+}
+.lb-lines span {
+  display: block;
+  height: 1.6rem;
+  border-bottom: 1px solid #b9c2c7;
 }
 
 /* ---------- answer pages ---------- */
