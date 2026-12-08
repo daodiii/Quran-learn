@@ -20,6 +20,7 @@ import { LEVEL_COPY, LEARN_PAGE } from '../../data/learn-copy';
 import { normalize } from '../../lib/learn';
 import { bookPdfName, bookPdfHref, isBookLevel, type BookEdition } from '../../lib/lesson-book';
 import { statSync } from 'node:fs';
+import { OFFLINE_NOTE } from '../../lib/site-books';
 
 const lessons = await getCollection('lessons');
 const surahs = await getCollection('surahs');
@@ -188,6 +189,7 @@ const ICON = {
       <LessonMovedNote />
       <h1 class="h1" id="learn-h">{LEARN_PAGE.h1}</h1>
       <p class="dek">{total} lessons in {levels.length} levels. Begin at Level 1, or type a topic such as “cases” to find it. Nothing is locked.</p>
+      <p class="dek offline">Each level is also a free book (PDF), with a print version. {OFFLINE_NOTE}</p>
       <p class="refs refs-main"><span>Reference tools</span>{LEARN_PAGE.tools.map((t) => <a href={t.href}>{t.label}</a>)}</p>
       <div class="resume" id="resume" hidden>
         <div><small>Continue where you left off</small><b id="resume-title"></b></div>

@@ -19,6 +19,7 @@ import { promises as fs } from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
 import { BOOK_LEVELS, bookSlug, bookPdfName } from '../src/lib/lesson-book.ts';
+import { SITE_BOOKS, SITE_BOOK_EDITIONS, siteBookSlug, siteBookPdfName } from '../src/lib/site-books.ts';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const DIST = path.resolve(__dirname, '..', 'dist');
@@ -29,8 +30,8 @@ interface EbookTarget {
   slug: string;          // route slug under /ebooks/
   pdfName: string;       // output filename in dist/ebooks/
   listingPrefix: string; // prefix for listing PNGs
-  kind?: 'hadith' | 'lessons'; // flowing-page book: numbers its own TOC, no listing images, free download copy
-  print?: boolean;       // lesson book, print edition: no PDF outline
+  kind?: 'lessons' | 'book'; // flowing A4 book: numbers its own TOC, no listing images, free download copy
+  print?: boolean;       // print edition: no PDF outline
 }
 
 const EBOOKS: EbookTarget[] = [
@@ -43,12 +44,6 @@ const EBOOKS: EbookTarget[] = [
     slug: 'reference-companion',
     pdfName: 'reference-companion.pdf',
     listingPrefix: 'reference-companion-listing',
-  },
-  {
-    slug: 'forty-hadith',
-    pdfName: 'forty-hadith.pdf',
-    listingPrefix: '',
-    kind: 'hadith',
   },
   // One A4 book per level: every lesson, answers after each lesson (src/pages/ebooks/lessons/[level].astro).
   ...BOOK_LEVELS.map((level): EbookTarget => ({
@@ -65,9 +60,18 @@ const EBOOKS: EbookTarget[] = [
     kind: 'lessons',
     print: true,
   })),
+  // The A4 books for the hadith and the resource guides, both editions (src/pages/ebooks/books/[book].astro).
+  // The hadith screen edition replaces the old half-letter forty-hadith.pdf under the same name.
+  ...SITE_BOOKS.flatMap((book) => SITE_BOOK_EDITIONS.map((edition): EbookTarget => ({
+    slug: siteBookSlug(book, edition),
+    pdfName: siteBookPdfName(book, edition),
+    listingPrefix: '',
+    kind: 'book',
+    print: edition === 'print',
+  }))),
 ];
 
-// The free hadith PDF is committed here so the deployed site can serve it.
+// The free books are committed here so the deployed site can serve them.
 const DOWNLOADS_DIR = path.resolve(__dirname, '..', 'public', 'downloads');
 
 // ---------- mini static file server ----------
@@ -193,13 +197,13 @@ function countPdfPages(pdf: Buffer): number {
 }
 
 /**
- * The hadith book flows across pages, so a chapter's page is not its position divided by
- * the page height. Instead: render every unit (cover, about, contents, each hadith, back)
+ * The A4 books flow across pages, so a chapter's page is not its position divided by
+ * the page height. Instead: render every unit (cover, about, contents, each lesson, hadith or guide)
  * on its own, count its pages, and add them up to get each hadith's first page. Each unit
  * starts on a fresh page, so the counts add up exactly; the final PDF is checked against the sum.
  */
-async function renderHadithPdf(page: Page, target: EbookTarget) {
-  const options = target.print ? A4_PRINT_PDF_OPTIONS : target.kind === 'lessons' ? A4_PDF_OPTIONS : PDF_OPTIONS;
+async function renderBookPdf(page: Page, target: EbookTarget) {
+  const options = target.print ? A4_PRINT_PDF_OPTIONS : A4_PDF_OPTIONS;
   const base = `http://localhost:${PORT}/ebooks/${target.slug}/`;
   await page.emulateMedia({ media: 'print' });
   await page.goto(base, { waitUntil: 'networkidle' });
@@ -250,9 +254,8 @@ async function renderHadithPdf(page: Page, target: EbookTarget) {
     return n;
   }, firstPage);
   const slots = await page.evaluate(() => document.querySelectorAll('[data-toc-page-for]').length);
-  const expectedSlots = target.kind === 'hadith' ? 42 : slots;
-  if (filled !== expectedSlots || slots === 0) {
-    throw new Error(`Expected ${expectedSlots} contents entries to get a page number, filled ${filled}`);
+  if (filled !== slots || slots === 0) {
+    throw new Error(`Expected ${slots} contents entries to get a page number, filled ${filled}`);
   }
 
   let pdf = await page.pdf(options);
@@ -296,13 +299,17 @@ async function main() {
   await fs.mkdir(OUT_DIR, { recursive: true });
   const slugFilter = process.argv[2];
 
-  // "lessons" renders the five level books, "lessons-print" their print edition; a slug renders one book;
-  // nothing renders all of them.
-  const targets = slugFilter === 'lessons'
-    ? EBOOKS.filter(e => e.kind === 'lessons' && !e.print)
-    : slugFilter === 'lessons-print'
-      ? EBOOKS.filter(e => e.print)
-      : slugFilter
+  // "lessons" renders the five level books, "lessons-print" their print edition; "books" and "books-print"
+  // the hadith and resources books; a slug renders one book; nothing renders all of them.
+  const groups: Record<string, (e: EbookTarget) => boolean> = {
+    lessons: (e) => e.kind === 'lessons' && !e.print,
+    'lessons-print': (e) => e.kind === 'lessons' && Boolean(e.print),
+    books: (e) => e.kind === 'book' && !e.print,
+    'books-print': (e) => e.kind === 'book' && Boolean(e.print),
+  };
+  const targets = slugFilter && groups[slugFilter]
+    ? EBOOKS.filter(groups[slugFilter])
+    : slugFilter
       ? EBOOKS.filter(e => e.slug === slugFilter)
       : EBOOKS;
 
@@ -319,9 +326,9 @@ async function main() {
     const page = await browser.newPage();
     for (const t of targets) {
       console.log(`\n=== Rendering: ${t.slug} ===`);
-      if (t.kind === 'hadith' || t.kind === 'lessons') {
-        await renderHadithPdf(page, t);
-        continue; // no listing images: the hadith book is a free download, not a shop listing
+      if (t.kind === 'lessons' || t.kind === 'book') {
+        await renderBookPdf(page, t);
+        continue; // no listing images: these books are free downloads, not shop listings
       }
       if (t.slug === 'sampler') {
         await renderPdf(page, t);

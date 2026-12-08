@@ -3,9 +3,13 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 import Container from '../../components/primitives/Container.astro';
 import { getCollection } from 'astro:content';
 import { collectionPageSchema } from '../../lib/collection-schema';
+import { OFFLINE_NOTE, pdfSize, siteBookPdfHref, siteBookPdfName } from '../../lib/site-books';
 
 const hadith = (await getCollection('hadith')).sort((a, b) => a.data.number - b.data.number);
 const description = "Al-Nawawi's Forty Hadith (42 with Ibn Rajab's two), each with the Arabic and full vowel marks, an English translation, and a word-by-word explanation of why every word is written the way it is.";
+// The free A4 book of all 42 (npm run ebook:hadith); its sizes come from the files.
+const book = { href: siteBookPdfHref('forty-hadith'), size: pdfSize(siteBookPdfName('forty-hadith')) };
+const printBook = { href: siteBookPdfHref('forty-hadith', 'print'), size: pdfSize(siteBookPdfName('forty-hadith', 'print')) };
 const collectionLd = collectionPageSchema({ name: 'Forty Hadith of al-Nawawi', description, path: '/hadith/', items: hadith.map((h) => ({ name: `Hadith ${h.data.number}: ${h.data.title}`, path: `/hadith/${h.id}/` })) });
 ---
 
@@ -39,7 +43,8 @@ const collectionLd = collectionPageSchema({ name: 'Forty Hadith of al-Nawawi', d
 
       <section class="notes">
         <h2>Take it with you</h2>
-        <p>All 42 hadith are in one free PDF, with the same Arabic, translations and word-by-word notes. <a href="/downloads/forty-hadith.pdf" download>Download the PDF</a>.</p>
+        <p>All 42 hadith are in one free book, with the same Arabic, translations and word-by-word notes. {OFFLINE_NOTE}</p>
+        <p><a href={book.href} download>Download the book</a> (PDF, {book.size}) · <a href={printBook.href} download>Print version</a> (PDF, {printBook.size}), laid out for paper.</p>
 
         <h2>Where the text comes from</h2>
         <p>The Arabic follows al-Nawawi's collection. The wording of every hadith was checked against the Arabic text on Wikisource, and the vowel marks were compared with the vowelled text published by Abu Amina Elias at <a href="https://www.abuaminaelias.com/forty-hadith-nawawi/" rel="noopener">abuaminaelias.com</a>.</p>

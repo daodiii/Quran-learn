@@ -15,11 +15,15 @@ import '../../styles/fonts.css';
 import '../../styles/guide.css';
 import '../../styles/hub.css';
 import { HUB_GROUPS } from '../../data/resource-hub';
+import { OFFLINE_NOTE, pdfSize, siteBookPdfHref, siteBookPdfName } from '../../lib/site-books';
 
 const resources = await getCollection('resources');
 const guideCards = HUB_GROUPS.flatMap((g) => g.cards).filter((c) => c.kind === 'guide');
 for (const r of resources) if (!guideCards.some((c) => c.id === r.id)) throw new Error(`resources hub: guide "${r.id}" has no card in src/data/resource-hub.ts`);
 for (const c of guideCards) if (!resources.some((r) => r.id === c.id)) throw new Error(`resources hub: card "${c.id}" is not a guide in src/content/resources`);
+// Every guide as one free A4 book (npm run ebook:books); its sizes come from the files.
+const book = { href: siteBookPdfHref('resources'), size: pdfSize(siteBookPdfName('resources')) };
+const printBook = { href: siteBookPdfHref('resources', 'print'), size: pdfSize(siteBookPdfName('resources', 'print')) };
 const toolCount = HUB_GROUPS.flatMap((g) => g.cards).filter((c) => c.kind === 'tool').length;
 const guideCount = resources.length;
 
@@ -110,6 +114,13 @@ const collectionLd = collectionPageSchema({ name: 'Resources', description, path
         </div>
       </section>
     ))}
+    <section class="grp dl" aria-labelledby="g-book" style="--h:178">
+      <div class="g-head"><h2 id="g-book">Take it with you</h2><p>Every guide in one free book.</p></div>
+      <div class="dl-box">
+        <p>All {guideCount} guides, word for word, with the exercises and their answers. The word and verb finder is too big for a book, so it stays online. {OFFLINE_NOTE}</p>
+        <p class="dl-links"><a class="dl-main" href={book.href} download>Download the book <span>(PDF, {book.size})</span></a><a href={printBook.href} download>Print version <span>(PDF, {printBook.size})</span></a></p>
+      </div>
+    </section>
     <div class="empty" id="hub-none" hidden><b>No resource matches that.</b><p>Try a shorter word, or <a href="/search/">search the whole site</a>.</p></div>
   </div>
 </main>
