@@ -19,8 +19,7 @@ import { READING_TRACK } from '../../data/reading-track';
 import { LEVEL_COPY, LEARN_PAGE } from '../../data/learn-copy';
 import { normalize } from '../../lib/learn';
 import { bookPdfName, bookPdfHref, isBookLevel, type BookEdition } from '../../lib/lesson-book';
-import { statSync } from 'node:fs';
-import { OFFLINE_NOTE } from '../../lib/site-books';
+import { OFFLINE_NOTE, pdfSize } from '../../lib/site-books';
 
 const lessons = await getCollection('lessons');
 const surahs = await getCollection('surahs');
@@ -62,8 +61,7 @@ const levels = CURRICULUM_MAP.map(({ level, clusters }) => {
   // missing book fails the build instead of linking to a 404.
   if (!isBookLevel(level)) throw new Error(`learn: no lesson book for level ${level}`);
   const bookFile = (edition: BookEdition) => {
-    const mb = statSync(`public/downloads/${bookPdfName(level, edition)}`).size / 1048576;
-    return { href: bookPdfHref(level, edition), size: `${mb < 10 ? mb.toFixed(1) : Math.round(mb)} MB` };
+    return { href: bookPdfHref(level, edition), size: pdfSize(bookPdfName(level, edition)) };
   };
   const book = bookFile('screen');
   const printBook = bookFile('print');

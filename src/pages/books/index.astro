@@ -68,8 +68,8 @@ const groups = [
               <p class="bk-about">{b.about}</p>
             </div>
             <p class="bk-links">
-              <a class="bk-main" href={b.screen.href} download>Download <span>PDF, {b.screen.size}</span></a>
-              <a href={b.print.href} download>Print version <span>PDF, {b.print.size}</span></a>
+              <a class="bk-main" href={b.screen.href} download>Download<span class="vh"> {b.title}</span> <span>PDF, {b.screen.size}</span></a>
+              <a href={b.print.href} download>Print version<span class="vh"> of {b.title}</span> <span>PDF, {b.print.size}</span></a>
             </p>
           </li>
         ))}
@@ -86,6 +86,7 @@ const groups = [
 </PlainLayout>
 
 <style>
+  .vh { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
   .bk-group { margin-top: 2.2em; }
   .bk-list { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--soft-2); }
   .bk { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 12px 28px; align-items: center; margin: 0; padding: 20px 0; border-bottom: 1px solid var(--soft-2); }

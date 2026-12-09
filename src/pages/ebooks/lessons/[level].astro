@@ -184,7 +184,10 @@ const runningHead = `QURANIC GRAMMAR · LEVEL ${level} · ${copy.title.toUpperCa
             printWording.forEach(function (rule) { html = html.replace(new RegExp(rule[0], 'g'), rule[1]); });
             p.innerHTML = html;
           });
-          if (document.querySelector('.lb-book').textContent.indexOf('Next word') !== -1) {
+          // The reader's text only, not the text of inline scripts.
+          var copy = document.querySelector('.lb-book').cloneNode(true);
+          copy.querySelectorAll('script, style').forEach(function (el) { el.remove(); });
+          if (copy.textContent.indexOf('Next word') !== -1) {
             document.documentElement.setAttribute('data-book-error', 'a lesson still says "Next word"');
           }
         }

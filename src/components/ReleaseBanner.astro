@@ -13,9 +13,9 @@ const KEY = `qg-banner-${VERSION}-books`;
   <div class="rb-run">
     {[0, 1].map((set) => (
       <div class="rb-set" aria-hidden={set === 1 ? 'true' : undefined}>
-        {[0, 1, 2].map(() => (
-          <p>
-            <b class="rb-v">New: free books.</b> Every lesson, the 42 hadith and the resource guides, to download and read without internet, or to print. <a href="/books/" tabindex={set === 1 ? -1 : undefined}>See the books</a>.
+        {[0, 1, 2].map((copy) => (
+          <p aria-hidden={set === 0 && copy > 0 ? 'true' : undefined}>
+            <b class="rb-v">New: free books.</b> Every lesson, the 42 hadith and the resource guides, to download and read without internet, or to print. <a href="/books/" tabindex={set === 1 || copy > 0 ? -1 : undefined}>See the books</a>.
           </p>
         ))}
       </div>

@@ -194,6 +194,8 @@ body:has(#rb) .nav{top:40px}
 .stage-foot a:hover{color:var(--gold-bright)}
 /* Phones already ask this under the list (.m-head .note). */
 @media (max-width:700px){.stage-foot .ask-book{display:none}}
+/* The cookie banner (340px wide, about 140px tall, bottom-left) would cover this line; while it shows, the line sits above it. */
+@media (min-width:701px){body:has(#cookie-banner:not([hidden])) .stage-foot{bottom:184px;max-width:320px;line-height:1.7}}
 
 /* ============================================================
    MOBILE — the astrolabe is a drag-to-spin instrument that can't
@@ -288,7 +290,7 @@ body:has(#rb) .nav{top:40px}
     <p class="m-title" role="heading" aria-level="1">Thirty-eight surahs, <em>one word at a time</em>.</p>
     <p class="dek">Al-Fatiha and all of Juz ʿAmma — the case endings, the roots, and why each word takes the shape it does.</p>
     <p class="note">Best begun after <a href="/learn/">Level 3</a>.</p>
-    <p class="note">Would a free book of the surahs help you, to read with no internet? <a href="/about/#feedback">Tell us</a>, and we will make one.</p>
+    <p class="note">There are free books of the lessons to read with no internet: <a href="/books/">see the books</a>. Would a book of the surahs help you too? <a href="/about/#feedback">Tell us</a>, and we will make one.</p>
   </div>
   {surahGroups.map(g => (
     <div class="m-group">
@@ -336,7 +338,7 @@ body:has(#rb) .nav{top:40px}
 </noscript>
 
 <footer class="stage-foot">
-  <span class="ask-book">Would a free book of the surahs help you, to read with no internet? <a href="/about/#feedback">Tell us</a> · </span><span>Made by <a href="https://www.nidus.no" target="_blank" rel="noopener">Nidus</a></span>
+  <span class="ask-book">Free books to read with no internet: <a href="/books/">see the books</a>. Want one of the surahs? <a href="/about/#feedback">Tell us</a> · </span><span>Made by <a href="https://www.nidus.no" target="_blank" rel="noopener">Nidus</a></span>
 </footer>
 
 </main>
