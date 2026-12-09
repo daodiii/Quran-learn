@@ -1,7 +1,7 @@
 /**
  * scripts/render-ebook-pdf.ts
  *
- * Renders ebook(s) (and listing preview images) to PDF/PNG
+ * Renders the A4 books to PDF
  * by serving the built static site locally and using Playwright.
  *
  * Uses the system Chrome installation via channel: 'chrome' to avoid
@@ -9,8 +9,9 @@
  *
  * Usage:
  *   npm run build                                  # produce dist/
- *   npx tsx scripts/render-ebook-pdf.ts            # render all ebooks
- *   npx tsx scripts/render-ebook-pdf.ts sampler   # render a single ebook by slug
+ *   npx tsx scripts/render-ebook-pdf.ts                   # render all books
+ *   npx tsx scripts/render-ebook-pdf.ts lessons           # a group: lessons, lessons-print, books, books-print
+ *   npx tsx scripts/render-ebook-pdf.ts lessons/level-1   # one book by slug
  */
 
 import { chromium, type Browser, type Page } from 'playwright';
@@ -29,34 +30,21 @@ const PORT = 4322;
 interface EbookTarget {
   slug: string;          // route slug under /ebooks/
   pdfName: string;       // output filename in dist/ebooks/
-  listingPrefix: string; // prefix for listing PNGs
-  kind?: 'lessons' | 'book'; // flowing A4 book: numbers its own TOC, no listing images, free download copy
+  kind: 'lessons' | 'book'; // flowing A4 book: numbers its own TOC, free download copy
   print?: boolean;       // print edition: no PDF outline
 }
 
 const EBOOKS: EbookTarget[] = [
-  {
-    slug: 'sampler',
-    pdfName: 'al-fatiha-sampler.pdf',
-    listingPrefix: 'listing',
-  },
-  {
-    slug: 'reference-companion',
-    pdfName: 'reference-companion.pdf',
-    listingPrefix: 'reference-companion-listing',
-  },
   // One A4 book per level: every lesson, answers after each lesson (src/pages/ebooks/lessons/[level].astro).
   ...BOOK_LEVELS.map((level): EbookTarget => ({
     slug: bookSlug(level),
     pdfName: bookPdfName(level),
-    listingPrefix: '',
     kind: 'lessons',
   })),
   // The print edition of the same books: no outline, no "Press Next word" (target "lessons-print").
   ...BOOK_LEVELS.map((level): EbookTarget => ({
     slug: bookSlug(level, 'print'),
     pdfName: bookPdfName(level, 'print'),
-    listingPrefix: '',
     kind: 'lessons',
     print: true,
   })),
@@ -65,7 +53,6 @@ const EBOOKS: EbookTarget[] = [
   ...SITE_BOOKS.flatMap((book) => SITE_BOOK_EDITIONS.map((edition): EbookTarget => ({
     slug: siteBookSlug(book, edition),
     pdfName: siteBookPdfName(book, edition),
-    listingPrefix: '',
     kind: 'book',
     print: edition === 'print',
   }))),
@@ -104,91 +91,16 @@ async function startServer(): Promise<{ close: () => void }> {
 }
 
 // ---------- render targets ----------
-async function extractPageNumbers(page: Page, target: EbookTarget): Promise<Record<string, number>> {
-  await page.emulateMedia({ media: 'print' });
-  await page.goto(`http://localhost:${PORT}/ebooks/${target.slug}/`, { waitUntil: 'networkidle' });
-  await page.evaluate(() => document.fonts.ready);
-
-  // 5.5" x 8.5" at 96dpi = 528 x 816 CSS pixels per page.
-  return await page.evaluate(() => {
-    const PAGE_HEIGHT_PX = 816;
-    const map: Record<string, number> = {};
-    const anchors = document.querySelectorAll('[data-toc-anchor]');
-    anchors.forEach(el => {
-      const anchor = el.getAttribute('data-toc-anchor');
-      if (!anchor) return;
-      const rect = (el as HTMLElement).getBoundingClientRect();
-      const top = rect.top + window.scrollY;
-      const pageNumber = Math.floor(top / PAGE_HEIGHT_PX) + 1;
-      map[anchor] = pageNumber;
-    });
-    return map;
-  });
-}
-
-async function renderPdfWithToc(page: Page, target: EbookTarget) {
-  let pageMap: Record<string, number> = {};
-  try {
-    pageMap = await extractPageNumbers(page, target);
-    console.log(`Extracted ${Object.keys(pageMap).length} TOC anchors for ${target.slug}`);
-  } catch (err) {
-    console.warn(`Pass 1 (TOC extraction) failed for ${target.slug}; rendering without TOC page numbers.`, err);
-  }
-
-  await page.emulateMedia({ media: 'print' });
-  await page.goto(`http://localhost:${PORT}/ebooks/${target.slug}/`, { waitUntil: 'networkidle' });
-  await page.evaluate(() => document.fonts.ready);
-
-  if (Object.keys(pageMap).length > 0) {
-    await page.evaluate((map) => {
-      const slots = document.querySelectorAll('[data-toc-page-for]');
-      slots.forEach(s => {
-        const anchor = s.getAttribute('data-toc-page-for');
-        if (!anchor) return;
-        const num = map[anchor];
-        if (num != null) s.textContent = String(num);
-      });
-    }, pageMap);
-  }
-
-  const out = path.join(OUT_DIR, target.pdfName);
-  await page.pdf({
-    path: out,
-    width: '5.5in',
-    height: '8.5in',
-    printBackground: true,
-    preferCSSPageSize: true,
-    margin: { top: 0, right: 0, bottom: 0, left: 0 },
-  });
-  console.log(`PDF written: ${out}`);
-}
-
-async function renderPdf(page: Page, target: EbookTarget) {
-  await page.emulateMedia({ media: 'print' });
-  await page.goto(`http://localhost:${PORT}/ebooks/${target.slug}/`, { waitUntil: 'networkidle' });
-  await page.evaluate(() => document.fonts.ready);
-  const out = path.join(OUT_DIR, target.pdfName);
-  await page.pdf({
-    path: out,
-    width: '5.5in',
-    height: '8.5in',
-    printBackground: true,
-    preferCSSPageSize: true,
-    margin: { top: 0, right: 0, bottom: 0, left: 0 },
-  });
-  console.log(`PDF written: ${out}`);
-}
-
-const PDF_OPTIONS = {
-  width: '5.5in',
-  height: '8.5in',
+/** The books are A4; their @page rules set the size, this only matches it. */
+const A4_PDF_OPTIONS = {
+  width: '210mm',
+  height: '297mm',
   printBackground: true,
   preferCSSPageSize: true,
   margin: { top: 0, right: 0, bottom: 0, left: 0 },
+  outline: true,
+  tagged: true,
 } as const;
-
-/** The lesson books are A4; their @page rules set the size, this only matches it. */
-const A4_PDF_OPTIONS = { ...PDF_OPTIONS, width: '210mm', height: '297mm', outline: true, tagged: true } as const;
 const A4_PRINT_PDF_OPTIONS = { ...A4_PDF_OPTIONS, outline: false } as const;
 
 /** Counts pages in a Chromium-written PDF (its page objects are plain, uncompressed dictionaries). */
@@ -274,26 +186,6 @@ async function renderBookPdf(page: Page, target: EbookTarget) {
   console.log(`PDF written: ${path.join(OUT_DIR, target.pdfName)} and public/downloads/${target.pdfName} (${total} pages, ${(pdf.length / 1048576).toFixed(1)} MB)`);
 }
 
-async function renderListingImages(page: Page, target: EbookTarget) {
-  const sizes = [
-    { suffix: 'cover',    out: `${target.listingPrefix}-cover.png`,    width: 1600, height: 2400 },
-    { suffix: 'spread-1', out: `${target.listingPrefix}-spread-1.png`, width: 1200, height: 1500 },
-    { suffix: 'spread-2', out: `${target.listingPrefix}-spread-2.png`, width: 1200, height: 1500 },
-    { suffix: 'spread-3', out: `${target.listingPrefix}-spread-3.png`, width: 1200, height: 1500 },
-  ];
-  for (const s of sizes) {
-    await page.setViewportSize({ width: s.width, height: s.height });
-    await page.goto(
-      `http://localhost:${PORT}/ebooks/${target.slug}-preview-${s.suffix}/`,
-      { waitUntil: 'networkidle' }
-    );
-    await page.evaluate(() => document.fonts.ready);
-    const out = path.join(OUT_DIR, s.out);
-    await page.screenshot({ path: out, fullPage: false, omitBackground: false });
-    console.log(`Image written: ${out}`);
-  }
-}
-
 // ---------- main ----------
 async function main() {
   await fs.mkdir(OUT_DIR, { recursive: true });
@@ -326,16 +218,7 @@ async function main() {
     const page = await browser.newPage();
     for (const t of targets) {
       console.log(`\n=== Rendering: ${t.slug} ===`);
-      if (t.kind === 'lessons' || t.kind === 'book') {
-        await renderBookPdf(page, t);
-        continue; // no listing images: these books are free downloads, not shop listings
-      }
-      if (t.slug === 'sampler') {
-        await renderPdf(page, t);
-      } else {
-        await renderPdfWithToc(page, t);
-      }
-      await renderListingImages(page, t);
+      await renderBookPdf(page, t);
     }
   } finally {
     if (browser) await browser.close();
