@@ -18,6 +18,8 @@ import { CURRICULUM_MAP, clusterForLesson } from '../../data/curriculum-map';
 import { READING_TRACK } from '../../data/reading-track';
 import { LEVEL_COPY, LEARN_PAGE } from '../../data/learn-copy';
 import { normalize } from '../../lib/learn';
+import { bookPdfName, bookPdfHref, isBookLevel, type BookEdition } from '../../lib/lesson-book';
+import { OFFLINE_NOTE, pdfSize } from '../../lib/site-books';
 
 const lessons = await getCollection('lessons');
 const surahs = await getCollection('surahs');
@@ -55,7 +57,15 @@ const levels = CURRICULUM_MAP.map(({ level, clusters }) => {
     }),
   }));
   const reading = READING_TRACK.filter((e) => e.afterLevel === level).map((e) => ({ href: `/surahs/${e.slug}/`, name: surahName(e.slug) }));
-  return { level, ...copy, groups, count: groups.reduce((n, g) => n + g.lessons.length, 0), reading };
+  // The printable book for this level (npm run ebook:lessons writes it). Its size comes from the file, so a
+  // missing book fails the build instead of linking to a 404.
+  if (!isBookLevel(level)) throw new Error(`learn: no lesson book for level ${level}`);
+  const bookFile = (edition: BookEdition) => {
+    return { href: bookPdfHref(level, edition), size: pdfSize(bookPdfName(level, edition)) };
+  };
+  const book = bookFile('screen');
+  const printBook = bookFile('print');
+  return { level, ...copy, groups, count: groups.reduce((n, g) => n + g.lessons.length, 0), reading, book, printBook };
 });
 
 const total = levels.reduce((n, l) => n + l.count, 0);
@@ -85,6 +95,7 @@ const ICON = {
   x: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>',
   chev: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>',
   arrow: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>',
+  book: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>',
   check: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.2 4.2L19 7"/></svg>',
 };
 ---
@@ -176,6 +187,7 @@ const ICON = {
       <LessonMovedNote />
       <h1 class="h1" id="learn-h">{LEARN_PAGE.h1}</h1>
       <p class="dek">{total} lessons in {levels.length} levels. Begin at Level 1, or type a topic such as “cases” to find it. Nothing is locked.</p>
+      <p class="dek offline">Each level is also a free book (PDF), with a print version. {OFFLINE_NOTE}</p>
       <p class="refs refs-main"><span>Reference tools</span>{LEARN_PAGE.tools.map((t) => <a href={t.href}>{t.label}</a>)}</p>
       <div class="resume" id="resume" hidden>
         <div><small>Continue where you left off</small><b id="resume-title"></b></div>
@@ -219,6 +231,8 @@ const ICON = {
               <a href={`/learn/level-${l.level}/quiz/`}>Quiz<span class="vh"> for Level {l.level}</span><Fragment set:html={ICON.arrow} /></a>
               {l.level >= 2 && <a href={`/learn/level-${l.level}/review/`}>Review<span class="vh"> for Level {l.level}</span><Fragment set:html={ICON.arrow} /></a>}
               <a href={`/learn/level-${l.level}/vocabulary/`}>Vocabulary<span class="vh"> for Level {l.level}</span><Fragment set:html={ICON.arrow} /></a>
+              <a href={l.book.href} download title={`Every Level ${l.level} lesson with its questions and answers, to read offline`}>Download the book<span class="vh">: every Level {l.level} lesson,</span> <span class="size">(PDF, {l.book.size})</span><Fragment set:html={ICON.book} /></a>
+              <a class="alt" href={l.printBook.href} download title={`The Level ${l.level} book laid out for paper`}>Print version<span class="vh"> of the Level {l.level} book,</span> <span class="size">(PDF, {l.printBook.size})</span></a>
               {l.reading.length > 0 && (
                 <span class="read">Read now: {l.reading.slice(0, 3).map((r, i) => <>{i > 0 && ', '}<a href={r.href}>{r.name}</a></>)}{l.reading.length > 3 && <>, and <a href="/surahs/">{l.reading.length - 3} more</a></>}</span>
               )}

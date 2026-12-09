@@ -17,12 +17,15 @@ test.describe('Hadith section', () => {
     await expect(page.locator('.hadith-item')).toHaveCount(42);
     await expect(page.locator('.meta', { hasText: 'Added by Ibn Rajab' })).toHaveCount(2);
 
-    const href = await page.locator('a[download]').getAttribute('href');
-    expect(href).toBe('/downloads/forty-hadith.pdf');
-    const res = await request.get(href!);
-    expect(res.status()).toBe(200);
-    expect(res.headers()['content-type']).toContain('pdf');
-    expect((await res.body()).subarray(0, 5).toString()).toBe('%PDF-');
+    // The book and its print version.
+    const hrefs = await page.locator('a[download]').evaluateAll((links) => links.map((a) => a.getAttribute('href')));
+    expect(hrefs).toEqual(['/downloads/forty-hadith.pdf', '/downloads/forty-hadith-print.pdf']);
+    for (const href of hrefs) {
+      const res = await request.get(href!);
+      expect(res.status()).toBe(200);
+      expect(res.headers()['content-type']).toContain('pdf');
+      expect((await res.body()).subarray(0, 5).toString()).toBe('%PDF-');
+    }
   });
 
   test('the index and two hadith pages have no WCAG A/AA violations', async ({ page }) => {

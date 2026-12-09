@@ -1,0 +1,468 @@
+/* Printable lesson books (src/pages/ebooks/lessons/[level].astro). Loaded after lesson-steps.css:
+   the lessons keep their own look, scaled down for A4 and made light on ink. White pages, so a home
+   printer can print it; the word-type labels carry the meaning when it prints in black and white. */
+
+@page {
+  size: A4;
+  margin: 0;
+}
+@page lbbody {
+  size: A4;
+  margin: 17mm 16mm 18mm;
+  @top-center {
+    font-family: 'Geist', sans-serif;
+    font-size: 7pt;
+    letter-spacing: 0.18em;
+    color: #6b7378;
+  }
+  @bottom-center {
+    content: counter(page);
+    font-family: 'Geist', sans-serif;
+    font-size: 8.5pt;
+    color: #4a5358;
+  }
+}
+
+/* Inline Arabic inside English text: the Hafs glyphs sit small next to Geist, so the book's copy of the
+   fonts draws them larger. Same files and ranges as lesson-steps.css (U+06DF and the comma U+060C still go to Amiri Quran).
+   The word tiles name 'Lx Hafs' directly, so they keep their own size. */
+@font-face {
+  font-family: 'Lb Hafs';
+  src: url('/fonts/UthmanicHafs.woff2') format('woff2');
+  font-display: block;
+  size-adjust: 122%;
+  unicode-range: U+0600-060B, U+060D-06DE, U+06E0-06FF, U+0750-077F, U+0870-088E, U+0890-0891, U+0897-08E1, U+08E3-08FF, U+200C-200E, U+2010-2011, U+204F, U+2E41, U+FB50-FDFF, U+FE70-FE74, U+FE76-FEFC;
+}
+@font-face {
+  font-family: 'Lb Amiri Quran';
+  src: url('/fonts/amiri-quran-400.woff2') format('woff2');
+  font-display: block;
+  size-adjust: 112%;
+  unicode-range: U+0600-06FF, U+0750-077F, U+08A0-08FF, U+FB50-FDFF, U+FE70-FEFF;
+}
+
+/* Every rem in the lesson styles comes from here: 12px gives about 9pt text on paper. */
+html {
+  font-size: 12px;
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+}
+body.lb {
+  margin: 0;
+  background: #fff;
+}
+.lb .lx {
+  --lx-font: 'Geist', 'Lb Hafs', 'Lb Amiri Quran', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --lx-bg: #fff;
+  --lx-read: none;
+  background: #fff;
+  min-height: 0;
+  font-size: 1rem;
+  line-height: 1.55;
+  overflow: visible;
+}
+.lb-page,
+.lb-lesson,
+.lb-review {
+  page: lbbody;
+}
+.lb-newpage {
+  break-before: page;
+}
+
+/* ---------- cover ---------- */
+.lb-cover {
+  box-sizing: border-box;
+  height: 297mm;
+  padding: 26mm 22mm 22mm;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  background: #fff;
+  break-after: page;
+}
+/* The logo, large and green, with the name of the site under it. */
+.lb-cover-brand {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 1.1rem;
+  margin: 0;
+  font-size: 1.35rem;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  color: #14212a;
+}
+.lb-cover-logo {
+  width: 30mm;
+  height: auto;
+  color: var(--lx-accent);
+}
+.lb-cover-level {
+  margin: 0 0 0.6rem;
+  font-size: 1.6rem;
+  color: var(--lx-accent);
+  font-weight: 500;
+}
+.lb-cover-title {
+  margin: 0;
+  font-size: 5.4rem;
+  font-weight: 500;
+  letter-spacing: -0.04em;
+  line-height: 1;
+}
+.lb-cover-ar {
+  margin: 1.4rem 0 0;
+  font-size: 3.4rem;
+  line-height: 1.6;
+  color: var(--lx-accent);
+  text-align: start;
+}
+.lb-cover-blurb {
+  margin: 1.6rem 0 0;
+  font-size: 1.5rem;
+  max-width: 30ch;
+  color: var(--lx-muted);
+  line-height: 1.4;
+}
+.lb-cover-foot {
+  border-top: 1px solid var(--lx-line);
+  padding-top: 1rem;
+  font-size: 1rem;
+  color: var(--lx-muted);
+}
+.lb-cover-foot p {
+  margin: 0.2rem 0;
+}
+
+/* ---------- how to use, contents ---------- */
+.lb-prose h2,
+.lb-toc-title {
+  margin: 0 0 1.4rem;
+  font-size: 2.2rem;
+  font-weight: 500;
+  letter-spacing: -0.03em;
+}
+.lb-prose h3 {
+  margin: 1.6rem 0 0.4rem;
+  font-size: 1.25rem;
+  font-weight: 500;
+  color: var(--lx-accent);
+  break-after: avoid;
+}
+.lb-prose p {
+  margin: 0 0 0.8rem;
+  max-width: 68ch;
+  font-size: 1.1rem;
+}
+.lb .lb-toc {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.lb-toc li {
+  border-bottom: 1px solid var(--lx-line);
+  break-inside: avoid;
+}
+.lb-toc li > a {
+  display: flex;
+  align-items: baseline;
+  gap: 0.7rem;
+  padding: 0.45rem 0;
+  font-size: 1.1rem;
+}
+.lb-toc-code {
+  flex: 0 0 3.6rem;
+  font-weight: 500;
+  color: var(--lx-accent);
+}
+.lb-toc-label {
+  flex: 0 1 auto;
+}
+.lb-toc-dots {
+  flex: 1 1 auto;
+}
+.lb-toc-page {
+  flex: 0 0 auto;
+  font-variant-numeric: tabular-nums;
+  font-weight: 500;
+}
+
+/* ---------- the lessons ---------- */
+/* The lesson code (L1.04), in the green of the contents page: lessons point to each other by it. */
+.lb-lesson-code {
+  margin: 0 0 0.4rem;
+  font-size: 1.05rem;
+  color: var(--lx-accent);
+  font-weight: 500;
+}
+.lb .lx-article {
+  max-width: none;
+}
+.lb .lx-step {
+  padding: 0 0 0.6rem;
+}
+.lb .lx-title {
+  font-size: 1.9rem;
+  max-width: none;
+}
+.lb .lx-title-hero {
+  font-size: 2.6rem;
+}
+.lb .lx-head {
+  margin-bottom: 1rem;
+  break-after: avoid;
+}
+.lb .lx-step + .lx-step {
+  margin-top: 1rem;
+  padding-top: 1.2rem;
+  border-top: 2px solid var(--lx-accent);
+}
+.lb .lx-block {
+  margin: 0 0 1.4rem;
+}
+.lb .lx-block-h {
+  font-size: 1.35rem;
+  break-after: avoid;
+}
+
+/* Chrome splits grid and flex boxes across pages badly: a box taller than the space left gets cut, and
+   the text after it prints on top of it. On screen the steps, sections and example panels are grids
+   and flex columns (the panel is lifted above the text with `order`). In the book they are plain
+   blocks; every panel already comes first in the source, so the reading order is the same. */
+.lb .lx-step,
+.lb .lx-block,
+.lb .lx-stage {
+  display: block;
+}
+.lb .lx-stage-label {
+  display: inline-block;
+}
+.lb * {
+  box-shadow: none !important;
+}
+/* Example panels: no gradient wash, a thin frame. A tall panel may break between its cards, so it never
+   runs off a page; each card, sentence and table inside stays whole. */
+.lb .lx-stage {
+  min-height: 0;
+  padding: 0.8rem;
+  border-radius: 10px;
+  background: #fff;
+  border: 1px solid var(--lx-line-2);
+  break-inside: auto;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+}
+.lb .lx-stage > * {
+  break-inside: avoid;
+}
+.lb .lx-stage > * + * {
+  margin-top: 0.5rem;
+}
+.lb .lx-sentence,
+.lb .lx-note,
+.lb table,
+.lb figure {
+  box-shadow: none;
+  break-inside: avoid;
+}
+.lb .lx-step ul,
+.lb .lx-step ol {
+  break-inside: auto;
+}
+.lb .lx-step li {
+  break-inside: avoid;
+}
+
+/* Things that only work on screen. */
+.lb .ayah-play,
+.lb .lx-block-n,
+.lb .lx-fb,
+.lb .lx-why,
+.lb .lx-sources a[href$='#feedback'] {
+  display: none !important;
+}
+.lb a {
+  color: inherit;
+  text-decoration: none;
+}
+
+/* Quick checks and exercises: the question stays, the answer has moved to the answer pages. */
+.lb .lx-check,
+.lb .lx-ex {
+  margin: 1rem 0 1.2rem;
+  padding: 0.8rem 1rem;
+  border: 1px solid var(--lx-line-2);
+  border-radius: 8px;
+  background: #fff;
+  break-inside: avoid;
+}
+.lb .lx-check .lx-q,
+.lb .lx-ex .lx-q {
+  margin: 0 0 0.5rem;
+  font-weight: 500;
+}
+.lb .lx-qn {
+  align-self: flex-start;
+  display: inline-block;
+  min-width: 0;
+  margin-inline-end: 0.5rem;
+  padding: 0.05rem 0.45rem;
+  border-radius: 4px;
+  background: var(--lx-accent);
+  color: #fff;
+  font-size: 0.85rem;
+  font-weight: 600;
+  width: auto;
+  height: auto;
+}
+.lb .lb-opts {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.3rem;
+}
+.lb .lb-opts li {
+  display: flex;
+  align-items: baseline;
+  gap: 0.6rem;
+}
+/* A choice that is only Arabic (a word or a letter) prints at reading size. */
+.lb .lb-opts li.lb-ar span {
+  font-family: 'Lx Hafs', 'Lx Amiri Quran', 'Amiri', serif;
+  font-size: 1.6rem;
+  line-height: 1.5;
+}
+.lb .lb-opts li.lb-ar {
+  align-items: center;
+}
+.lb-opt-letter {
+  flex: 0 0 1.5rem;
+  height: 1.5rem;
+  display: inline-grid;
+  place-items: center;
+  border: 1px solid var(--lx-line-2);
+  border-radius: 50%;
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+/* Three ruled lines to write on. Real borders: a gradient drew them thick on some pages and not at all on others. */
+.lb-lines {
+  margin-top: 0.2rem;
+}
+.lb-lines span {
+  display: block;
+  height: 1.6rem;
+  border-bottom: 1px solid #b9c2c7;
+}
+
+/* ---------- answer pages ---------- */
+.lb-answers {
+  padding-top: 0.2rem;
+}
+.lb-answers-title {
+  margin: 0.2rem 0 0.4rem;
+  font-size: 2.2rem;
+  font-weight: 500;
+  letter-spacing: -0.03em;
+  padding-bottom: 0.6rem;
+  border-bottom: 2px solid var(--lx-accent);
+}
+.lb-answers-lede {
+  margin: 0.6rem 0 1.2rem;
+  color: var(--lx-muted);
+}
+.lb .lb-answer-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.lb .lb-answer-list > li {
+  display: grid;
+  grid-template-columns: 5.6rem 1fr;
+  gap: 0.8rem;
+  padding: 0.55rem 0;
+  border-bottom: 1px solid var(--lx-line);
+  break-inside: avoid;
+}
+.lb-answer-label {
+  font-weight: 600;
+  color: var(--lx-accent);
+}
+.lb-answer-body p {
+  margin: 0 0 0.35rem;
+}
+.lb-answer-body p:last-child {
+  margin-bottom: 0;
+}
+.lb-answer-body ul,
+.lb-answer-body ol {
+  margin: 0.2rem 0 0.4rem;
+  padding-inline-start: 1.3rem;
+}
+.lb-answer-body table {
+  border-collapse: collapse;
+  margin: 0.4rem 0;
+}
+.lb-answer-body td,
+.lb-answer-body th {
+  border: 1px solid var(--lx-line);
+  padding: 0.2rem 0.5rem;
+}
+
+/* ---------- review test ---------- */
+.lb-review-title {
+  margin: 0 0 0.6rem;
+  font-size: 2.4rem;
+  font-weight: 500;
+  letter-spacing: -0.03em;
+}
+.lb-review-lede {
+  margin: 0 0 1.2rem;
+  color: var(--lx-muted);
+  font-size: 1.1rem;
+}
+.lb .lb-review-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.lb-q {
+  margin: 0 0 1.2rem;
+  padding: 0.8rem 1rem;
+  border: 1px solid var(--lx-line-2);
+  border-left: 4px solid var(--lx-accent);
+  border-radius: 8px;
+  break-inside: avoid;
+}
+.lb-q-text {
+  margin: 0 0 0.5rem;
+  font-weight: 500;
+}
+.lb-q-n {
+  display: inline-block;
+  margin-inline-end: 0.5rem;
+  padding: 0.05rem 0.45rem;
+  border-radius: 4px;
+  background: var(--lx-accent);
+  color: #fff;
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+/* On screen (someone opens the page instead of the PDF), keep it readable and centred. */
+@media screen {
+  body.lb {
+    background: #e9ecee;
+  }
+  .lb-book {
+    max-width: 180mm;
+    margin: 0 auto;
+    padding: 0 12mm 20mm;
+  }
+  .lb-cover {
+    height: auto;
+    min-height: 240mm;
+  }
+}

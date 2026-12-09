@@ -1,0 +1,689 @@
+/* The A4 books for the hadith and the resource guides (src/pages/ebooks/books/[book].astro).
+   Same page, cover, contents and answer pages as the lesson books (lesson-book.css), so the set looks like
+   one series. White pages and light colour, so a home printer can print them. Loaded after guide.css:
+   the guides keep their own look, made flat for paper. */
+
+@page {
+  size: A4;
+  margin: 0;
+}
+@page sbbody {
+  size: A4;
+  margin: 17mm 16mm 18mm;
+  @top-center {
+    font-family: 'Geist', sans-serif;
+    font-size: 7pt;
+    letter-spacing: 0.18em;
+    color: #6b7378;
+  }
+  @bottom-center {
+    content: counter(page);
+    font-family: 'Geist', sans-serif;
+    font-size: 8.5pt;
+    color: #4a5358;
+  }
+}
+
+@font-face {
+  font-family: 'Geist';
+  src: url('/fonts/geist-400.woff2') format('woff2');
+  font-weight: 400;
+  font-display: block;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+2074, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Geist';
+  src: url('/fonts/geist-500.woff2') format('woff2');
+  font-weight: 500 700;
+  font-display: block;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+2074, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Geist';
+  src: url('/fonts/geist-italic-400.woff2') format('woff2');
+  font-weight: 400;
+  font-style: italic;
+  font-display: block;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+2074, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+/* The sounds of the words use ā, ḥ, ʿ and other letters outside basic Latin. */
+@font-face {
+  font-family: 'Geist';
+  src: url('/fonts/geist-latin-ext-400.woff2') format('woff2');
+  font-weight: 400;
+  font-display: block;
+  unicode-range: U+0100-02AF, U+0304, U+0308, U+0329, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: 'Geist';
+  src: url('/fonts/geist-latin-ext-500.woff2') format('woff2');
+  font-weight: 500 700;
+  font-display: block;
+  unicode-range: U+0100-02AF, U+0304, U+0308, U+0329, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: 'Geist';
+  src: url('/fonts/geist-latin-ext-italic-400.woff2') format('woff2');
+  font-weight: 400;
+  font-style: italic;
+  font-display: block;
+  unicode-range: U+0100-02AF, U+0304, U+0308, U+0329, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+/* Quran text: the Hafs font without U+06DF (it draws that mark as a dotted circle) and without the Arabic comma
+   U+060C (drawn as a dotted circle too); both fall to Amiri Quran. */
+@font-face {
+  font-family: 'Sb Hafs';
+  src: url('/fonts/UthmanicHafs.woff2') format('woff2');
+  font-display: block;
+  unicode-range: U+0600-060B, U+060D-06DE, U+06E0-06FF, U+0750-077F, U+0870-088E, U+0890-0891, U+0897-08E1, U+08E3-08FF, U+200C-200E, U+2010-2011, U+204F, U+2E41, U+FB50-FDFF, U+FE70-FE74, U+FE76-FEFC;
+}
+@font-face {
+  font-family: 'Sb Amiri Quran';
+  src: url('/fonts/amiri-quran-400.woff2') format('woff2');
+  font-display: block;
+  unicode-range: U+0600-06FF, U+0750-077F, U+08A0-08FF, U+FB50-FDFF, U+FE70-FEFF;
+}
+
+/* 12px gives about 9pt text on paper, as in the lesson books. */
+html {
+  font-size: 12px;
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+  scroll-padding-top: 0;
+}
+body.sb {
+  margin: 0;
+  background: #fff;
+  color: #1d2a33;
+  font-family: 'Geist', 'Sb Hafs', 'Sb Amiri Quran', 'Amiri', sans-serif;
+  font-size: 1rem;
+  line-height: 1.55;
+  --sb-accent: oklch(40% 0.1 178);
+  /* Black and green only: the second accent is the same green (no gold). */
+  --sb-accent-2: var(--sb-accent);
+  --sb-accent-2-text: var(--sb-accent);
+  --sb-muted: #59646b;
+  --sb-line: #dfe4e7;
+  --sb-line-2: #b9c2c7;
+  --font-ar: 'Sb Hafs', 'Sb Amiri Quran', 'Amiri', serif;
+  --font-arabic: var(--font-ar);
+}
+.sb * {
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+}
+.sb a {
+  color: inherit;
+  text-decoration: none;
+}
+.sb-page,
+.sb-unit {
+  page: sbbody;
+}
+.sb-newpage {
+  break-before: page;
+}
+
+/* ---------- cover ---------- */
+.sb-cover {
+  box-sizing: border-box;
+  height: 297mm;
+  padding: 26mm 22mm 22mm;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  background: #fff;
+  break-after: page;
+}
+/* The logo, large and green, with the name of the site under it. */
+.sb-cover-brand {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 1.1rem;
+  margin: 0;
+  font-size: 1.35rem;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  color: #14212a;
+}
+.sb-cover-logo {
+  width: 30mm;
+  height: auto;
+  color: var(--sb-accent);
+}
+.sb-cover-title {
+  margin: 0;
+  font-size: 5.4rem;
+  font-weight: 500;
+  letter-spacing: -0.04em;
+  line-height: 1;
+}
+.sb-cover-ar {
+  margin: 1.4rem 0 0;
+  font-family: 'Amiri', serif;
+  font-size: 3.4rem;
+  line-height: 1.6;
+  color: var(--sb-accent);
+  text-align: start;
+}
+.sb-cover-blurb {
+  margin: 1.6rem 0 0;
+  font-size: 1.5rem;
+  max-width: 32ch;
+  color: var(--sb-muted);
+  line-height: 1.4;
+}
+.sb-cover-foot {
+  border-top: 1px solid var(--sb-line);
+  padding-top: 1rem;
+  font-size: 1rem;
+  color: var(--sb-muted);
+}
+.sb-cover-foot p {
+  margin: 0.2rem 0;
+}
+
+/* ---------- how to use, contents ---------- */
+.sb-prose h2,
+.sb-toc-title {
+  margin: 0 0 1.4rem;
+  font-size: 2.2rem;
+  font-weight: 500;
+  letter-spacing: -0.03em;
+  color: #14212a;
+}
+.sb-prose h2:not(:first-child) {
+  margin-top: 2rem;
+}
+.sb-prose h3 {
+  margin: 1.6rem 0 0.4rem;
+  font-size: 1.25rem;
+  font-weight: 500;
+  color: var(--sb-accent);
+  break-after: avoid;
+}
+.sb-prose p,
+.sb-prose li {
+  max-width: 68ch;
+  font-size: 1.1rem;
+}
+.sb-prose p {
+  margin: 0 0 0.8rem;
+}
+.sb-prose ul {
+  margin: 0 0 1rem;
+  padding-inline-start: 1.3rem;
+}
+.sb-prose li {
+  margin-bottom: 0.35rem;
+  break-inside: avoid;
+}
+.sb-prose .ar-in {
+  font-size: 1.5em;
+  vertical-align: -0.08em;
+}
+.sb-toc-group {
+  margin: 1.6rem 0 0.3rem;
+  font-size: 1.05rem;
+  color: var(--sb-accent);
+  font-weight: 500;
+}
+.sb .sb-toc {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.sb-toc li {
+  border-bottom: 1px solid var(--sb-line);
+  break-inside: avoid;
+}
+.sb-toc li > a {
+  display: flex;
+  align-items: baseline;
+  gap: 0.7rem;
+  padding: 0.45rem 0;
+  font-size: 1.1rem;
+}
+.sb-toc.tight li > a {
+  padding: 0.28rem 0;
+  font-size: 1.02rem;
+}
+.sb-toc-code {
+  flex: 0 0 2.4rem;
+  font-weight: 500;
+  color: var(--sb-accent);
+}
+.sb-toc-label {
+  flex: 0 1 auto;
+}
+.sb-toc-dots {
+  flex: 1 1 auto;
+}
+.sb-toc-page {
+  flex: 0 0 auto;
+  font-variant-numeric: tabular-nums;
+  font-weight: 500;
+}
+
+/* ---------- start of a hadith or a guide ---------- */
+/* The hadith number, in the green of the contents page. */
+.sb-num {
+  margin: 0 0 0.4rem;
+  font-size: 1.05rem;
+  color: var(--sb-accent);
+  font-weight: 500;
+}
+.sb-title {
+  margin: 0;
+  font-size: 2.6rem;
+  font-weight: 500;
+  letter-spacing: -0.03em;
+  line-height: 1.1;
+  color: #14212a;
+}
+.sb-dek {
+  margin: 0.8rem 0 0;
+  font-size: 1.3rem;
+  line-height: 1.45;
+  color: var(--sb-muted);
+  max-width: 60ch;
+}
+.sb-sum {
+  margin: 1.4rem 0 0;
+  padding: 0.9rem 1.1rem;
+  border: 1px solid var(--sb-line-2);
+  border-radius: 8px;
+  break-inside: avoid;
+}
+.sb-sum-h {
+  margin: 0 0 0.4rem;
+  font-size: 1.05rem;
+  color: var(--sb-accent);
+  font-weight: 600;
+}
+.sb-sum ol {
+  margin: 0;
+  padding-inline-start: 1.4rem;
+}
+.sb-sum li {
+  margin: 0.3rem 0;
+  font-size: 1.08rem;
+}
+.sb-rule {
+  height: 2px;
+  margin: 1.4rem 0 1.6rem;
+  background: var(--sb-accent);
+  border: 0;
+}
+
+/* ---------- the hadith ---------- */
+.sb-title-ar {
+  margin: 0.4rem 0 0;
+  font-family: 'Amiri', serif;
+  font-size: 2.2rem;
+  line-height: 1.8;
+  direction: rtl;
+  text-align: right;
+  color: var(--sb-accent);
+}
+.sb-source {
+  margin: 0.2rem 0 1.4rem;
+  font-size: 1.05rem;
+  color: var(--sb-muted);
+}
+.sb-intro {
+  margin: 0 0 1.2rem;
+  font-style: italic;
+  color: var(--sb-muted);
+}
+.hb-whole {
+  margin: 0 0 1.6rem;
+  padding: 1.1rem 1.3rem 1rem;
+  border: 1px solid var(--sb-line-2);
+  border-radius: 10px;
+  background: oklch(97.5% 0.012 178);
+}
+.hb-arabic {
+  margin: 0 0 0.8rem;
+  font-family: 'Amiri', serif;
+  font-size: 2.15rem;
+  line-height: 2.1;
+  direction: rtl;
+  text-align: right;
+  color: #14212a;
+}
+.hb-translit {
+  margin: 0 0 0.7rem;
+  font-style: italic;
+  font-size: 1.05rem;
+  line-height: 1.5;
+  color: var(--sb-muted);
+}
+.hb-translation {
+  margin: 0;
+  font-size: 1.25rem;
+  line-height: 1.55;
+  font-weight: 500;
+}
+.hb-part {
+  margin: 0 0 1.4rem;
+}
+.hb-part-head {
+  margin: 1.4rem 0 0.8rem;
+  padding-top: 1rem;
+  border-top: 2px solid var(--sb-accent);
+  break-inside: avoid;
+  break-after: avoid;
+}
+.hb-part-title {
+  margin: 0 0 0.3rem;
+  font-size: 1.35rem;
+  font-weight: 500;
+}
+.hb-part-arabic {
+  font-size: 1.8rem;
+  line-height: 2;
+  margin: 0 0 0.3rem;
+}
+.hb-part-translation {
+  margin: 0 0 0.6rem;
+  font-size: 1.1rem;
+  font-style: italic;
+  color: var(--sb-muted);
+}
+/* A table, so each row is a plain block Chrome can move whole to the next page. */
+.sb .hb-words {
+  width: 100%;
+  border-collapse: collapse;
+}
+.hb-words thead th {
+  padding: 0.35rem 0.6rem;
+  text-align: start;
+  font-size: 0.8rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--sb-accent);
+  font-weight: 600;
+  border-bottom: 1px solid var(--sb-line-2);
+}
+.hb-words thead {
+  display: table-header-group;
+}
+.hb-words tr {
+  break-inside: avoid;
+}
+.hb-words td {
+  padding: 0.5rem 0.6rem;
+  vertical-align: top;
+  border-bottom: 1px solid var(--sb-line);
+}
+.hb-words td.w-ar {
+  width: 22%;
+  font-family: 'Amiri', serif;
+  font-size: 1.9rem;
+  line-height: 1.6;
+  direction: rtl;
+  text-align: right;
+}
+.hb-words td.w-mid {
+  width: 22%;
+}
+.hb-words .w-tr {
+  display: block;
+  font-style: italic;
+  font-size: 0.98rem;
+  color: var(--sb-muted);
+}
+.hb-words .w-en {
+  display: block;
+  font-weight: 500;
+  font-size: 1.08rem;
+  line-height: 1.35;
+}
+.hb-words td.w-why {
+  font-size: 1.02rem;
+  line-height: 1.5;
+}
+.ar-in {
+  font-family: 'Amiri', serif;
+  font-size: 1.3em;
+  line-height: 1;
+  direction: rtl;
+  unicode-bidi: isolate;
+}
+
+/* ---------- the guides (guide.css, made flat for paper) ---------- */
+.sb .prose {
+  font-size: 1.08rem;
+  line-height: 1.6;
+}
+.sb .prose > :is(p, ul, ol, h3, h4) {
+  max-width: none;
+}
+.sb .prose h2 {
+  margin: 1.8em 0 0.6em;
+  padding-bottom: 8px;
+  font-size: 1.9rem;
+  break-after: avoid;
+}
+.sb .prose h2::after {
+  height: 3px;
+}
+.sb .prose h3 {
+  font-size: 1.3rem;
+  margin: 1.4em 0 0.4em;
+}
+.sb .prose :is(h2, h3, h4) + * {
+  break-before: avoid;
+}
+/* On screen the tables scroll inside rounded boxes; on paper a clipped box could cut a row off. */
+.sb .prose .table-wrapper,
+.sb .prose .table-scroll {
+  overflow: visible !important;
+  border-radius: 8px !important;
+}
+.sb .prose .table-wrapper {
+  margin: 1.2em 0;
+  border: 1px solid var(--sb-line-2);
+}
+.sb .prose .table-wrapper .grammar-table {
+  font-size: 0.98rem;
+}
+.sb .prose .table-wrapper .grammar-table :is(th, td) {
+  padding: 6px 10px;
+  font-size: 0.98rem;
+}
+.sb .prose .table-wrapper .grammar-table th[scope='col'] {
+  white-space: normal;
+  font-size: 0.78rem;
+}
+.sb .prose .table-wrapper .grammar-table caption {
+  padding: 8px 12px;
+}
+.sb .prose .table-wrapper .grammar-table td .ar,
+.sb .prose .table-wrapper .grammar-table td.cell-ar .ar {
+  font-size: 1.5rem;
+}
+.sb .prose thead {
+  display: table-header-group;
+}
+.sb .prose tr {
+  break-inside: avoid;
+}
+/* A short table stays on one page; a long one may break between rows, with its heading repeated. */
+.sb .prose .table-wrapper {
+  break-inside: auto;
+}
+.sb .prose .table-wrapper.sb-short {
+  break-inside: avoid;
+}
+.sb .prose figure.arabic-example.console {
+  margin: 1.1em 0;
+  border: 1px solid var(--sb-line-2);
+  border-radius: 10px;
+  break-inside: avoid;
+}
+.sb .prose figure.console .c-ar {
+  padding: 10px 16px;
+  font-size: 2rem;
+  background: oklch(97.5% 0.012 178);
+}
+.sb .prose figure.console .c-top {
+  padding: 6px 16px;
+}
+.sb .prose figure.console .c-foot {
+  padding: 8px 16px 10px;
+}
+.sb .prose aside.callout {
+  margin: 1.3em 0;
+  border-radius: 10px;
+  break-inside: avoid;
+}
+.sb .prose aside.callout.frame::before {
+  inset-block-start: -0.7rem;
+}
+/* Hidden parts (weak verb tables and so on) are already open in the book. */
+.sb .prose details {
+  margin: 1.1em 0;
+  border: 1px solid var(--sb-line-2);
+  border-radius: 10px;
+  break-inside: auto;
+  /* A long one may run over a page: close the frame at the foot of the page
+     and open it again at the top of the next, instead of leaving it open. */
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+.sb .prose details > summary {
+  display: block;
+  min-height: 0;
+  padding: 8px 14px;
+  list-style: none;
+  break-after: avoid;
+}
+.sb .prose details > summary::-webkit-details-marker,
+.sb .prose details > summary::marker {
+  display: none;
+  content: '';
+}
+.sb .prose details > *:not(summary) {
+  margin-inline: 14px;
+}
+.sb .prose .verb-conjugation {
+  margin: 1.1em 0;
+  break-inside: avoid;
+}
+.sb .ayah-play,
+.sb .toggle-answer {
+  display: none !important;
+}
+
+/* Exercises: the question stays, the answer moves to the answer pages after the guide. */
+.sb .exercise-box {
+  margin: 1rem 0 1.2rem;
+  padding: 0.8rem 1rem;
+  border: 1px solid var(--sb-line-2);
+  border-radius: 8px;
+  background: #fff;
+  break-inside: avoid;
+}
+.sb .exercise-question {
+  margin: 0 0 0.4rem;
+  font-weight: 500;
+}
+.sb-qn {
+  display: inline-block;
+  margin-inline-end: 0.5rem;
+  padding: 0.05rem 0.45rem;
+  border-radius: 4px;
+  background: var(--sb-accent-2);
+  color: #fff;
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+.sb-lines span {
+  display: block;
+  height: 1.6rem;
+  border-bottom: 1px solid #b9c2c7;
+}
+
+/* ---------- answer pages ---------- */
+.sb-answers-title {
+  margin: 0.2rem 0 0.4rem;
+  padding-bottom: 0.6rem;
+  font-size: 2.2rem;
+  font-weight: 500;
+  letter-spacing: -0.03em;
+  border-bottom: 2px solid var(--sb-accent);
+}
+.sb-answers-lede {
+  margin: 0.6rem 0 1.2rem;
+  color: var(--sb-muted);
+}
+.sb .sb-answer-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.sb .sb-answer-list > li {
+  display: block;
+  padding: 0.55rem 0 0.55rem 6.4rem;
+  position: relative;
+  border-bottom: 1px solid var(--sb-line);
+  break-inside: avoid;
+}
+.sb-answer-label {
+  position: absolute;
+  left: 0;
+  top: 0.55rem;
+  font-weight: 600;
+  color: var(--sb-accent);
+}
+.sb-answer-body p {
+  margin: 0 0 0.35rem;
+}
+.sb-answer-body .ar {
+  font-size: 1.3em;
+}
+
+/* On screen (someone opens the page instead of the PDF), keep it readable and centred. */
+@media screen {
+  body.sb {
+    background: #e9ecee;
+  }
+  .sb-book {
+    max-width: 180mm;
+    margin: 0 auto;
+    padding: 0 12mm 20mm;
+    background: #fff;
+  }
+  .sb-cover {
+    height: auto;
+    min-height: 240mm;
+  }
+}
+
+/* ---------- black and green only ----------
+   On the site each guide has its own hue, and guide.css mixes it with two more hues for the
+   gradients (heading rules, table and verse headers). In the books every guide uses the one green,
+   and those gradients become solid green. The coloured teaching boxes keep their colours. */
+.sb.guide {
+  --c2: var(--c);
+  --c3: var(--c);
+  --c2-soft: var(--c-soft);
+  --c3-soft: var(--c-soft);
+}
+.sb .prose h2::after {
+  height: 2px;
+  background: var(--sb-accent);
+}
+.sb .prose .table-wrapper .grammar-table caption,
+.sb .prose figure.console .c-top {
+  background: var(--sb-accent);
+}
+.sb-cover-title {
+  text-wrap: balance;
+}
+.sb .nowrap {
+  white-space: nowrap;
+}

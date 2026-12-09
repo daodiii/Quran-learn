@@ -1,0 +1,275 @@
+---
+/**
+ * One printable book per level: every lesson in full, its questions without the answers, and the
+ * answers on the pages after the lesson. scripts/render-ebook-pdf.ts turns this page into the A4 PDF
+ * in public/downloads. Not part of the site's navigation (the sitemap skips /ebooks/).
+ *
+ * The lessons render with their own components and lesson-steps.css. The script at the bottom moves
+ * every answer out of the lesson into that lesson's answer pages, so the reader can try first.
+ */
+import { getCollection, render } from 'astro:content';
+import '../../../styles/lesson-steps.css';
+import '../../../styles/lesson-book.css';
+import LogoMark from '../../../components/LogoMark.astro';
+import { BOOKS_VERSION } from '../../../lib/site-books';
+import { LEVEL_COPY } from '../../../data/learn-copy';
+import { BOOK_EDITIONS, BOOK_LEVELS, PRINT_WORDING, bookLessons, bookReview, bookSlug, lessonCode, optionLetter, type BookEdition, type BookLevel } from '../../../lib/lesson-book';
+import { inlineHtml } from '../../../lib/lesson-steps';
+
+export function getStaticPaths() {
+  // /ebooks/lessons/level-N/ is the screen edition, /ebooks/lessons/level-N-print/ the print edition.
+  return BOOK_LEVELS.flatMap((level) =>
+    BOOK_EDITIONS.map((edition) => ({ params: { level: bookSlug(level, edition).replace('lessons/', '') }, props: { level, edition } })),
+  );
+}
+
+const { level, edition } = Astro.props as { level: BookLevel; edition: BookEdition };
+const print = edition === 'print';
+const copy = LEVEL_COPY[level];
+const all = await getCollection('lessons');
+const lessons = await Promise.all(
+  bookLessons(all, level).map(async (entry) => ({
+    entry,
+    unit: `lesson-${entry.data.order}`,
+    code: lessonCode(level, entry.data.order),
+    Content: (await render(entry)).Content,
+  })),
+);
+if (lessons.length === 0) throw new Error(`Lesson book level ${level}: no lessons`);
+const review = bookReview(level);
+// The site's review for level N+1 mostly asks about level N, with a few questions from before it.
+const reviewScope = review && review.questions.every((q) => q.source.startsWith(`level-${level}/`))
+  ? `Level ${level}`
+  : `Level ${level}, with a few from the levels before it`;
+const site = (Astro.site ?? new URL('https://www.quranic-grammar.com')).origin;
+const title = `Level ${level}: ${copy.title}`;
+const runningHead = `QURANIC GRAMMAR · LEVEL ${level} · ${copy.title.toUpperCase()}`;
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width" />
+    <meta name="robots" content="noindex, follow" />
+    <title>{title} · Quranic Grammar lesson book</title>
+    <link rel="preload" href="/fonts/geist-400.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/UthmanicHafs.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/amiri-quran-400.woff2" as="font" type="font/woff2" crossorigin />
+    <style set:html={`@page lbbody { @top-center { content: '${runningHead}'; } }`} />
+  </head>
+  <body class="lb">
+    <div class="lx lb-book">
+      <section class="lb-cover" data-unit="cover">
+        <p class="lb-cover-brand"><LogoMark class="lb-cover-logo" color="currentColor" />Quranic Grammar</p>
+        <div class="lb-cover-mid">
+          <p class="lb-cover-level">Level {level}</p>
+          <h1 class="lb-cover-title">{copy.title}</h1>
+          <p class="lb-cover-ar" lang="ar" dir="rtl">{copy.titleAr}</p>
+          <p class="lb-cover-blurb">{copy.blurb}</p>
+        </div>
+        <div class="lb-cover-foot">
+          <p data-book-counts>{lessons.length} lessons · questions with answers{review ? ' · review test' : ''}</p>
+          <p>The lesson book from quranic-grammar.com · free to print and share · version of {BOOKS_VERSION}</p>
+        </div>
+      </section>
+
+      <section class="lb-page lb-prose lb-newpage" data-unit="about">
+        <h2>How to use this book</h2>
+        <p>This book holds every Level {level} lesson from quranic-grammar.com, word for word, so you can study without a screen. {copy.needs}</p>
+        <h3>Read, then try</h3>
+        <p>Each lesson teaches one idea with real verses. Short questions sit inside the lesson. Each one has lettered choices: pick one before you read on. Near the end of each lesson there are longer exercises. Try them on paper.</p>
+        <h3>The answers come after the lesson</h3>
+        <p>The answers are not next to the questions. They start on a new page after each lesson, under the heading <b>Answers</b>. Finish the lesson first, then turn the page and mark your work.</p>
+        <p>Because the answers always start on a fresh page, you can fold them back or clip them shut while you work.</p>
+        {review && (
+          <>
+            <h3>The review test</h3>
+            <p>The last part of the book is a ten-question review test on {reviewScope}. Take it before you start Level {review.nextLevel}. Its answers are on the page after it.</p>
+          </>
+        )}
+        <h3>How to read the examples</h3>
+        <p>Arabic is read from right to left. In the word-by-word examples each word has its sound in Latin letters and its meaning under it. A small label says whether it is a <b>noun</b>, a <b>verb</b> or a <b>little word</b>, so the examples still make sense in black and white.</p>
+        <p>Each lesson names its sources at the end, such as Tanzil for the Quran text and al-Jadwal fi Iʿrab al-Quran (Mahmud Safi) for the grammar of verses.{!print && ' A few lessons say "press" or "Next" for things that move on the website; on paper, every card is already shown.'} Found a mistake? Tell us at quranic-grammar.com/about.</p>
+      </section>
+
+      <section class="lb-page lb-newpage" data-unit="contents">
+        <h2 class="lb-toc-title">Contents</h2>
+        <ol class="lb-toc">
+          {lessons.map((l) => (
+            <li>
+              <a href={`#${l.unit}`}>
+                <span class="lb-toc-code">{l.code}</span>
+                <span class="lb-toc-label" set:html={inlineHtml(l.entry.data.title)} />
+                <span class="lb-toc-dots"></span>
+                <span class="lb-toc-page" data-toc-page-for={l.unit}>—</span>
+              </a>
+            </li>
+          ))}
+          {review && (
+            <li>
+              <a href="#review">
+                <span class="lb-toc-code">Test</span>
+                <span class="lb-toc-label">Review: ready for Level {review.nextLevel}?</span>
+                <span class="lb-toc-dots"></span>
+                <span class="lb-toc-page" data-toc-page-for="review">—</span>
+              </a>
+            </li>
+          )}
+        </ol>
+      </section>
+
+      {lessons.map((l) => (
+        <section class="lb-lesson lb-newpage" id={l.unit} data-unit={l.unit} data-lesson={l.code} data-lesson-title={l.entry.data.title}>
+          <p class="lb-lesson-code">{l.code}</p>
+          <article class="lx-article">
+            <l.Content />
+          </article>
+          <section class="lb-answers lb-newpage" data-answers>
+            <h2 class="lb-answers-title">Answers</h2>
+            <p class="lb-answers-lede" set:html={`For <i>${inlineHtml(l.entry.data.title)}</i>. Mark your own answers before you read the reasons.`} />
+            <ol class="lb-answer-list" data-answer-list></ol>
+          </section>
+        </section>
+      ))}
+
+      {review && (
+        <section class="lb-review lb-newpage" id="review" data-unit="review">
+          <h2 class="lb-review-title">Ready for Level {review.nextLevel}?</h2>
+          <p class="lb-review-lede">Ten questions on {reviewScope}. Circle one letter for each. Aim for seven or more before you start Level {review.nextLevel}. The answers are on the next page.</p>
+          <ol class="lb-review-list">
+            {review.questions.map((q, i) => (
+              <li class="lb-q">
+                <p class="lb-q-text"><span class="lb-q-n">{i + 1}</span><span set:html={inlineHtml(q.question)} /></p>
+                <ul class="lb-opts">
+                  {q.options.map((o, k) => (
+                    <li><b class="lb-opt-letter">{optionLetter(k)}</b><span set:html={inlineHtml(o)} /></li>
+                  ))}
+                </ul>
+              </li>
+            ))}
+          </ol>
+          <section class="lb-answers lb-newpage">
+            <h2 class="lb-answers-title">Answers</h2>
+            <ol class="lb-answer-list">
+              {review.questions.map((q, i) => (
+                <li>
+                  <span class="lb-answer-label">{i + 1}</span>
+                  <div class="lb-answer-body">
+                    <p><b>{optionLetter(q.correctAnswer)}.</b> <span set:html={inlineHtml(q.options[q.correctAnswer])} /></p>
+                    <p set:html={inlineHtml(q.explanation)} />
+                  </div>
+                </li>
+              ))}
+            </ol>
+          </section>
+        </section>
+      )}
+    </div>
+
+    <!--
+      Moves every answer out of the lesson and into that lesson's answer pages.
+      Quick checks (<Check>) keep their question and lettered options; the right letter and the reason move.
+      Exercises (<Exercise>) keep their question and get space to write; the worked answer moves.
+      ?only=<unit> keeps one unit, so the render script can count its pages for the contents.
+    -->
+    <script is:inline define:vars={{ site, printWording: print ? PRINT_WORDING : null }}>
+      (function () {
+        // Print edition: reword the lines that say "Press Next word", and drop the panel's buttons.
+        // If any "Next word" is left, data-book-error says so and the render script stops.
+        if (printWording) {
+          document.querySelectorAll('.lx-parse-ctl').forEach(function (el) { el.remove(); });
+          document.querySelectorAll('.lx-article p').forEach(function (p) {
+            if (p.innerHTML.indexOf('Next word') === -1) return;
+            var html = p.innerHTML;
+            printWording.forEach(function (rule) { html = html.replace(new RegExp(rule[0], 'g'), rule[1]); });
+            p.innerHTML = html;
+          });
+          // The reader's text only, not the text of inline scripts.
+          var copy = document.querySelector('.lb-book').cloneNode(true);
+          copy.querySelectorAll('script, style').forEach(function (el) { el.remove(); });
+          if (copy.textContent.indexOf('Next word') !== -1) {
+            document.documentElement.setAttribute('data-book-error', 'a lesson still says "Next word"');
+          }
+        }
+        // Links in the lessons point at site pages; on paper and in the PDF they must name the site.
+        document.querySelectorAll('.lb-book a[href^="/"]').forEach(function (a) {
+          a.setAttribute('href', site + a.getAttribute('href'));
+        });
+        var only = new URLSearchParams(location.search).get('only');
+        if (only) {
+          document.querySelectorAll('[data-unit]').forEach(function (el) {
+            if (el.getAttribute('data-unit') !== only) el.remove();
+          });
+        }
+        var letter = function (k) { return String.fromCharCode(65 + k); };
+        // A choice made only of Arabic letters and marks (plus spaces and punctuation).
+        var arabicOnly = new RegExp('^[\\s\\u0600-\\u06FF\\u0750-\\u077F\\u08A0-\\u08FF\\uFB50-\\uFDFF\\uFE70-\\uFEFF(),.:;\\-\\u2013]+$');
+        var totalQ = 0, totalEx = 0;
+        var add = function (list, label, html) {
+          var li = document.createElement('li');
+          li.innerHTML = '<span class="lb-answer-label"></span><div class="lb-answer-body"></div>';
+          li.firstChild.textContent = label;
+          li.lastChild.innerHTML = html;
+          list.appendChild(li);
+        };
+        document.querySelectorAll('[data-lesson]').forEach(function (lesson) {
+          var list = lesson.querySelector('[data-answer-list]');
+          var q = 0, ex = 0;
+          lesson.querySelectorAll('.lx-article .lx-check, .lx-article .lx-ex').forEach(function (box) {
+            var n = box.querySelector('.lx-qn');
+            if (box.classList.contains('lx-check')) {
+              q += 1;
+              var answer = Number(box.getAttribute('data-answer'));
+              var opts = box.querySelector('.lx-opts');
+              var picked = '';
+              var printed = document.createElement('ol');
+              printed.className = 'lb-opts';
+              opts.querySelectorAll('.lx-opt').forEach(function (b, k) {
+                var li = document.createElement('li');
+                li.innerHTML = '<b class="lb-opt-letter">' + letter(k) + '</b><span>' + b.innerHTML + '</span>';
+                if (arabicOnly.test(b.textContent)) li.className = 'lb-ar';
+                printed.appendChild(li);
+                if (k === answer) picked = b.innerHTML;
+              });
+              opts.replaceWith(printed);
+              var why = box.querySelector('.lx-why');
+              add(list, 'Q' + q, '<p><b>' + letter(answer) + '.</b> ' + picked + '</p><p>' + (why ? why.innerHTML : '') + '</p>');
+              box.querySelectorAll('.lx-fb, .lx-why, noscript').forEach(function (el) { el.remove(); });
+              if (n) n.textContent = 'Q' + q;
+            } else {
+              ex += 1;
+              var details = box.querySelector('.lx-ex-ans');
+              var body = box.querySelector('.lx-ex-body');
+              var wrap = document.createElement('div');
+              wrap.className = 'lb-answer-ex';
+              while (body && body.firstChild) wrap.appendChild(body.firstChild);
+              var li = document.createElement('li');
+              li.innerHTML = '<span class="lb-answer-label"></span><div class="lb-answer-body"></div>';
+              li.firstChild.textContent = 'Exercise ' + ex;
+              li.lastChild.appendChild(wrap);
+              list.appendChild(li);
+              var lines = document.createElement('div');
+              lines.className = 'lb-lines';
+              lines.setAttribute('aria-hidden', 'true');
+              lines.innerHTML = '<span></span><span></span><span></span>';
+              if (details) details.replaceWith(lines);
+              if (n) n.textContent = 'Ex ' + ex;
+            }
+          });
+          totalQ += q;
+          totalEx += ex;
+          lesson.setAttribute('data-questions', String(q));
+          lesson.setAttribute('data-exercises', String(ex));
+          if (q + ex === 0) lesson.querySelector('[data-answers]').remove();
+        });
+        var counts = document.querySelector('[data-book-counts]');
+        var lessonCount = document.querySelectorAll('[data-lesson]').length;
+        if (counts && !only) {
+          counts.textContent = lessonCount + ' lessons · ' + totalQ + ' quick questions · ' + totalEx +
+            ' exercises · the answers after every lesson' + (document.getElementById('review') ? ' · a review test' : '');
+        }
+        document.documentElement.setAttribute('data-book-ready', '');
+      })();
+    </script>
+  </body>
+</html>
