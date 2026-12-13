@@ -24,15 +24,8 @@ export const lemmaStem = (w: WordOccurrence) => [...w.stems].reverse().find(s =>
 
 // One word for a learner, split in two by the corpus's part-of-speech tags. The second key counts as the first.
 // Approved by the owner 2026-12-13, before any set shipped. Keys are NFC; compare with .normalize('NFC').
-export const MERGES: Record<string, string> = {
-  'مَن|COND': 'مَن|REL',        // whoever / who
-  'إِلَّا|EXP': 'إِلَّا|RES',   // except
-  'يَوْم|T': 'يَوْم|N',         // day
-  'بَعْد|T': 'بَعْد|N',         // after
-  'عَلِيم|N': 'عَلِيم|ADJ',     // all-knowing
-};
-const MERGE_NFC = new Map(Object.entries(MERGES).map(([a, b]) => [a.normalize('NFC'), b.normalize('NFC')]));
-export const mergedKey = (k: string) => MERGE_NFC.get(k.normalize('NFC')) ?? k;
+import { MERGES, mergedKey } from '../../src/lib/flashcards-keys.ts';
+export { MERGES, mergedKey };
 
 // The card key a word counts under, after merges. Use wordKey for the corpus key itself.
 export function cardKey(w: WordOccurrence): string | null {

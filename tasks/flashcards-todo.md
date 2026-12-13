@@ -91,7 +91,7 @@ Unit tests: `npx tsx --test <files>`, then add each new test file to `test:site`
   - Files: `src/lib/flashcards-choices.ts`, `src/lib/flashcards-choices.test.ts`
   - Depends on: T2. Size: S
 
-- [ ] **T6: Store and My words migration**
+- [x] **T6: Store and My words migration** (done 2026-12-14: 9 tests; MERGES moved to `src/lib/flashcards-keys.ts`; finder box 0–4 → card box 1–5)
   - Description: `src/lib/flashcards-store.ts`. Key `qg-flashcards`, `{v:1, cards, startedAt, myWords}`. Parse with
     a version guard, as `finder-saved.ts` does. `write()` returns false when storage fails. `migrate(finderList, lemmaIndex)`
     copies finder words that map to a card key (keeping box and due) and reports the ones that don't. It never
@@ -103,7 +103,7 @@ Unit tests: `npx tsx --test <files>`, then add each new test file to `test:site`
   - Depends on: none (uses T1's key format). Size: S
 
 ### Checkpoint B
-- [ ] All new unit tests pass and are listed in `test:site`. `npm run test:lookup` passes.
+- [x] All new unit tests pass and are listed in `test:site`. `npm run test:lookup` passes.
 
 ## Phase 3: Pages (design B)
 
