@@ -1,0 +1,82 @@
+---
+/**
+ * /flashcards/set-<n>/: one frozen set of 20 words (src/data/flashcards/sets.json), with each word's meaning and
+ * how often it appears. "Start this set" opens the review limited to this set (/flashcards/review/?set=<n>).
+ */
+import { metaTitle, metaDescription } from '../../lib/seo';
+import SiteNav from '../../components/SiteNav.astro';
+import SiteFoot from '../../components/SiteFoot.astro';
+import CookieBanner from '../../components/CookieBanner.astro';
+import '../../styles/fonts.css';
+import '../../styles/learn.css';
+import '../../styles/flashcards.css';
+import setsFile from '../../data/flashcards/sets.json';
+import { readFileSync } from 'node:fs';
+
+export function getStaticPaths() {
+  return setsFile.sets.map((s) => ({ params: { n: String(s.n) } }));
+}
+
+const n = Number(Astro.params.n);
+const set = setsFile.sets[n - 1];
+const cards: { k: string; ar: string; tr: string; gloss: string; count: number }[] =
+  JSON.parse(readFileSync(`public/data/flashcards/set-${n}.json`, 'utf8')).cards;
+const stage = n <= 5 ? 1 : 2;
+const last = setsFile.sets.length;
+const fmt = (x: number) => x.toLocaleString('en-US');
+const total = cards.reduce((t, c) => t + c.count, 0);
+
+const title = `Set ${n}: ${cards.length} Common Quran Words | Quranic Grammar`;
+const description = `Flashcards for Set ${n}: ${cards.slice(0, 4).map((c) => c.gloss.split(',')[0]).join(', ')} and ${cards.length - 4} more. Together they are ${set.share}% of the Quran’s words.`;
+const canonicalURL = new URL(`/flashcards/set-${n}/`, Astro.site);
+const ogImageURL = new URL('/images/og-default.jpg', Astro.site);
+---
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <script is:inline>document.documentElement.classList.add('js')</script>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="description" content={metaDescription(description)} />
+  <meta name="theme-color" content="#fbfcfd" />
+  <title>{metaTitle(title)}</title>
+  <link rel="canonical" href={canonicalURL.href} />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content={canonicalURL.href} />
+  <meta property="og:title" content={title} />
+  <meta property="og:description" content={metaDescription(description)} />
+  <meta property="og:image" content={ogImageURL.href} />
+  <meta property="og:site_name" content="Quranic Grammar" />
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=3" />
+  <link rel="icon" href="/favicon.ico?v=3" sizes="48x48" />
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=3" />
+  <link rel="manifest" href="/manifest.webmanifest" />
+  <link rel="preload" href="/fonts/geist-500.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="preload" href="/fonts/geist-400.woff2" as="font" type="font/woff2" crossorigin />
+</head>
+<body>
+<a href="#main-content" class="skip">Skip to main content</a>
+<SiteNav />
+
+<main id="main-content" class="wrap fc">
+  <p class="crumb"><a href="/flashcards/">Flashcards</a><span aria-hidden="true">/</span><span>Stage {stage}</span></p>
+  <h1 class="h1">Set {n}</h1>
+  <p class="dek">{cards.length} words that appear {fmt(total)} times in the Quran: {set.share}% of all its words.</p>
+  <p class="fc-go"><a class="fc-btn primary" href={`/flashcards/review/?set=${n}`}>Start this set</a></p>
+
+  <ul class="fc-words">
+    {cards.map((c) => (
+      <li><span class="ar" lang="ar" dir="rtl">{c.ar}</span><b>{c.gloss}</b><small><i>{c.tr}</i> · {fmt(c.count)} times</small></li>
+    ))}
+  </ul>
+
+  <nav class="fc-setnav" aria-label="Other sets">
+    {n > 1 ? <a class="fc-btn" href={`/flashcards/set-${n - 1}/`}>← Set {n - 1}</a> : <a class="fc-btn" href="/flashcards/">All sets</a>}
+    {n < last ? <a class="fc-btn" href={`/flashcards/set-${n + 1}/`}>Set {n + 1} →</a> : <a class="fc-btn" href="/flashcards/">All sets</a>}
+  </nav>
+</main>
+
+<SiteFoot />
+<CookieBanner />
+</body>
+</html>

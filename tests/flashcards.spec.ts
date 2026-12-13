@@ -186,3 +186,25 @@ test.describe('Flashcards review', () => {
     await expect(page.locator('.fc-face.front .fc-word')).toHaveText(cardData.get(sets[4][0])!.ar);
   });
 });
+
+test.describe('Flashcards set pages', () => {
+  test('Set 5 opened directly shows its 20 words and starts them', async ({ page }) => {
+    await page.goto('/flashcards/set-5/');
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Set 5');
+    await expect(page.locator('.fc-words li')).toHaveCount(20);
+    const shown = await page.locator('.fc-words li .ar').allTextContents();
+    expect(shown).toEqual(sets[4].map(k => cardData.get(k)!.ar));
+    await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', /\/flashcards\/set-5\/$/);
+    await expect(page.locator('meta[name="description"]')).toHaveAttribute('content', /Set 5/);
+    await page.getByRole('link', { name: 'Start this set' }).click();
+    await expect(page).toHaveURL(/\/flashcards\/review\/\?set=5$/);
+    await expect(page.locator('.fc-face.front .fc-word')).toHaveText(cardData.get(sets[4][0])!.ar);
+    await expect(page.locator('.fc-rv-top a')).toHaveText(/Set 5/);
+  });
+
+  test('the home bar and table link to each set page', async ({ page }) => {
+    await page.goto('/flashcards/');
+    await page.locator('#set-rows a', { hasText: 'Set 10' }).click();
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Set 10');
+  });
+});

@@ -134,7 +134,7 @@ Unit tests: `npx tsx --test <files>`, then add each new test file to `test:site`
     `tests/flashcards.spec.ts`
   - Depends on: T2, T4, T5, T6, T7. Size: M
 
-- [ ] **T9: Set pages**
+- [x] **T9: Set pages** (done 2026-12-14: 10 pages built; 2 Playwright tests)
   - Description: `src/pages/flashcards/set-[n].astro` for Sets 1–10, built from `sets.json`. Shows the set's 20
     words (Arabic, gloss, count), its share, and "Start this set", which runs the T8 review limited to that set.
     The page has a description and a canonical URL.
