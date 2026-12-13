@@ -57,7 +57,7 @@ T4 and T6 need nothing but the spec. T3 runs alongside Phase 2 and 3.
 - [x] T1: Frozen sets 1–10 from the corpus
 - [x] T2: Card data for each set (gloss, root, count, lessons, shortest ayah)
 - [ ] T3b: Transliteration and face fixes
-- [ ] T3: Gloss check sheet for the 200 words (owner signs off)
+- [x] T3: Gloss check sheet for the 200 words (owner signed off 2026-12-13)
 
 ### Checkpoint A: data
 - [ ] `npm run test:site` passes with the new tests. Sets 1–10 = 66.7%, Set 1 = 32.7%.
