@@ -63,12 +63,12 @@ Unit tests: `npx tsx --test <files>`, then add each new test file to `test:site`
   - Depends on: T2. Size: S
 
 ### Checkpoint A
-- [ ] `npm run test:site` passes. The coverage numbers match the spec table.
-- [ ] Gloss sheet shown to the owner.
+- [x] `npm run test:site` passes. The coverage numbers match the spec table.
+- [x] Gloss sheet shown to the owner (approved 2026-12-13).
 
 ## Phase 2: Logic
 
-- [ ] **T4: Schedule**
+- [x] **T4: Schedule** (done 2026-12-13: 15 tests; "I'm on Set N" brings Sets 1…N−1 back one set a day from tomorrow)
   - Description: `src/lib/flashcards-schedule.ts`. 7 gaps (10 min, 1, 3, 7, 14, 30, 60 days). `answer()` moves a card
     up one box or back to box 1. `cardType(box, hasWordAudio)` gives choice for boxes 1–2, flip for 3–5, and audio
     for 6–7, or flip when there is no word audio. `session(now)` gives every due card, then up to 10 new words from
