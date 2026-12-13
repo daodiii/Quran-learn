@@ -10,7 +10,7 @@ import '../styles/site-nav.css';
 import LogoMark from './LogoMark.astro';
 import ReleaseBanner from './ReleaseBanner.astro';
 
-interface Props { current?: 'learn' | 'surahs' | 'resources' | 'about'; }
+interface Props { current?: 'learn' | 'surahs' | 'flashcards' | 'resources' | 'about'; }
 const { current } = Astro.props;
 
 const LEVELS = [
@@ -85,6 +85,7 @@ const chev = '<svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-
         ))}
       </div></div>
     </div>
+    <div class="sn-i"><a class="sn-l" href="/flashcards/" aria-current={cur('flashcards')}>Flashcards</a></div>
     <div class="sn-i" data-k="resources">
       <a class="sn-l" href="/resources/" aria-current={cur('resources')}>Resources</a>
       <button class="sn-c" type="button" aria-expanded="false" aria-controls="sn-p-resources" aria-label="Resources menu"><Fragment set:html={chev} /></button>

@@ -253,3 +253,29 @@ test.describe('My words from the finder', () => {
     await expect(page.getByRole('link', { name: 'Review these in Flashcards' })).toHaveAttribute('href', '/flashcards/');
   });
 });
+
+test.describe('Flashcards across the site', () => {
+  test('the nav links to Flashcards and marks it on flashcard pages', async ({ page }) => {
+    await page.goto('/flashcards/set-3/');
+    const link = page.locator('nav a[href="/flashcards/"][aria-current="page"]');
+    await expect(link).toHaveCount(1);
+    await page.goto('/');
+    await expect(page.locator('nav a[href="/flashcards/"]').first()).toBeAttached();
+    await expect(page.locator('footer a[href="/flashcards/"]')).toHaveCount(1);
+  });
+
+  test('the home page shows a due line only when something is due', async ({ page }) => {
+    await page.goto('/');
+    await expect(page.locator('#fc-due')).toBeHidden();
+    const now = Date.now();
+    await seed(page, { v: 1, startedAt: now, myWords: {}, cards: { [sets[0][0]]: { box: 2, due: now - 1000 }, [sets[0][1]]: { box: 2, due: now - 1000 } } });
+    await page.goto('/');
+    await expect(page.locator('#fc-due')).toBeVisible();
+    await expect(page.locator('#fc-due a')).toHaveText('2 flashcard words are due today');
+  });
+
+  test('the privacy page names the flashcard progress', async ({ page }) => {
+    await page.goto('/privacy/');
+    await expect(page.locator('main')).toContainText('Your flashcard progress');
+  });
+});

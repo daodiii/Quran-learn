@@ -156,12 +156,12 @@ Unit tests: `npx tsx --test <files>`, then add each new test file to `test:site`
   - Depends on: T6, T7. Size: S
 
 ### Checkpoint C
-- [ ] `npm run build` clean. Full flow in the production preview at 1440 and 390 px, headless.
+- [x] `npm run build` clean. Full flow in the production preview at 1440 and 390 px, headless.
 - [ ] Owner reviews the real pages (screenshots) before they are linked from the site.
 
 ## Phase 4: Connect and release
 
-- [ ] **T11: Nav, home line, privacy**
+- [x] **T11: Nav, home line, privacy** (done 2026-12-14: 3 Playwright tests; nav fits at 1440/1100/900/390)
   - Description: "Flashcards" in `SiteNav.astro` (between Surahs and Resources) and in `SiteFoot.astro`. On the home
     page, a client-only "N words due" line that shows only when something is due. The privacy page lists
     `qg-flashcards`, and so does the key-list comment in `src/lib/progress.ts`.

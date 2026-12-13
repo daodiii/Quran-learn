@@ -83,7 +83,7 @@ T4 and T6 need nothing but the spec. T3 runs alongside Phase 2 and 3.
 - [ ] Owner looks at the real pages before they are linked from the site.
 
 ### Phase 4: Connect and release
-- [ ] T11: "Flashcards" in the nav and footer, "N words due" line on home, privacy page key
+- [x] T11: "Flashcards" in the nav and footer, "N words due" line on home, privacy page key
 - [ ] T12: Release gate: full tests, Playwright baseline comparison, a11y, gloss sign-off, PR
 
 ### Checkpoint D: complete
