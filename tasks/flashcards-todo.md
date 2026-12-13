@@ -52,7 +52,7 @@ Unit tests: `npx tsx --test <files>`, then add each new test file to `test:site`
   - Files: `docs/superpowers/specs/2026-12-13-flashcards-glosses.md` (plus curated gloss fixes, if any)
   - Depends on: T2. Size: S (writing), long (checking). Runs alongside Phase 2–3.
 
-- [ ] **T3b: Transliteration and face fixes** (cards fixed via overrides 2026-12-13; left: fix the shared transliterator and بَنِىٓ's meaning in the finder)
+- [x] **T3b: Transliteration and face fixes** (done 2026-12-13: shared transliterator fixed, 1,275 finder forms corrected; بُنَىّ meaning fixed at source; 13 card overrides now automatic)
   - Description: the surface transliterator the finder shares gets some words wrong (ٱتَّقَىٰ "at-taqā" for ittaqā,
     أَلْقَى "al-qā", شَىْءٌ "shāʾun", وَلِىٌّ "walilun", ٱلنَّبِىُّ "an-nabibu", هِىَ "hia", ٱبْنُ "abnu"). Some faces fall back to the
     corpus dictionary form (أَحْبَبْ, آبَاء, آخِر, إِبْرَاهِيم, لَيْل) or a genitive (دُونِ, زَوْجٍ). Fix the transliterator where the

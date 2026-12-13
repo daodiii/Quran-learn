@@ -35,7 +35,7 @@ test('translit: tanwin fatha drops its seat alif', () => {
   assert.equal(bwToTranslitSurface('kitaAbFA'), 'kitāban');
 });
 test('translit: orthographic gemination not tripled (Allah)', () => {
-  assert.equal(bwToTranslitSurface('{ll~ahi'), 'allahi');
+  assert.equal(bwToTranslitSurface('{ll~ahi'), 'allāhi');
 });
 test('translit: medial wasla silent in liaison', () => {
   assert.equal(bwToTranslitSurface('bi{logayobi'), 'bilghaybi');
@@ -43,4 +43,39 @@ test('translit: medial wasla silent in liaison', () => {
 
 test('surface: embedded space preserved (Ilyas, 37:130)', () => {
   assert.equal(bwToArabicSurface('<ilo yaAsiyna'), 'إِلْ يَاسِينَ');
+});
+
+// ---- Fixes found while checking the flashcard words (2026-12-13) ----
+test('translit: ى after kasra is a long ī', () => {
+  assert.equal(bwToTranslitSurface('fiY'), 'fī');
+  assert.equal(bwToTranslitSurface('{l~a*iY'), 'alladhī');
+  assert.equal(bwToTranslitSurface('baniY^'), 'banī');
+});
+test('translit: ى with a vowel or shadda is the consonant y', () => {
+  assert.equal(bwToTranslitSurface('hiYa'), 'hiya');
+  assert.equal(bwToTranslitSurface('waliY~N'), 'waliyyun');
+  assert.equal(bwToTranslitSurface('{ln~abiY~u'), 'an-nabiyyu');
+});
+test('translit: ى with sukun after fatha is the diphthong ay', () => {
+  assert.equal(bwToTranslitSurface("$aYo'N"), 'shayʾun');
+});
+test('translit: final uw / iy are long vowels', () => {
+  assert.equal(bwToTranslitSurface('*uw'), 'dhū');
+});
+test('translit: initial hamzat al-wasl is i, except the article al-', () => {
+  assert.equal(bwToTranslitSurface('{bonu'), 'ibnu');
+  assert.equal(bwToTranslitSurface('{t~aqaY`'), 'ittaqā');
+  assert.equal(bwToTranslitSurface('{loHamodu'), 'al-ḥamdu');
+});
+test('translit: no article hyphen on words that only start with a-l or a-n', () => {
+  assert.equal(bwToTranslitSurface('>aloqaY'), 'alqā');
+  assert.equal(bwToTranslitSurface('>an~a'), 'anna');
+});
+test('translit: Allah has its long ā', () => {
+  assert.equal(bwToTranslitSurface('{ll~ahu'), 'allāhu');
+  assert.equal(bwToTranslitSurface('lil~ahi'), 'lillāhi');
+});
+test('translit: al-lahw is not Allah', () => {
+  assert.equal(bwToTranslitSurface('{ll~ahowi'), 'allahwi');
+  assert.equal(bwToTranslitSurface('{ll~ahum~a'), 'allāhumma');
 });
