@@ -144,7 +144,7 @@ Unit tests: `npx tsx --test <files>`, then add each new test file to `test:site`
   - Files: `src/pages/flashcards/set-[n].astro`, `src/scripts/flashcards-review.ts`, `tests/flashcards.spec.ts`
   - Depends on: T8. Size: S
 
-- [ ] **T10: My words deck**
+- [x] **T10: My words deck** (done 2026-12-14: 3 Playwright tests; words outside the 200 get their card from finder-layer.json, loaded only when one is due: 420 KB gzip, no ayah, a finder link instead. HELD for the owner.)
   - Description: on a visit to `/flashcards/`, run the T6 migration once. Show a "My words" row with its count
     and due number. If any words did not map, add a line pointing to the finder. In the finder's My words panel,
     add a "Review these in Flashcards" link. The finder's own review stays.

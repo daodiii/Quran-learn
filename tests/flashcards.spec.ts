@@ -208,3 +208,48 @@ test.describe('Flashcards set pages', () => {
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Set 10');
   });
 });
+
+test.describe('My words from the finder', () => {
+  const layer = JSON.parse(readFileSync('public/data/finder-layer.json', 'utf8'));
+  const finderRaw = (now: number) => JSON.stringify({ v: 1, words: [
+    { k: 'قَالَ|V', box: 1, due: now - 1000, added: now - 5000 },
+    { k: 'صَبْر|N', box: 0, due: now - 1000, added: now - 4000 },
+    { k: 'phrase|bismillah', box: 0, due: now - 1000, added: now - 3000 },
+  ] });
+  const seedFinder = (page: Page, raw: string) =>
+    page.addInitScript(v => { if (!sessionStorage.getItem('f')) { localStorage.setItem('qg-finder-words', v); sessionStorage.setItem('f', '1'); } }, raw);
+
+  test('a visit brings finder words in, names what stays, and leaves the finder list alone', async ({ page }) => {
+    const raw = finderRaw(Date.now());
+    await seedFinder(page, raw);
+    await page.goto('/flashcards/');
+    const mine = page.locator('#mine');
+    await expect(mine).toBeVisible();
+    await expect(mine).toContainText('1 word you saved in the word finder. 1 due now.');
+    await expect(mine).toContainText('1 word you saved is in Sets 1 to 10');
+    await expect(mine).toContainText('1 saved item (phrases or word endings) stays in the word finder');
+    expect(await page.evaluate(() => localStorage.getItem('qg-finder-words'))).toBe(raw);
+    const s = await saved(page);
+    expect(s.cards['قَالَ|V'].box).toBe(2);
+    expect(s.myWords['صَبْر|N'].box).toBe(1);
+    await page.reload();
+    expect(Object.keys((await saved(page)).myWords)).toHaveLength(1);
+  });
+
+  test('a saved word outside the sets gets a card from the finder meanings', async ({ page }) => {
+    await seedFinder(page, finderRaw(Date.now()));
+    await page.goto('/flashcards/');
+    await page.getByRole('link', { name: 'Go over My words' }).click();
+    await expect(page.locator('.fc-face.front .fc-word')).toHaveText('صَبْر');
+    await page.locator('.fc-opt', { hasText: layer['صَبْر|N'].easy.split(': ')[0] }).click();
+    await expect(page.locator('.fc-opt.right')).toBeVisible();
+    await expect(page.locator('.fc-face.back')).toContainText('See it in the word finder');
+    expect((await saved(page)).myWords['صَبْر|N'].box).toBe(2);
+  });
+
+  test('the finder My words panel links to Flashcards', async ({ page }) => {
+    await seedFinder(page, finderRaw(Date.now()));
+    await page.goto('/resources/find/#mine');
+    await expect(page.getByRole('link', { name: 'Review these in Flashcards' })).toHaveAttribute('href', '/flashcards/');
+  });
+});

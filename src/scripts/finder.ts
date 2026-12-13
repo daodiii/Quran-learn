@@ -217,6 +217,7 @@ async function renderMine(view: 'list' | 'review' = 'list') {
   if (!dueNow.length) go.setAttribute('disabled', ''); else go.addEventListener('click', () => { void renderMine('review'); });
   minePanel.append(h('div', { class: 'fd-mine-actions' }, go,
     h('span', { class: 'fd-sub' }, dueNow.length ? 'A short round: see the Arabic, think of the meaning, then check.' : 'Saved words come back after a few minutes, a day, or longer, depending on how well you knew them.')));
+  minePanel.append(h('p', { class: 'fd-sub' }, h('a', { href: '/flashcards/' }, 'Review these in Flashcards'), ', with the most common Quran words.'));
   const list = h('div', { class: 'fd-mine-list' });
   [...mineList].sort((a, b) => b.added - a.added).forEach(w => {
     const e = C.layer[w.k];

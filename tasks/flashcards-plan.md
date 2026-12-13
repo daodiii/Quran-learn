@@ -75,7 +75,7 @@ T4 and T6 need nothing but the spec. T3 runs alongside Phase 2 and 3.
 - [x] T7: `/flashcards/` home in design B: Quran bar, Today block, sets, first visit, "I'm on Set N"
 - [x] T8: Review screen: one turning card, all card types, keyboard, Done for today
 - [x] T9: `/flashcards/set-<n>/` pages for Sets 1–10, with a word list and "Start this set"
-- [ ] T10: "My words" deck on the home page, plus the link from the finder
+- [x] T10: "My words" deck on the home page, plus the link from the finder
 
 ### Checkpoint C: feature works end to end
 - [ ] `npm run build` clean. In the production preview: first visit → Set 1 → all three card types →

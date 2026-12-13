@@ -21,6 +21,7 @@ const root = document.getElementById('review')!;
 const say = (text: string) => { const s = document.getElementById('say')!; s.textContent = ''; s.textContent = text; };
 const params = new URLSearchParams(location.search);
 const only = Number(params.get('set')) || undefined;
+const mineOnly = params.get('deck') === 'mine';
 const startN = Number(params.get('start')) || 0;
 
 const icon = {
@@ -67,9 +68,9 @@ function details(c: Card): HTMLElement {
   }
   return h('div', { class: 'fc-det' },
     h('p', { class: 'fc-det-m' }, c.gloss),
-    h('p', { class: 'fc-det-tr' }, h('i', {}, c.tr), ` · ${c.kind}`),
+    h('p', { class: 'fc-det-tr' }, c.tr ? h('i', {}, c.tr) : null, c.tr ? ` · ${c.kind}` : c.kind),
     c.more ? h('p', { class: 'fc-det-note' }, c.more) : null,
-    ayahLine(c),
+    ayahLine(c) ?? h('p', { class: 'fc-det-note' }, h('a', { href: `/resources/find/#w=${encodeURIComponent(c.k)}` }, 'See it in the word finder, with every place it appears')),
     facts);
 }
 
@@ -87,7 +88,7 @@ const learnerSet = () => Math.max(1, ...Object.keys(state.cards).map(setOf));
 const seedOf = (k: string) => [...`${k}|${new Date().toDateString()}`].reduce((a, ch) => (Math.imul(a, 31) + ch.charCodeAt(0)) | 0, 7);
 
 function top(): HTMLElement {
-  const back = h('a', { href: only ? `/flashcards/set-${only}/` : '/flashcards/' }, svg(icon.back), only ? `Set ${only}` : 'Flashcards');
+  const back = h('a', { href: only ? `/flashcards/set-${only}/` : '/flashcards/' }, svg(icon.back), only ? `Set ${only}` : mineOnly ? 'Flashcards: My words' : 'Flashcards');
   const bar = h('div', { class: 'fc-prog', 'aria-hidden': 'true' }, h('i', { style: `--p:${(i / queue.length) * 100}%` }));
   return h('div', {}, h('div', { class: 'fc-rv-top' }, back, h('span', {}, `${i + 1} of ${queue.length}`)), bar);
 }
@@ -208,8 +209,20 @@ async function start() {
   options = files.map(f => f.cards.map((c: Card) => ({ k: c.k, ar: c.ar, gloss: c.gloss })));
   if (startN > 1) { state = { ...state, cards: startAt(state.cards, sets, startN, Date.now()), startedAt: state.startedAt ?? Date.now() }; save(); }
   const now = Date.now();
-  const s = session(state.cards, sets, now, { only });
+  const s = mineOnly ? { due: [], fresh: [] } : session(state.cards, sets, now, { only });
   const mine = only ? [] : Object.entries(state.myWords).filter(([, c]) => c.due <= now);
+  // Words saved in the finder that are not in the sets have no card file: build their card from the finder's
+  // plain meanings, loaded only when such a word is due.
+  const missing = mine.map(([k]) => k).filter(k => !cards.has(k));
+  if (missing.length) {
+    const layer = await fetch('/data/finder-layer.json').then(r => r.json());
+    for (const k of missing) {
+      const e = layer[k]; if (!e) continue;
+      const [gloss, ...more] = String(e.easy).split(': ');
+      cards.set(k, { k, ar: k.slice(0, k.lastIndexOf('|')), tr: '', gloss, more: more.join(': ') || undefined,
+        kind: e.kind, root: e.r?.[0] ?? null, count: e.n, lessons: [] });
+    }
+  }
   const due = [...s.due.map(k => [k, state.cards[k].due] as const), ...mine.map(([k, c]) => [k, c.due] as const)]
     .sort((a, b) => a[1] - b[1]).map(([k]) => k);
   queue = [...due, ...s.fresh].filter(k => cards.has(k));

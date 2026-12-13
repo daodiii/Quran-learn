@@ -4,11 +4,19 @@
 
 import * as store from '../lib/flashcards-store';
 import { session, startAt, known, dayStart } from '../lib/flashcards-schedule';
+import { readList as readFinderWords } from '../lib/finder-saved';
+import { cardKeyForFinder } from '../lib/flashcards-keys';
 import { h, setsData, setProgress, canSave, pct, plural, NO_SAVE } from './flashcards-common';
 
-const { data, sets, counts } = setsData();
+const { data, sets, counts, setKeys } = setsData();
 const saving = canSave();
 let state = store.read();
+
+// Words saved in the finder join flashcards (set words join the sets, others My words). The finder list itself
+// is only read, never changed, and its own review keeps working.
+const finderWords = readFinderWords();
+const moved = store.migrate(state, finderWords, setKeys);
+if (moved.added.length) { state = moved.state; store.write(state); }
 const now = Date.now();
 const today = document.getElementById('today')!;
 
@@ -73,6 +81,22 @@ document.getElementById('start-at')?.addEventListener('submit', (e) => {
   location.href = `/flashcards/review/?start=${n}`; // the review page seeds it again if saving failed
 });
 
+function renderMine() {
+  const box = document.getElementById('mine')!;
+  const mine = Object.keys(state.myWords).length;
+  const inSets = new Set(finderWords.map(w => cardKeyForFinder(w.k)).filter((k): k is string => !!k && setKeys.has(k))).size;
+  if (!mine && !inSets && !moved.unmapped.length) return;
+  const due = Object.values(state.myWords).filter(c => c.due <= now).length;
+  const kids: (Node | string)[] = [h('h2', {}, 'My words')];
+  if (mine) kids.push(h('p', {}, `${plural(mine, 'word')} you saved in the word finder. ${due ? `${due} due now.` : 'None due now.'}`),
+    due ? h('a', { class: 'fc-btn', href: '/flashcards/review/?deck=mine' }, 'Go over My words') : '');
+  if (inSets) kids.push(h('p', {}, `${plural(inSets, 'word')} you saved ${inSets === 1 ? 'is' : 'are'} in Sets 1 to ${sets.length}, so ${inSets === 1 ? 'it comes' : 'they come'} up in your set review.`));
+  if (moved.unmapped.length) kids.push(h('p', {}, `${plural(moved.unmapped.length, 'saved item')} (phrases or word endings) ${moved.unmapped.length === 1 ? 'stays' : 'stay'} in `, h('a', { href: '/resources/find/#mine' }, 'the word finder'), '.'));
+  box.replaceChildren(...kids);
+  box.hidden = false;
+}
+
 paint();
 renderToday();
+renderMine();
 if (!saving) today.append(h('p', { class: 'fc-nosave', role: 'status' }, NO_SAVE));
