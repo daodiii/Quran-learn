@@ -72,7 +72,7 @@ T4 and T6 need nothing but the spec. T3 runs alongside Phase 2 and 3.
 - [ ] All new unit tests pass; `npm run test:lookup` still passes (finder untouched).
 
 ### Phase 3: Pages (each slice is usable on its own)
-- [ ] T7: `/flashcards/` home in design B: Quran bar, Today block, sets, first visit, "I'm on Set N"
+- [x] T7: `/flashcards/` home in design B: Quran bar, Today block, sets, first visit, "I'm on Set N"
 - [ ] T8: Review screen: one turning card, all card types, keyboard, Done for today
 - [ ] T9: `/flashcards/set-<n>/` pages for Sets 1–10, with a word list and "Start this set"
 - [ ] T10: "My words" deck on the home page, plus the link from the finder

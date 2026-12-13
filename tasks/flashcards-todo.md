@@ -107,7 +107,7 @@ Unit tests: `npx tsx --test <files>`, then add each new test file to `test:site`
 
 ## Phase 3: Pages (design B)
 
-- [ ] **T7: `/flashcards/` home**
+- [x] **T7: `/flashcards/` home** (done 2026-12-14: 5 Playwright tests; "Start at" passes ?start=N so a blocked-storage review can seed it)
   - Description: a static page in B's design. Quran bar (one segment per set, width = share), axis mark
     "Sets 1 to 10: 66.7%", legend, stages (Stage 1 = Sets 1–5…), sets list. A client script fills the Today block:
     first visit (Start Set 1, "I'm on Set N" picker) or "N words due" with Start review, and colours the bar
