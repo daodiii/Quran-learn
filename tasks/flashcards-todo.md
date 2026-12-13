@@ -80,7 +80,7 @@ Unit tests: `npx tsx --test <files>`, then add each new test file to `test:site`
   - Files: `src/lib/flashcards-schedule.ts`, `src/lib/flashcards-schedule.test.ts`
   - Depends on: none. Size: S
 
-- [ ] **T5: Wrong choices**
+- [x] **T5: Wrong choices** (done 2026-12-13: 8 tests; extra fallback by broad kind of word before "any word")
   - Description: `src/lib/flashcards-choices.ts`. Pick 3 wrong choices from the learner's current or earlier sets,
     same POS. Fallback: same POS from the next sets, then any word from the learner's sets. Never two choices that
     share a meaning word. Never a choice with the same Arabic face as the answer. Use a seeded shuffle, so tests

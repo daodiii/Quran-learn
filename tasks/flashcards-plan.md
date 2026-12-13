@@ -65,7 +65,7 @@ T4 and T6 need nothing but the spec. T3 runs alongside Phase 2 and 3.
 
 ### Phase 2: Logic (no UI)
 - [x] T4: Schedule: boxes, gaps, card type, today's session, "I'm on Set N", known share
-- [ ] T5: Wrong choices: same part of speech, fallbacks, no shared meaning word, no same face
+- [x] T5: Wrong choices: same part of speech, fallbacks, no shared meaning word, no same face
 - [ ] T6: Store: `qg-flashcards` v1, save-failure path, "My words" migration from the finder
 
 ### Checkpoint B: logic
