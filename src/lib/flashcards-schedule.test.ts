@@ -17,23 +17,23 @@ test('gaps: seven boxes, 10 minutes to 60 days', () => {
 });
 
 test('answer: a new word known goes to box 2, not known to box 1', () => {
-  assert.deepEqual(answer({}, 'a', true, T).a, { box: 2, due: T + DAY });
-  assert.deepEqual(answer({}, 'a', false, T).a, { box: 1, due: T + 10 * MIN });
+  assert.deepEqual(answer({}, 'a', true, T).a, { box: 2, due: T + DAY, seen: T });
+  assert.deepEqual(answer({}, 'a', false, T).a, { box: 1, due: T + 10 * MIN, seen: T });
 });
 
 test('answer: knew it moves up one box at a time, each with its own gap', () => {
   let c: Cards = { a: { box: 1, due: T } };
   for (let box = 2; box <= 7; box++) {
     c = answer(c, 'a', true, T);
-    assert.deepEqual(c.a, { box, due: T + GAPS[box - 1] });
+    assert.deepEqual(c.a, { box, due: T + GAPS[box - 1], seen: T });
   }
-  c = answer(c, 'a', true, T);
-  assert.deepEqual(c.a, { box: 7, due: T + 60 * DAY }, 'box 7 is the top');
+  c = answer(c, 'a', true, T + 1);
+  assert.deepEqual(c.a, { box: 7, due: T + 1 + 60 * DAY, seen: T }, 'box 7 is the top; first answer time kept');
 });
 
 test('answer: not yet sends any box back to box 1', () => {
   for (let box = 1; box <= 7; box++) {
-    assert.deepEqual(answer({ a: { box, due: T } }, 'a', false, T).a, { box: 1, due: T + 10 * MIN });
+    assert.deepEqual(answer({ a: { box, due: T, seen: 5 } }, 'a', false, T).a, { box: 1, due: T + 10 * MIN, seen: 5 });
   }
 });
 
@@ -122,4 +122,33 @@ test('known: box 4 and up counts, with the share of the Quran\'s words', () => {
 test('known: all 200 words known is 66.7%', () => {
   const all: Cards = Object.fromEntries(sets.flat().map(k => [k, { box: 5, due: 0 }]));
   assert.equal(Math.round(known(all, counts).share * 1000) / 10, 66.7);
+});
+
+test('session: the 10 new words a day survive a reload', () => {
+  const today = T - 3600_000;
+  let c: Cards = {};
+  for (const k of session(c, sets, T, { today }).fresh) c = answer(c, k, true, T);
+  assert.equal(Object.keys(c).length, 10);
+  assert.deepEqual(session(c, sets, T + 60_000, { today }).fresh, [], 'same day: no more new words');
+  const tomorrow = today + DAY;
+  assert.deepEqual(session(c, sets, tomorrow + 1, { today: tomorrow }).fresh, sets[0].slice(10, 20), 'next day: 10 more');
+});
+
+test('session: half the daily new words used leaves the other half', () => {
+  const today = T - 1;
+  let c: Cards = {};
+  for (const k of sets[0].slice(0, 4)) c = answer(c, k, false, T);
+  assert.deepEqual(session(c, sets, T + 1, { today }).fresh, sets[0].slice(4, 10));
+});
+
+test('session: a set page is not held back by the daily limit', () => {
+  const today = T - 1;
+  let c: Cards = {};
+  for (const k of sets[0].slice(0, 10)) c = answer(c, k, true, T);
+  assert.deepEqual(session(c, sets, T + 1, { today, only: 3 }).fresh, sets[2].slice(0, 10));
+});
+
+test('startAt words do not count as new today', () => {
+  const c = startAt({}, sets, 3, T);
+  assert.deepEqual(session(c, sets, T, { today: T - 1 }).fresh, sets[2].slice(0, 10));
 });

@@ -2,7 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { KEY, empty, parse, serialize, read, write, migrate } from './flashcards-store.ts';
+import { KEY, empty, parse, serialize, read, write, migrate, record } from './flashcards-store.ts';
 import { cardKeyForFinder, MERGES } from './flashcards-keys.ts';
 import { KEY as FINDER_KEY, type Saved } from './finder-saved.ts';
 
@@ -11,8 +11,9 @@ const lookup = JSON.parse(readFileSync('public/data/word-lookup.json', 'utf8')).
 const finderKeys = new Set<string>();
 for (const list of Object.values(lookup)) for (const a of list) finderKeys.add(`${a[3]}|${a[4]}`);
 const layerKeys = Object.keys(JSON.parse(readFileSync('public/data/finder-layer.json', 'utf8')));
-const setKeys: string[] = JSON.parse(readFileSync('src/data/flashcards/sets.json', 'utf8'))
+const setKeyList: string[] = JSON.parse(readFileSync('src/data/flashcards/sets.json', 'utf8'))
   .sets.flatMap((s: { words: { k: string }[] }) => s.words.map(w => w.k));
+const setKeys = new Set(setKeyList);
 
 /** A stand-in for localStorage that records every write. */
 function fakeStorage(init: Record<string, string> = {}, fail = false) {
@@ -30,9 +31,9 @@ test('parse: nothing, bad JSON, a wrong version or a wrong shape all give an emp
 });
 
 test('parse: keeps good cards and drops broken ones', () => {
-  const raw = JSON.stringify({ v: 1, startedAt: T, cards: { a: { box: 2, due: T }, b: { box: 'x', due: T }, c: { box: 9, due: T } },
-    myWords: { d: { box: 1, due: T } } });
-  assert.deepEqual(parse(raw), { v: 1, startedAt: T, cards: { a: { box: 2, due: T } }, myWords: { d: { box: 1, due: T } } });
+  const raw = JSON.stringify({ v: 1, startedAt: T, cards: { a: { box: 2, due: T, seen: 7 }, b: { box: 'x', due: T }, c: { box: 9, due: T } },
+    myWords: { d: { box: 1, due: T, seen: 'x' } } });
+  assert.deepEqual(parse(raw), { v: 1, startedAt: T, cards: { a: { box: 2, due: T, seen: 7 } }, myWords: { d: { box: 1, due: T } } });
 });
 
 test('serialize and parse round-trip', () => {
@@ -64,37 +65,49 @@ test('cardKeyForFinder: every real finder word key maps, phrases and attached en
 
 test('every non-pronoun word of Sets 1-10 can be reached from a finder key', () => {
   const reached = new Set([...finderKeys].map(cardKeyForFinder));
-  for (const k of setKeys.filter(k => !k.startsWith('PRON:'))) assert.ok(reached.has(k), k);
+  for (const k of setKeyList.filter(k => !k.startsWith('PRON:'))) assert.ok(reached.has(k), k);
 });
 
-test('migrate: mapped words keep box (finder 0-4 is card 1-5) and due; unmapped words are named', () => {
+test('migrate: a set word joins the set cards, any other word My words; box and due kept; unmapped named', () => {
   const words: Saved[] = [
-    { k: 'قَالَ|V', box: 2, due: T + 5, added: T },
-    { k: 'يَوْم|T', box: 0, due: T, added: T },              // merged into يَوْم|N
+    { k: 'قَالَ|V', box: 2, due: T + 5, added: T },          // in Set 1
+    { k: 'يَوْم|T', box: 0, due: T, added: T },              // merged into يَوْم|N, in Set 2
+    { k: 'صَبْر|N', box: 3, due: T + 9, added: T },          // not in Sets 1-10
     { k: 'phrase|bismillah', box: 1, due: T, added: T },
     { k: '|PRON', box: 4, due: T, added: T },
   ];
-  assert.ok(finderKeys.has('قَالَ|V') && finderKeys.has('يَوْم|T'), 'real finder keys');
-  const r = migrate(empty(), words);
-  assert.deepEqual(r.state.myWords, { 'قَالَ|V': { box: 3, due: T + 5 }, 'يَوْم|N': { box: 1, due: T } });
-  assert.deepEqual(r.added, ['قَالَ|V', 'يَوْم|N']);
+  assert.ok(finderKeys.has('قَالَ|V') && finderKeys.has('يَوْم|T') && finderKeys.has('صَبْر|N'), 'real finder keys');
+  assert.ok(setKeys.has('قَالَ|V') && setKeys.has('يَوْم|N') && !setKeys.has('صَبْر|N'));
+  const r = migrate(empty(), words, setKeys);
+  assert.deepEqual(r.state.cards, { 'قَالَ|V': { box: 3, due: T + 5 }, 'يَوْم|N': { box: 1, due: T } });
+  assert.deepEqual(r.state.myWords, { 'صَبْر|N': { box: 4, due: T + 9 } });
+  assert.deepEqual(r.added, ['قَالَ|V', 'يَوْم|N', 'صَبْر|N']);
   assert.deepEqual(r.unmapped, ['phrase|bismillah', '|PRON']);
-  assert.deepEqual(r.state.cards, {}, 'set progress is not touched');
 });
 
-test('migrate twice adds nothing, and never overwrites a word already in the deck', () => {
-  const words: Saved[] = [{ k: 'قَالَ|V', box: 2, due: T, added: T }];
-  const once = migrate(empty(), words).state;
-  const later = { ...once, myWords: { 'قَالَ|V': { box: 6, due: T + 99 } } };
-  const twice = migrate(later, words);
+test('migrate twice adds nothing, and never overwrites a word already started', () => {
+  const words: Saved[] = [{ k: 'قَالَ|V', box: 2, due: T, added: T }, { k: 'صَبْر|N', box: 0, due: T, added: T }];
+  const once = migrate(empty(), words, setKeys).state;
+  const later = { ...once, cards: { 'قَالَ|V': { box: 6, due: T + 99 } } };
+  const twice = migrate(later, words, setKeys);
   assert.deepEqual(twice.added, []);
   assert.deepEqual(twice.state, later);
+});
+
+test('record: an answer goes to the deck that holds the word, a new word to the set cards', () => {
+  const s = migrate(empty(), [{ k: 'صَبْر|N', box: 0, due: T, added: T }], setKeys).state;
+  const a = record(s, 'صَبْر|N', true, T);
+  assert.equal(a.myWords['صَبْر|N'].box, 2);
+  assert.deepEqual(a.cards, {});
+  const b = record(a, 'قَالَ|V', true, T);
+  assert.equal(b.cards['قَالَ|V'].box, 2);
+  assert.equal(b.myWords['قَالَ|V'], undefined);
 });
 
 test('migrate never writes the finder list (it only returns a new state)', () => {
   const finderRaw = JSON.stringify({ v: 1, words: [{ k: 'قَالَ|V', box: 1, due: T, added: T }] });
   const st = fakeStorage({ [FINDER_KEY]: finderRaw });
-  write(migrate(read(st), JSON.parse(finderRaw).words).state, st);
+  write(migrate(read(st), JSON.parse(finderRaw).words, setKeys).state, st);
   assert.equal(st.data[FINDER_KEY], finderRaw);
   assert.deepEqual(st.writes, ['qg-flashcards']);
 });

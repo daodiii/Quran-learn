@@ -124,9 +124,11 @@ Unit tests: `npx tsx --test <files>`, then add each new test file to `test:site`
   - Description: `/flashcards/review/`. One card that turns over (B). Choice cards: 4 buttons, then right/wrong
     and the back. Flip cards: Turn over, then "I knew it" / "Not yet". The back shows the gloss, translit, root link
     to the finder, the ayah with the word marked, the ayah audio, the count and lessons. Progress "3 of 12".
+    Twin cards (the مَا and لَا cards, `twin: true`) show their ayah line on the front, or a choice card would
+    have more than one right answer.
     Done for today. Keys: Space flips, 1–4 pick, J/K or the arrows judge. Saves after every answer.
   - Acceptance: all three card types work by mouse, touch and keyboard. A reload mid-session keeps the answers
-    given. Focus is visible. Arabic has `lang="ar" dir="rtl"`. Reduced motion means no turning animation.
+    given. A twin card shows its ayah on the front. Focus is visible. Arabic has `lang="ar" dir="rtl"`. Reduced motion means no turning animation.
   - Verify: `npm run build`; Playwright (answer one of each type, reload, Done for today, keyboard only).
   - Files: `src/pages/flashcards/review.astro`, `src/scripts/flashcards-review.ts`, `src/styles/flashcards.css`,
     `tests/flashcards.spec.ts`

@@ -3,7 +3,7 @@
 // "My words": anything unreadable starts fresh instead of breaking the page. Also brings the finder's saved
 // words into a "My words" deck; it reads the finder list but never writes it.
 
-import { BOXES, type Cards } from './flashcards-schedule.ts';
+import { BOXES, answer, type Cards } from './flashcards-schedule.ts';
 import { cardKeyForFinder } from './flashcards-keys.ts';
 import type { Saved } from './finder-saved.ts';
 
@@ -16,7 +16,8 @@ function cleanCards(v: unknown): Cards {
   if (!v || typeof v !== 'object' || Array.isArray(v)) return {};
   const out: Cards = {};
   for (const [k, c] of Object.entries(v as Record<string, any>)) {
-    if (Number.isInteger(c?.box) && c.box >= 1 && c.box <= BOXES && Number.isFinite(c?.due)) out[k] = { box: c.box, due: c.due };
+    if (!(Number.isInteger(c?.box) && c.box >= 1 && c.box <= BOXES && Number.isFinite(c?.due))) continue;
+    out[k] = Number.isFinite(c.seen) ? { box: c.box, due: c.due, seen: c.seen } : { box: c.box, due: c.due };
   }
   return out;
 }
@@ -42,20 +43,28 @@ export function write(s: State, storage: Storage = globalThis.localStorage): boo
 }
 
 /**
- * Bring finder words into the My words deck. The finder's boxes 0–4 use the same gaps as card boxes 1–5,
- * so a word keeps its place and its due time. Words already in the deck are left as they are, so running
+ * Bring finder words into flashcards. Each word lives in one place: a word that is in a set (`setKeys`) joins
+ * the set cards; any other word joins the My words deck. The finder's boxes 0–4 use the same gaps as card
+ * boxes 1–5, so a word keeps its place and its due time. Words already there are left as they are, so running
  * this again adds only words saved since. `unmapped` names the finder words that are not single words
  * (opening phrases, attached endings); they stay in the finder.
  */
-export function migrate(s: State, finderWords: Saved[]): { state: State; added: string[]; unmapped: string[] } {
-  const myWords = { ...s.myWords };
+export function migrate(s: State, finderWords: Saved[], setKeys: Set<string>):
+  { state: State; added: string[]; unmapped: string[] } {
+  const cards = { ...s.cards }, myWords = { ...s.myWords };
   const added: string[] = [], unmapped: string[] = [];
   for (const w of finderWords) {
     const k = cardKeyForFinder(w.k);
     if (!k) { unmapped.push(w.k); continue; }
-    if (myWords[k]) continue;
-    myWords[k] = { box: Math.min(Math.max(Math.trunc(w.box) + 1, 1), BOXES), due: w.due };
+    if (cards[k] || myWords[k]) continue;
+    const deck = setKeys.has(k) ? cards : myWords;
+    deck[k] = { box: Math.min(Math.max(Math.trunc(w.box) + 1, 1), BOXES), due: w.due };
     added.push(k);
   }
-  return { state: added.length ? { ...s, myWords } : s, added, unmapped };
+  return { state: added.length ? { ...s, cards, myWords } : s, added, unmapped };
+}
+
+/** Record an answer in whichever deck holds the word (a new word goes to the set cards). */
+export function record(s: State, k: string, knew: boolean, now: number): State {
+  return s.myWords[k] ? { ...s, myWords: answer(s.myWords, k, knew, now) } : { ...s, cards: answer(s.cards, k, knew, now) };
 }
