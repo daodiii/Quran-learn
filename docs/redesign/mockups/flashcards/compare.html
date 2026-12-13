@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Flashcard mockups side by side</title>
+<style>
+body{margin:0;font:16px/1.5 system-ui,sans-serif;background:#eef2f3;color:#15262e}
+h1{font-size:1.3rem;margin:0;padding:16px 20px 4px}
+p.s{margin:0;padding:0 20px 12px;color:#44555d}
+.views{padding:0 20px 12px;display:flex;flex-wrap:wrap;gap:8px}
+.views button{font:inherit;padding:6px 12px;border:1px solid #9fb0b6;border-radius:8px;background:#fff;cursor:pointer}
+.views button[aria-pressed=true]{background:#0b5547;color:#fff;border-color:#0b5547}
+.row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;padding:0 20px 24px}
+.col h2{font-size:1rem;margin:0 0 6px}
+.col small{display:block;color:#44555d;margin-bottom:8px;min-height:4.5em}
+.frame{background:#fff;border:1px solid #b8c4c9;border-radius:8px;overflow:hidden}
+.d iframe{width:1440px;height:900px;border:0;transform:scale(var(--k,.3));transform-origin:0 0}
+.p{height:560px;width:260px}.p iframe{width:390px;height:844px;border:0;transform:scale(.66);transform-origin:0 0}
+</style></head><body>
+<h1>Flashcard mockups: A, B, C</h1>
+<p class="s">Real Set 1 words and counts; ayahs from the surahs the site ships. Pick a screen to see it in all three.</p>
+<div class="views" id="views"></div>
+<div class="row" id="row"></div>
+<script>
+const V=[['a','A Desk','a-desk.html','A calm list of sets with a side rail (your words, My words, new device). Review is laid out like a lesson step: the word on the left, the meaning panel on the right, buttons in the bottom bar.'],
+['b','B Quran meter','b-meter.html','A bar of all 77,429 words of the Quran, cut into sets as wide as the share each covers. Set 1 alone is 32%. Review is one card that turns over.'],
+['c','C Ayah first','c-ayah.html','Sets as numbered tiles (Set 5 = day 5). Every card shows the word inside an ayah, and you say what it means there.']];
+const S=[['home','Home'],['start','First visit'],['choice','4 choices'],['right','Right answer'],['wrong','Wrong answer'],['flip','Flip card'],['back','Back of card'],['thin','A little word'],['done','Done for today']];
+let cur='home';
+function draw(){
+  document.getElementById('views').innerHTML=S.map(([k,n])=>`<button type="button" aria-pressed="${k===cur}" data-k="${k}">${n}</button>`).join('');
+  document.querySelectorAll('#views button').forEach(b=>b.onclick=()=>{cur=b.dataset.k;draw()});
+  document.getElementById('row').innerHTML=V.map(([k,n,f,d])=>`<div class="col"><h2><a href="${f}?view=${cur}">${n}</a></h2><small>${d}</small>
+    <div class="frame d"><iframe src="${f}?view=${cur}" title="${n} desktop"></iframe></div>
+    <div class="frame p" style="margin-top:12px"><iframe src="${f}?view=${cur}" title="${n} phone"></iframe></div></div>`).join('');
+  fit();
+}
+function fit(){document.querySelectorAll('.d').forEach(d=>{const k=d.clientWidth/1440;d.style.setProperty('--k',k.toFixed(3));d.style.height=(900*k)+'px'})}
+draw();addEventListener('resize',fit);
+</script></body></html>

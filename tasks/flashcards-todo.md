@@ -1,0 +1,183 @@
+# Task list: Quran word flashcards
+
+Plan: `tasks/flashcards-plan.md`. Spec: `docs/superpowers/specs/2026-12-13-flashcards-design.md`.
+Work in the `feat/flashcards-spec` worktree (or a fresh one per phase). Stage explicit paths only.
+Unit tests: `npx tsx --test <files>`, then add each new test file to `test:site` in `package.json`.
+
+## Phase 1: Data
+
+- [x] **T1: Frozen sets 1–10 from the corpus** (done 2026-12-13: 7 tests; LAST lemma stem rule reproduces the spec numbers)
+  - Description: Count every corpus word (surah:ayah:word) once, under its STEM segment's `LEM:` and POS tag.
+    A STEM pronoun with no LEM is keyed by its person/gender/number tag (`PRON:3MS`, `PRON:1S`), the rule that
+    produced the spec's numbers. Convert the Buckwalter LEM to Arabic with the same conversion
+    `scripts/build-word-lookup.ts` uses, so the key equals the finder's `a[3]|a[4]`. Sort by count, break ties by first appearance
+    (surah, ayah, word). Slice into sets of 20 and write Sets 1–10 to `sets.json`, with each lemma's count and
+    each set's share.
+  - Acceptance:
+    - Set 1 = 32.7%, Sets 1–5 = 56.6%, Sets 1–10 = 66.7% (after the 5 merges) of 77,429 words. Set 1 includes هُوَ and هُمْ.
+    - Running the generator twice gives byte-identical output. It refuses to change an existing set (append only).
+    - A freeze test fails if any set's members or order change.
+    - Every non-pronoun key in Sets 1–10 exists as `a[3]|a[4]` in `public/data/word-lookup.json` (else My words
+      migration would map nothing).
+  - Verify: `npx tsx --test scripts/lib/flashcard-sets.test.ts`
+  - Files: `scripts/lib/flashcard-sets.ts`, `scripts/lib/flashcard-sets.test.ts`, `scripts/build-flashcard-sets.ts`,
+    `src/data/flashcards/sets.json`, `package.json`
+  - Depends on: none. Size: M
+
+- [x] **T2: Card data for each set** (done 2026-12-13: 5 pairs merged, mā/lā flagged twin, innamā face)
+  - Description: For each of the 200 lemmas, build: Arabic face (most common vocalised form), transliteration,
+    gloss (from `word-lookup.json` / `verb-forms.json` / `lessons.json`, the curated sources only), root, count,
+    lessons it appears in, and the shortest ayah that contains it. The ayah text and the word's place in it
+    come from the corpus file (Tanzil Uthmani). Write `public/data/flashcards/set-<n>.json`.
+    Script: `npm run flashcards:data`. Pronoun cards have no lemma: their face is the most common written form
+    of that pronoun stem, and their gloss comes from `lessons.json` or the word-lookup entry for that form.
+  - Acceptance:
+    - First check: the rebuilt ayah text matches the text lessons already ship (2:2 and 112:1 were checked by
+      hand on 2026-12-13 and match). If it ever does not, fetch the Tanzil text instead.
+    - All 200 cards have a gloss, a face and an ayah with the word's index. The test fails on any gap and names it.
+    - The ayah text equals the corpus text for that reference (letters and marks).
+    - Long ayahs (over ~12 words) carry a trimmed window around the word plus the full reference.
+  - Verify: `npx tsx --test scripts/lib/flashcard-cards.test.ts`
+  - Files: `scripts/lib/flashcard-cards.ts`, `scripts/lib/flashcard-cards.test.ts`, `scripts/build-flashcard-cards.ts`,
+    `public/data/flashcards/set-*.json`, `package.json`
+  - Depends on: T1. Size: M
+
+- [ ] **T3: Gloss check sheet (owner signs off)**
+  - Description: A sheet of the 200 words: Arabic face (as the card shows it), gloss, count, two corpus example references, and a status
+    (ok / changed / question). Check each gloss against the corpus and fix it in the curated source. List the
+    look-alike pairs (*mā*/*mā*, *lā*/*lā*) with their two glosses.
+  - Acceptance: every row has a status. The questions are put to the owner. The owner signs off in writing
+    (recorded in the sheet).
+  - Verify: the T2 data rebuilt after fixes, and the T2 tests pass.
+  - Files: `docs/superpowers/specs/2026-12-13-flashcards-glosses.md` (plus curated gloss fixes, if any)
+  - Depends on: T2. Size: S (writing), long (checking). Runs alongside Phase 2–3.
+
+- [ ] **T3b: Transliteration and face fixes**
+  - Description: the surface transliterator the finder shares gets some words wrong (ٱتَّقَىٰ "at-taqā" for ittaqā,
+    أَلْقَى "al-qā", شَىْءٌ "shāʾun", وَلِىٌّ "walilun", ٱلنَّبِىُّ "an-nabibu", هِىَ "hia", ٱبْنُ "abnu"). Some faces fall back to the
+    corpus dictionary form (أَحْبَبْ, آبَاء, آخِر, إِبْرَاهِيم, لَيْل) or a genitive (دُونِ, زَوْجٍ). Fix the transliterator where the
+    rule is clear (hamzat al-wasl verbs, ī/iyy), which also fixes the finder; put the rest in a reviewed
+    `src/data/flashcards/overrides.json` ({k: {ar?, tr?, gloss?}}), each override a real Quran form.
+  - Acceptance: the T3 sheet has a transliteration column; every listed word reads correctly; `npm run test:lookup` passes.
+  - Files: `scripts/lib/bw-surface.ts` (+test), `src/data/flashcards/overrides.json`, `scripts/lib/flashcard-cards.ts`
+  - Depends on: T2. Size: S
+
+### Checkpoint A
+- [ ] `npm run test:site` passes. The coverage numbers match the spec table.
+- [ ] Gloss sheet shown to the owner.
+
+## Phase 2: Logic
+
+- [ ] **T4: Schedule**
+  - Description: `src/lib/flashcards-schedule.ts`. 7 gaps (10 min, 1, 3, 7, 14, 30, 60 days). `answer()` moves a card
+    up one box or back to box 1. `cardType(box, hasWordAudio)` gives choice for boxes 1–2, flip for 3–5, and audio
+    for 6–7, or flip when there is no word audio. `session(now)` gives every due card, then up to 10 new words from
+    the next unfinished set. `startAt(n)` puts Sets 1…n−1 in box 3. `known()` counts box ≥ 4 and returns the
+    share = Σ counts / 77,429.
+  - Acceptance: tests cover each box move, each card type, the new-word limit, `startAt(5)` on an empty state,
+    and the known share for a fixed sample.
+  - Verify: `npx tsx --test src/lib/flashcards-schedule.test.ts`
+  - Files: `src/lib/flashcards-schedule.ts`, `src/lib/flashcards-schedule.test.ts`
+  - Depends on: none. Size: S
+
+- [ ] **T5: Wrong choices**
+  - Description: `src/lib/flashcards-choices.ts`. Pick 3 wrong choices from the learner's current or earlier sets,
+    same POS. Fallback: same POS from the next sets, then any word from the learner's sets. Never two choices that
+    share a meaning word. Never a choice with the same Arabic face as the answer. Use a seeded shuffle, so tests
+    are stable.
+  - Acceptance: tests on real Set 1 data (3 verbs only). For every Set 1–10 card, 3 valid wrong choices exist.
+    No shared gloss word. *mā* "what" never appears with *mā* "not".
+  - Verify: `npx tsx --test src/lib/flashcards-choices.test.ts`
+  - Files: `src/lib/flashcards-choices.ts`, `src/lib/flashcards-choices.test.ts`
+  - Depends on: T2. Size: S
+
+- [ ] **T6: Store and My words migration**
+  - Description: `src/lib/flashcards-store.ts`. Key `qg-flashcards`, `{v:1, cards, startedAt, myWords}`. Parse with
+    a version guard, as `finder-saved.ts` does. `write()` returns false when storage fails. `migrate(finderList, lemmaIndex)`
+    copies finder words that map to a card key (keeping box and due) and reports the ones that don't. It never
+    writes to `qg-finder-words`.
+  - Acceptance: tests for bad JSON, a wrong version, an empty state, and migration with real finder keys from
+    `word-lookup.json`, both mapped and unmapped. Running the migration twice adds nothing.
+  - Verify: `npx tsx --test src/lib/flashcards-store.test.ts`, and `npm run test:lookup` still passes.
+  - Files: `src/lib/flashcards-store.ts`, `src/lib/flashcards-store.test.ts`
+  - Depends on: none (uses T1's key format). Size: S
+
+### Checkpoint B
+- [ ] All new unit tests pass and are listed in `test:site`. `npm run test:lookup` passes.
+
+## Phase 3: Pages (design B)
+
+- [ ] **T7: `/flashcards/` home**
+  - Description: a static page in B's design. Quran bar (one segment per set, width = share), axis mark
+    "Sets 1 to 10: 66.7%", legend, stages (Stage 1 = Sets 1–5…), sets list. A client script fills the Today block:
+    first visit (Start Set 1, "I'm on Set N" picker) or "N words due" with Start review, and colours the bar
+    from storage. Styles come from `docs/redesign/mockups/flashcards/fc.css` (b- and shared rules only), moved to the site's tokens.
+  - Acceptance: works with storage blocked (shows Start plus the no-saving line). The 66.7% figure is on the page.
+    No sideways scroll at 390 px.
+  - Verify: `npm run build`; Playwright `tests/flashcards.spec.ts` (home first visit, "I'm on Set 5",
+    storage blocked).
+  - Files: `src/pages/flashcards/index.astro`, `src/styles/flashcards.css`, `src/scripts/flashcards-home.ts`,
+    `tests/flashcards.spec.ts`
+  - Depends on: T1, T4, T6. Size: M
+
+- [ ] **T8: Review screen**
+  - Description: `/flashcards/review/`. One card that turns over (B). Choice cards: 4 buttons, then right/wrong
+    and the back. Flip cards: Turn over, then "I knew it" / "Not yet". The back shows the gloss, translit, root link
+    to the finder, the ayah with the word marked, the ayah audio, the count and lessons. Progress "3 of 12".
+    Done for today. Keys: Space flips, 1–4 pick, J/K or the arrows judge. Saves after every answer.
+  - Acceptance: all three card types work by mouse, touch and keyboard. A reload mid-session keeps the answers
+    given. Focus is visible. Arabic has `lang="ar" dir="rtl"`. Reduced motion means no turning animation.
+  - Verify: `npm run build`; Playwright (answer one of each type, reload, Done for today, keyboard only).
+  - Files: `src/pages/flashcards/review.astro`, `src/scripts/flashcards-review.ts`, `src/styles/flashcards.css`,
+    `tests/flashcards.spec.ts`
+  - Depends on: T2, T4, T5, T6, T7. Size: M
+
+- [ ] **T9: Set pages**
+  - Description: `src/pages/flashcards/set-[n].astro` for Sets 1–10, built from `sets.json`. Shows the set's 20
+    words (Arabic, gloss, count), its share, and "Start this set", which runs the T8 review limited to that set.
+    The page has a description and a canonical URL.
+  - Acceptance: `/flashcards/set-5/` opened in an empty browser shows the same 20 words as anywhere else and
+    starts them. Exactly 10 set pages are built.
+  - Verify: `npm run build` (check the page count); Playwright (open set 5 directly).
+  - Files: `src/pages/flashcards/set-[n].astro`, `src/scripts/flashcards-review.ts`, `tests/flashcards.spec.ts`
+  - Depends on: T8. Size: S
+
+- [ ] **T10: My words deck**
+  - Description: on a visit to `/flashcards/`, run the T6 migration once. Show a "My words" row with its count
+    and due number. If any words did not map, add a line pointing to the finder. In the finder's My words panel,
+    add a "Review these in Flashcards" link. The finder's own review stays.
+  - Acceptance: words saved in the finder before the visit all appear (mapped) or are named as still in the
+    finder (unmapped). `qg-finder-words` is unchanged afterwards. The finder's review still works.
+  - Verify: Playwright (seed `qg-finder-words`, visit, check both); the `tests/finder.spec.ts` "My words" specs pass.
+  - Files: `src/scripts/flashcards-home.ts`, `src/pages/flashcards/index.astro`, `src/scripts/finder.ts`,
+    `tests/flashcards.spec.ts`
+  - Depends on: T6, T7. Size: S
+
+### Checkpoint C
+- [ ] `npm run build` clean. Full flow in the production preview at 1440 and 390 px, headless.
+- [ ] Owner reviews the real pages (screenshots) before they are linked from the site.
+
+## Phase 4: Connect and release
+
+- [ ] **T11: Nav, home line, privacy**
+  - Description: "Flashcards" in `SiteNav.astro` (between Surahs and Resources) and in `SiteFoot.astro`. On the home
+    page, a client-only "N words due" line that shows only when something is due. The privacy page lists
+    `qg-flashcards`, and so does the key-list comment in `src/lib/progress.ts`.
+  - Acceptance: the nav marks the current page on `/flashcards/*`. The home line is absent on a first visit.
+    The privacy page names the key.
+  - Verify: `npm run build`; Playwright (nav link, home line seeded and empty).
+  - Files: `src/components/SiteNav.astro`, `src/components/SiteFoot.astro`, `src/pages/index.astro`,
+    `src/pages/privacy/index.astro`, `tests/flashcards.spec.ts`
+  - Depends on: Checkpoint C. Size: M
+
+- [ ] **T12: Release gate**
+  - Description: run `npm run test:site`, `npm run test:lookup`, `npm run build`, the new Playwright spec, and the
+    full Playwright suite compared against the origin/main failure list. Run an a11y check on the three pages,
+    then `/review` on the diff. Confirm the owner's gloss sign-off (T3). List everything held, then open the PR.
+  - Acceptance: spec success criteria 1–7 met. No new Playwright failures. A held list (or "nothing else
+    outstanding") is given to the owner before merge.
+  - Verify: the PR's `gh pr view --json changedFiles,additions,deletions,commits` matches the local commits.
+  - Depends on: T1–T11. Size: S
+
+### Checkpoint D
+- [ ] Owner approves the merge.

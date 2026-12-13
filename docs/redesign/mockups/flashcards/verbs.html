@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Flashcards mockup: verb card (design B)</title><link rel="stylesheet" href="fc.css">
+<style>
+/* Verb card: one real Quran form; say who and when; the back shows the verb's family. */
+.v-ctx{font-size:1.25rem;line-height:2.1;color:var(--muted);max-width:30ch}
+.b-card:not(.flipped) .b-face.back,.b-card.flipped .b-face.front{display:none}
+.v-ctx mark,.v-ayah mark{background:var(--amber-tint);color:var(--ink);border-radius:6px;padding:0 .2em}
+.v-ctx-en{font-size:.92rem;color:var(--muted);margin-top:-10px}
+.v-q{font-weight:600;font-size:1.05rem}
+.pre{color:var(--accent)}.suf{color:var(--accent-2-text)}
+.v-parts{display:flex;flex-wrap:wrap;gap:.5rem 1.2rem;justify-content:center;margin:6px 0 2px;font-size:.92rem}
+.v-parts span b{font-family:'Lx Hafs','Lx Amiri Quran',serif;font-weight:400;font-size:1.3rem;margin-inline-end:.35rem}
+.v-head{display:flex;justify-content:space-between;align-items:baseline;gap:1rem;flex-wrap:wrap}
+.v-head h2{margin:0;font-size:1.15rem}
+.v-big{text-align:center;margin:10px 0 0}
+.v-big .ar{font-size:2.6rem}
+.v-fam{width:100%;border-collapse:collapse;margin-top:16px;font-size:.95rem}
+.v-fam th{text-align:start;font-size:.8rem;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;padding:14px 0 4px}
+.v-fam td{padding:7px 0;border-top:1px solid var(--line)}
+.v-fam td.ar{font-size:1.45rem;text-align:right;white-space:nowrap;padding-inline:8px 1rem}
+.v-fam td:nth-child(2){width:100%}
+.v-fam td.n{text-align:end;color:var(--muted);font-variant-numeric:tabular-nums;width:4.5em}
+.v-fam tr.this td{background:var(--amber-tint)}
+.v-fam tr.this td:first-child{border-radius:8px 0 0 8px}
+.v-fam tr.this td:last-child{border-radius:0 8px 8px 0;padding-inline-end:8px}
+.v-note{font-size:.88rem;color:var(--muted);margin-top:12px}
+.v-ayah{margin-top:16px;padding-top:14px;border-top:1px solid var(--line)}
+.v-ayah p.ar{font-size:1.35rem;line-height:2.1;margin:0}
+.v-ayah small{color:var(--muted)}
+</style></head>
+<body>
+<header class="site"><b>Quranic Grammar</b><nav aria-label="Main"><span>Learn</span><span>Surahs</span><span class="on">Flashcards</span><span>Resources</span><span>About</span></nav></header>
+<div id="app"></div>
+<script>
+// Real data: the verb قَالَ (qāla, to say), 1,618 times in the Quran (Quranic Arabic Corpus 0.4).
+// Counts per row are every written form of that person and tense (with and without wa-/fa-).
+const view = new URLSearchParams(location.search).get('view') || 'front';
+const back = view !== 'front';
+const icon = { back: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 18l-6-6 6-6"/></svg>',
+  tick: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M5 12l5 5 9-10"/></svg>' };
+const opts = [['he said', 0], ['they are saying', 1], ['he is saying', 0], ['say! (to one person)', 0]];
+const optHtml = opts.map(([t, ok], k) => {
+  const cls = back ? (ok ? 'right' : 'dim') : '';
+  const tag = back && ok ? `<span class="otag">${icon.tick}Correct</span>` : '';
+  return `<button type="button" class="opt ${cls}"><span class="ol">${k + 1}</span><span class="ot">${t}</span>${tag}</button>`;
+}).join('');
+const fam = [
+  ['Past (it happened)', [
+    ['قَالَ', 'he said', 530], ['قَالُوا۟', 'they said', 332], ['قَالَتْ', 'she said', 43], ['قُلْنَا', 'we said', 27]]],
+  ['Present (happening, or will happen)', [
+    ['يَقُولُ', 'he is saying, he says', 67], ['يَقُولُونَ', 'they are saying, they say', 102, true]]],
+  ['Command', [['قُلْ', 'say! (to one person)', 332]]],
+  ['Done to someone', [['قِيلَ', 'it was said', 49]]],
+];
+const famHtml = fam.map(([h, rows]) => `<tr><th colspan="3">${h}</th></tr>` + rows.map(([ar, en, n, me]) =>
+  `<tr class="${me ? 'this' : ''}"><td class="ar" lang="ar" dir="rtl">${ar}</td><td>${en}</td><td class="n">${n}×</td></tr>`).join('')).join('');
+
+const front = `<div class="b-front">
+  <span class="kind kind-choice">Verbs · Set 1 · who and when?</span>
+  <p class="ar b-word" lang="ar" dir="rtl"><span class="pre">يَ</span>قُولُ<span class="suf">ونَ</span></p>
+  <p class="ar v-ctx" lang="ar" dir="rtl">ثُمَّ <mark>يَقُولُونَ</mark> هَٰذَا مِنْ عِندِ ٱللَّهِ</p>
+  <p class="v-q">Who is doing it, and when?</p></div>`;
+const backFace = `<div class="v-head"><h2>قَالَ · <span style="font-weight:400">to say</span></h2><small>1,618 times in the Quran · verb no. 1</small></div>
+  <div class="v-big"><p class="ar" lang="ar" dir="rtl"><span class="pre">يَ</span>قُولُ<span class="suf">ونَ</span></p>
+  <p><b>yaqūlūna</b>: they are saying</p></div>
+  <div class="v-parts"><span><b class="pre">يَـ</b>at the front: present tense</span><span><b>قُول</b>the verb: say</span><span><b class="suf">ـونَ</b>at the end: they (a group)</span></div>
+  <table class="v-fam" aria-label="Forms of qāla in the Quran">${famHtml}</table>
+  <p class="v-note">The verb has 113 different written forms in the Quran. These 8 cover 1,482 of its 1,618 uses.</p>
+  <div class="v-ayah"><p class="ar" lang="ar" dir="rtl">فَوَيْلٌ لِّلَّذِينَ يَكْتُبُونَ ٱلْكِتَٰبَ بِأَيْدِيهِمْ ثُمَّ <mark>يَقُولُونَ</mark> هَٰذَا مِنْ عِندِ ٱللَّهِ</p>
+  <small>Al-Baqarah 2:79 (start) · “…then they say, ‘This is from Allah’”</small></div>`;
+
+document.getElementById('app').innerHTML = `<main class="b-rv">
+  <div class="b-rv-top"><a href="?view=front">${icon.back}Flashcards</a><span>2 of 10</span></div>
+  <div class="b-prog" aria-hidden="true"><i style="--p:10%"></i></div>
+  <div class="b-scene"><div class="b-card ${back ? 'flipped' : ''}">
+    <div class="b-face front">${front}</div>
+    <div class="b-face back">${backFace}</div></div></div>
+  <div class="b-under"><div class="opts" role="group" aria-label="Pick who and when">${optHtml}</div>
+  ${back ? '<a class="btn btn-primary" href="?view=front">Next card</a>' : ''}</div></main>`;
+</script>
+</body></html>
