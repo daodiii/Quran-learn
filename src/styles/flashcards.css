@@ -85,6 +85,8 @@
 .fc-face{grid-area:1/1;backface-visibility:hidden;background:var(--surface);border:1px solid var(--line);border-radius:22px;padding:28px;box-shadow:0 1px 2px oklch(20% .03 230/.05),0 12px 32px -12px oklch(20% .03 230/.14)}
 .fc-face.back{transform:rotateY(180deg)}
 .fc-card:not(.flipped) .fc-face.back,.fc-card.flipped .fc-face.front{visibility:hidden;transition:visibility 0s .16s}
+/* Until it turns, the back takes the front's size, so a long back does not stretch the front. */
+.fc-card:not(.flipped) .fc-face.back{position:absolute;inset:0;overflow:hidden}
 .fc-front{display:grid;justify-items:center;gap:18px;text-align:center;align-content:center;min-height:340px}
 .fc-front p{margin:0}
 .fc-word{font-size:clamp(4rem,14vw,6rem);line-height:1.5;margin:0}

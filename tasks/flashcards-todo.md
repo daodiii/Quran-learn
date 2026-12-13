@@ -120,7 +120,7 @@ Unit tests: `npx tsx --test <files>`, then add each new test file to `test:site`
     `tests/flashcards.spec.ts`
   - Depends on: T1, T4, T6. Size: M
 
-- [ ] **T8: Review screen**
+- [x] **T8: Review screen** (done 2026-12-14: 9 Playwright tests; focus goes to the back after turning, so a second Space never answers)
   - Description: `/flashcards/review/`. One card that turns over (B). Choice cards: 4 buttons, then right/wrong
     and the back. Flip cards: Turn over, then "I knew it" / "Not yet". The back shows the gloss, translit, root link
     to the finder, the ayah with the word marked, the ayah audio, the count and lessons. Progress "3 of 12".
