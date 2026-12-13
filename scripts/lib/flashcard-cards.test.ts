@@ -1,0 +1,78 @@
+// scripts/lib/flashcard-cards.test.ts
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync, existsSync } from 'node:fs';
+import { parseCorpusRows, groupWords } from './group-words.ts';
+import { ayahText, pickAyah, shortGloss, type Card } from './flashcard-cards.ts';
+import { cardKey, type SetsFile } from './flashcard-sets.ts';
+
+const words = groupWords(parseCorpusRows(readFileSync('src/data/morphology/quranic-corpus-morphology-0.4.txt', 'utf8')));
+
+test('ayah text rebuilt from the corpus matches the text the lessons ship', () => {
+  assert.equal(ayahText(words, '2:2').join(' '), 'ذَٰلِكَ ٱلْكِتَٰبُ لَا رَيْبَ فِيهِ هُدًى لِّلْمُتَّقِينَ');
+  assert.equal(ayahText(words, '112:1').join(' '), 'قُلْ هُوَ ٱللَّهُ أَحَدٌ');
+});
+
+test('pickAyah takes the shortest ayah, then the first; long ones get a window around the word', () => {
+  const lens = new Map([['1:1', 4], ['1:2', 3], ['1:3', 3], ['1:4', 20]]);
+  assert.deepEqual(pickAyah([['1:1', 0], ['1:3', 1], ['1:2', 2]], lens).ref, '1:2');
+  const long = pickAyah([['1:4', 15]], lens);
+  assert.ok(long.to - long.from <= 12 && long.from <= 15 && 15 < long.to);
+});
+
+test('shortGloss keeps the meaning before the explanation', () => {
+  assert.equal(shortGloss('from, of, out of: shows where something comes from'), 'from, of, out of');
+  assert.equal(shortGloss('Allah, God'), 'Allah, God');
+});
+
+// ---- The generated card files ----
+const sets: SetsFile = JSON.parse(readFileSync('src/data/flashcards/sets.json', 'utf8'));
+const cards: Card[][] = sets.sets.map(s => {
+  const f = `public/data/flashcards/set-${s.n}.json`;
+  return existsSync(f) ? JSON.parse(readFileSync(f, 'utf8')).cards : [];
+});
+
+test('one card file per set, same words in the same order', () => {
+  sets.sets.forEach((s, i) => assert.deepEqual(cards[i].map(c => c.k), s.words.map(w => w.k), `Set ${s.n}`));
+});
+
+test('every card has a face, transliteration, meaning and count', () => {
+  const gaps = cards.flat().filter(c => !c.ar || !c.tr || !c.gloss || !(c.count > 0)).map(c => c.k);
+  assert.deepEqual(gaps, []);
+});
+
+const byKey = new Map(words.map(w => [w.key, w]));
+test('every card has an ayah that contains the word, as the corpus writes it', () => {
+  const byRef = new Map<string, string[]>();
+  for (const c of cards.flat()) {
+    const a = c.ayah;
+    assert.ok(a, `${c.k} has no ayah`);
+    const full = byRef.get(a.ref) ?? ayahText(words, a.ref);
+    byRef.set(a.ref, full);
+    assert.deepEqual(a.words, full.slice(a.from, a.to), `${c.k} ${a.ref}`);
+    assert.ok(a.at >= a.from && a.at < a.to, `${c.k}: the marked word is inside the window`);
+    assert.ok(a.to - a.from <= 12, `${c.k}: at most 12 words shown`);
+    assert.equal(cardKey(byKey.get(`${a.ref}:${a.at + 1}`)!), c.k, `${c.k}: the marked word is this card's word`);
+  }
+});
+
+test('every face is a real Quran form of that word, or the corpus dictionary form (no invented Arabic)', () => {
+  const lookup = JSON.parse(readFileSync('public/data/word-lookup.json', 'utf8')).words as Record<string, string[][]>;
+  const real = new Set(Object.values(lookup).flatMap(l => l.map(a => a[0])));
+  const bad = cards.flat().filter(c => !real.has(c.ar) && c.ar !== c.k.slice(0, c.k.lastIndexOf('|'))).map(c => `${c.k} ${c.ar}`);
+  assert.deepEqual(bad, []);
+});
+
+test('the committed card files match a fresh build (re-run npm run flashcards:data)', async () => {
+  const { buildCards } = await import('./flashcard-cards.ts');
+  const read = (f: string) => JSON.parse(readFileSync(f, 'utf8'));
+  const fresh = buildCards(sets, words, read('public/data/word-lookup.json').words,
+    read('public/data/finder-layer.json'), read('src/data/vocab/lessons.json'), read('src/data/flashcards/overrides.json'));
+  assert.deepEqual(JSON.parse(JSON.stringify(fresh)), cards);
+});
+
+test('look-alike cards are flagged; innamā shows as one word', () => {
+  const twins = cards.flat().filter(c => c.twin).map(c => c.ar);
+  assert.deepEqual([...new Set(twins)].sort(), ['لَا', 'مَا'].sort());
+  assert.equal(cards.flat().find(c => c.k === 'مَا|PREV')?.ar, 'إِنَّمَا');
+});

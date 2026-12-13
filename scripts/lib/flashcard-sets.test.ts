@@ -1,0 +1,89 @@
+// scripts/lib/flashcard-sets.test.ts
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { createHash } from 'node:crypto';
+import { parseCorpusRows, groupWords } from './group-words.ts';
+import { rankWords, makeSets, extendSets, MERGES, type SetsFile } from './flashcard-sets.ts';
+
+const FIXTURE = [
+  '(1:1:1:1)\tbi\tP\tPREFIX|bi+',
+  '(1:1:1:2)\tsomi\tN\tSTEM|POS:N|LEM:{som|ROOT:smw|M|GEN',
+  '(1:1:2:1)\t{ll~ahi\tPN\tSTEM|POS:PN|LEM:{ll~ah|ROOT:Alh|GEN',
+  '(1:2:1:1)\thuwa\tPRON\tSTEM|POS:PRON|3MS',
+  '(1:2:2:1)\t{ll~ahu\tPN\tSTEM|POS:PN|LEM:{ll~ah|ROOT:Alh|NOM',
+  '(1:3:1:1)\tsomu\tN\tSTEM|POS:N|LEM:{som|ROOT:smw|M|NOM',
+  '(1:3:2:1)\t<in~a\tACC\tSTEM|POS:ACC|LEM:<in~|SP:<in~',
+  '(1:3:2:2)\tmaA\tPREV\tSTEM|POS:PREV|LEM:maA',
+].join('\n');
+
+test('each word counts once, under its last lemma stem; pronouns by person, gender and number', () => {
+  const r = rankWords(groupWords(parseCorpusRows(FIXTURE)));
+  assert.deepEqual(r.map(w => [w.k.split('|')[1], w.count]), [['N', 2], ['PN', 2], ['PRON', 1], ['PREV', 1]]);
+  assert.equal(r[2].k, 'PRON:3MS|PRON');
+  assert.equal(r.length, 4, 'innamā counts once, under mā, not also under inna');
+});
+
+test('merged pairs count as one card', () => {
+  const fx = ['(1:1:1:1)\tyawoma\tT\tSTEM|POS:T|LEM:yawom|ROOT:ywm|ACC', '(1:1:2:1)\tyawomu\tN\tSTEM|POS:N|LEM:yawom|ROOT:ywm|NOM'].join('\n');
+  const r = rankWords(groupWords(parseCorpusRows(fx)));
+  assert.equal(r.length, 1);
+  assert.equal(r[0].count, 2);
+  assert.ok(r[0].k.endsWith('|N'));
+});
+
+test('ties break by first appearance in the Quran', () => {
+  const r = rankWords(groupWords(parseCorpusRows(FIXTURE)));
+  assert.ok(r[0].first < r[1].first, 'ism (1:1:1) comes before Allah (1:1:2)');
+});
+
+test('extendSets keeps existing sets and only appends', () => {
+  const ranked = [1, 2, 3, 4, 5, 6].map(i => ({ k: `w${i}`, count: 10 - i, first: i }));
+  const a = makeSets(ranked, 100, 2, 2);
+  assert.equal(a.sets.length, 2);
+  const b = extendSets(a, makeSets(ranked, 100, 3, 2));
+  assert.deepEqual(b.sets.slice(0, 2), a.sets);
+  assert.equal(b.sets.length, 3);
+  const changed = makeSets([ranked[1], ranked[0], ...ranked.slice(2)], 100, 3, 2);
+  assert.throws(() => extendSets(a, changed), /Set 1 would change/);
+});
+
+// ---- The real, committed sets ----
+const file: SetsFile = JSON.parse(readFileSync('src/data/flashcards/sets.json', 'utf8'));
+const pct = (n: number) => Math.round(1000 * n / file.total) / 10;
+const upTo = (s: number) => file.sets.slice(0, s).flatMap(x => x.words).reduce((n, w) => n + w.count, 0);
+
+test('sets 1–10: 20 words each, coverage as the spec states', () => {
+  assert.equal(file.total, 77429);
+  assert.equal(file.sets.length, 10);
+  for (const s of file.sets) assert.equal(s.words.length, 20, `Set ${s.n}`);
+  assert.equal(pct(upTo(1)), 32.7);
+  assert.equal(pct(upTo(5)), 56.6);
+  assert.equal(pct(upTo(10)), 66.7);
+  const keys = file.sets.flatMap(s => s.words.map(w => w.k));
+  assert.equal(new Set(keys).size, 200, 'no word in two sets');
+  for (const k of ['PRON:3MS|PRON', 'PRON:3MP|PRON']) assert.ok(file.sets[0].words.some(w => w.k === k), `${k} in Set 1`);
+  for (const gone of Object.keys(MERGES)) assert.ok(!keys.includes(gone.normalize('NFC')), `${gone} is merged, not a card`);
+});
+
+test('the committed sets match a fresh count of the corpus', () => {
+  const corpus = readFileSync('src/data/morphology/quranic-corpus-morphology-0.4.txt', 'utf8');
+  const fresh = makeSets(rankWords(groupWords(parseCorpusRows(corpus))), 77429, 10);
+  assert.deepEqual(fresh.sets, file.sets);
+});
+
+test('every non-pronoun card key is a finder key (lemma|POS in word-lookup.json)', () => {
+  const lookup = JSON.parse(readFileSync('public/data/word-lookup.json', 'utf8'));
+  const finderKeys = new Set<string>();
+  for (const list of Object.values(lookup.words) as unknown[][][]) for (const a of list) finderKeys.add(`${a[3]}|${a[4]}`);
+  const missing = file.sets.flatMap(s => s.words.map(w => w.k)).filter(k => !k.startsWith('PRON:') && !finderKeys.has(k));
+  assert.deepEqual(missing, []);
+});
+
+// FROZEN. Sets 1–10 shipped with these words in this order. If this fails, a shipped set changed:
+// put it back. Never update this hash to make the test pass.
+const FROZEN_1_10 = 'f15132c364b8ad60f845e62cd66c21bd25ced3da7085a324e4a001e44ebea3ac';
+test('sets 1–10 are frozen', () => {
+  const keys = file.sets.slice(0, 10).map(s => s.words.map(w => w.k).join(',')).join('\n');
+  assert.equal(createHash('sha256').update(keys).digest('hex'), FROZEN_1_10);
+});
