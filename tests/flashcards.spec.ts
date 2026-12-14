@@ -345,3 +345,20 @@ test('if the finder meanings fail to load, set cards still run', async ({ page }
   await expect(page.getByRole('button', { name: /Turn over/ })).toBeVisible();
   await expect(page.getByRole('alert')).toHaveCount(0);
 });
+
+test('on a phone the cookie notice does not cover the review answers', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/flashcards/review/');
+  await expect(page.locator('.fc-opt')).toHaveCount(4);
+  await page.waitForTimeout(1200); // the notice fades in about 450 ms after load
+  const notice = page.locator('#cookie-banner');
+  const box = (await notice.isVisible()) ? await notice.boundingBox() : null;
+  for (const opt of await page.locator('.fc-opt').all()) {
+    const o = (await opt.boundingBox())!;
+    const overlaps = !!box && o.x < box.x + box.width && box.x < o.x + o.width && o.y < box.y + box.height && box.y < o.y + o.height;
+    expect(overlaps).toBe(false);
+  }
+  // The notice still shows on the flashcards home page until it is answered.
+  await page.goto('/flashcards/');
+  await expect(notice).toBeVisible();
+});
