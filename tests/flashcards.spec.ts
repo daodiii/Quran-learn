@@ -1,0 +1,347 @@
+// tests/flashcards.spec.ts: Quran word flashcards (docs/superpowers/specs/2026-12-13-flashcards-design.md).
+import { test, expect, type Page } from '@playwright/test';
+import { readFileSync } from 'node:fs';
+
+const setsFile = JSON.parse(readFileSync('src/data/flashcards/sets.json', 'utf8'));
+const sets: string[][] = setsFile.sets.map((s: { words: { k: string }[] }) => s.words.map(w => w.k));
+const KEY = 'qg-flashcards';
+
+const seed = (page: Page, state: unknown) =>
+  page.addInitScript(([k, v]) => { if (!sessionStorage.getItem('seeded')) { localStorage.setItem(k, v); sessionStorage.setItem('seeded', '1'); } },
+    [KEY, JSON.stringify(state)] as const);
+const block = (page: Page) =>
+  page.addInitScript(() => { Storage.prototype.setItem = () => { throw new DOMException('blocked', 'SecurityError'); }; });
+const saved = (page: Page) => page.evaluate(k => JSON.parse(localStorage.getItem(k) ?? 'null'), KEY);
+
+test.describe('Flashcards home', () => {
+  test('a first visit offers Set 1 and states the share of the first 200 words', async ({ page }) => {
+    await page.goto('/flashcards/');
+    await expect(page.getByRole('heading', { name: 'Start with Set 1' })).toBeVisible();
+    await expect(page.getByRole('link', { name: 'Start Set 1' })).toHaveAttribute('href', '/flashcards/review/');
+    await expect(page.locator('.fc-axis')).toContainText('Sets 1 to 10: 66.7%');
+    await expect(page.locator('#meter-h')).toContainText('32.7%');
+    await expect(page.locator('#strip a')).toHaveCount(10);
+    await expect(page.locator('#set-rows tr[data-set]')).toHaveCount(10);
+    await expect(page.locator('.fc-nosave')).toHaveCount(0);
+    expect(await page.content()).not.toContain('66.3');
+  });
+
+  test("Start at Set 5 puts Sets 1-4 into light review and goes to the review", async ({ page }) => {
+    await page.goto('/flashcards/');
+    await page.getByLabel('Start at').selectOption('5');
+    await page.getByRole('button', { name: 'Start', exact: true }).click();
+    await expect(page).toHaveURL(/\/flashcards\/review\/\?start=5$/);
+    const s = await saved(page);
+    const keys = Object.keys(s.cards);
+    expect(keys).toHaveLength(80);
+    expect(keys.sort()).toEqual(sets.slice(0, 4).flat().sort());
+    expect(Object.values(s.cards).every((c: any) => c.box === 3)).toBe(true);
+  });
+
+  test('a returning learner sees what is due and the bar takes their progress', async ({ page }) => {
+    const now = Date.now();
+    const cards: Record<string, { box: number; due: number }> = {};
+    sets[0].forEach((k, i) => { cards[k] = { box: 5, due: now + 9e8 }; if (i < 3) cards[k] = { box: 2, due: now - 1000 }; });
+    await seed(page, { v: 1, startedAt: now, cards, myWords: {} });
+    await page.goto('/flashcards/');
+    await expect(page.getByRole('heading', { name: '3 words due today' })).toBeVisible();
+    await expect(page.locator('.fc-today')).toContainText('10 new words from Set 2');
+    await expect(page.getByRole('link', { name: 'Start review' })).toBeVisible();
+    await expect(page.locator('#strip a[data-set="1"]')).toHaveClass('now');
+    await expect(page.locator('#set-rows tr[data-set="1"] .known')).toHaveText('17 / 20');
+    await expect(page.locator('#meter-h')).toContainText('You know 17 words');
+  });
+
+  test('blocked storage still offers Start and says progress will not stay', async ({ page }) => {
+    await block(page);
+    await page.goto('/flashcards/');
+    await expect(page.getByRole('link', { name: 'Start Set 1' })).toBeVisible();
+    await expect(page.locator('.fc-nosave')).toContainText('will not stay');
+  });
+
+  test('no sideways scroll on a phone', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto('/flashcards/');
+    const over = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+    expect(over).toBeLessThanOrEqual(0);
+  });
+});
+
+const cardData = new Map<string, { k: string; ar: string; gloss: string; twin: boolean }>();
+for (let n = 1; n <= 10; n++) for (const c of JSON.parse(readFileSync(`public/data/flashcards/set-${n}.json`, 'utf8')).cards) cardData.set(c.k, c);
+const gloss = (k: string) => cardData.get(k)!.gloss;
+
+test.describe('Flashcards review', () => {
+  test('a first review starts with 4-choice cards from Set 1; the right pick turns the card', async ({ page }) => {
+    await page.goto('/flashcards/review/');
+    await expect(page.locator('.fc-rv-top')).toContainText('1 of 10');
+    const front = page.locator('.fc-face.front');
+    await expect(front.locator('.fc-word')).toHaveText(cardData.get(sets[0][0])!.ar);
+    await expect(front.locator('.fc-word')).toHaveAttribute('lang', 'ar');
+    await expect(front.locator('.fc-word')).toHaveAttribute('dir', 'rtl');
+    await expect(page.locator('.fc-opt')).toHaveCount(4);
+    await page.locator('.fc-opt', { hasText: gloss(sets[0][0]) }).click();
+    await expect(page.locator('.fc-opt.right')).toContainText('Correct');
+    await expect(page.locator('.fc-card')).toHaveClass(/flipped/);
+    await expect(page.locator('.fc-face.back .fc-det-m')).toHaveText(gloss(sets[0][0]));
+    await expect(page.locator('.fc-face.back .ayah-play')).toHaveAttribute('data-audio-src', /everyayah\.com/);
+    const s = await saved(page);
+    expect(s.cards[sets[0][0]].box).toBe(2);
+    await page.getByRole('button', { name: /Next card/ }).click();
+    await expect(page.locator('.fc-rv-top')).toContainText('2 of 10');
+  });
+
+  test('a wrong pick shows the right answer and sends the word to box 1', async ({ page }) => {
+    await page.goto('/flashcards/review/');
+    await page.locator('.fc-opt').filter({ hasNotText: gloss(sets[0][0]) }).first().click();
+    await expect(page.locator('.fc-opt.wrong')).toContainText('Your pick');
+    await expect(page.locator('.fc-opt.right')).toContainText(gloss(sets[0][0]));
+    expect((await saved(page)).cards[sets[0][0]].box).toBe(1);
+  });
+
+  test('flip cards (box 3, and box 6 while there is no word audio): turn over, then judge', async ({ page }) => {
+    const now = Date.now();
+    await seed(page, { v: 1, startedAt: now, myWords: {}, cards: {
+      [sets[0][0]]: { box: 3, due: now - 2000, seen: 1 }, [sets[0][1]]: { box: 6, due: now - 1000, seen: 1 } } });
+    await page.goto('/flashcards/review/');
+    await expect(page.locator('.fc-kind')).toHaveText('Do you know it?');
+    await page.getByRole('button', { name: /Turn over/ }).click();
+    await page.getByRole('button', { name: /I knew it/ }).click();
+    await expect(page.locator('.fc-kind')).toHaveText('Do you know it?');
+    await page.getByRole('button', { name: /Turn over/ }).click();
+    await page.getByRole('button', { name: /Not yet/ }).click();
+    const s = await saved(page);
+    expect(s.cards[sets[0][0]].box).toBe(4);
+    expect(s.cards[sets[0][1]].box).toBe(1);
+  });
+
+  test('keyboard only: a number picks, Space moves on, Space turns over, K judges', async ({ page }) => {
+    const now = Date.now();
+    await seed(page, { v: 1, startedAt: now, myWords: {}, cards: { [sets[1][0]]: { box: 3, due: now - 1000, seen: 1 } } });
+    await page.goto('/flashcards/review/');
+    await expect(page.locator('.fc-kind')).toHaveText('Do you know it?');
+    await page.keyboard.press('Space');
+    await expect(page.locator('.fc-card')).toHaveClass(/flipped/);
+    await page.keyboard.press('Space'); // a second Space must not answer
+    expect((await saved(page)).cards[sets[1][0]].box).toBe(3);
+    await page.keyboard.press('k');
+    await expect(page.locator('.fc-kind')).toHaveText('Pick the meaning');
+    await page.keyboard.press('2');
+    await expect(page.locator('.fc-card')).toHaveClass(/flipped/);
+    await page.keyboard.press('Space');
+    await expect(page.locator('.fc-rv-top')).toContainText('3 of');
+    const s = await saved(page);
+    expect(s.cards[sets[1][0]].box).toBe(4);
+    expect(s.cards[sets[0][0]]).toBeTruthy();
+  });
+
+  test('a reload mid-session keeps the answers given and the daily limit', async ({ page }) => {
+    await page.goto('/flashcards/review/');
+    for (const k of sets[0].slice(0, 2)) {
+      await page.locator('.fc-opt', { hasText: gloss(k) }).click();
+      await page.getByRole('button', { name: /Next card/ }).click();
+    }
+    await page.reload();
+    await expect(page.locator('.fc-rv-top')).toContainText('1 of 8');
+    await expect(page.locator('.fc-face.front .fc-word')).toHaveText(cardData.get(sets[0][2])!.ar);
+    expect(Object.keys((await saved(page)).cards)).toHaveLength(2);
+  });
+
+  test('look-alike words show their ayah on the front', async ({ page }) => {
+    const twins = [...cardData.values()].filter(c => c.twin);
+    expect(twins.length).toBeGreaterThanOrEqual(6);
+    const now = Date.now();
+    await seed(page, { v: 1, startedAt: now, myWords: {}, cards: Object.fromEntries(sets[0].map(k => [k, { box: 5, due: now + 9e8, seen: 1 }])
+      .concat([[twins[0].k, { box: 1, due: now - 1000, seen: 1 }]])) });
+    await page.goto('/flashcards/review/');
+    await expect(page.locator('.fc-face.front .fc-word')).toHaveText(twins[0].ar);
+    await expect(page.locator('.fc-face.front .fc-ayah mark.fc-hit')).toBeVisible();
+  });
+
+  test('Done for today after the last card', async ({ page }) => {
+    const now = Date.now();
+    const cards = Object.fromEntries(sets.flat().map(k => [k, { box: 5, due: now + 9e8, seen: 1 }]));
+    cards[sets[0][0]] = { box: 4, due: now - 1000, seen: 1 };
+    await seed(page, { v: 1, startedAt: now, myWords: {}, cards });
+    await page.goto('/flashcards/review/');
+    await expect(page.locator('.fc-rv-top')).toContainText('1 of 1');
+    await page.getByRole('button', { name: /Turn over/ }).click();
+    await page.getByRole('button', { name: /I knew it/ }).click();
+    await expect(page.getByRole('heading', { name: 'Done for today' })).toBeFocused();
+    await expect(page.locator('.fc-done')).toContainText('You went over 1 word. 1 moved up.');
+    await expect(page.locator('.fc-done')).toContainText('66.7%');
+  });
+
+  test('blocked storage: the review still works and says progress will not stay', async ({ page }) => {
+    await block(page);
+    await page.goto('/flashcards/review/');
+    await expect(page.locator('.fc-status')).toContainText('will not stay');
+    await page.locator('.fc-opt', { hasText: gloss(sets[0][0]) }).click();
+    await expect(page.locator('.fc-opt.right')).toBeVisible();
+  });
+
+  test('Start at Set 5 with storage blocked still starts at Set 5', async ({ page }) => {
+    await block(page);
+    await page.goto('/flashcards/review/?start=5');
+    await expect(page.locator('.fc-face.front .fc-word')).toHaveText(cardData.get(sets[4][0])!.ar);
+  });
+});
+
+test.describe('Flashcards set pages', () => {
+  test('Set 5 opened directly shows its 20 words and starts them', async ({ page }) => {
+    await page.goto('/flashcards/set-5/');
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Set 5');
+    await expect(page.locator('.fc-words li')).toHaveCount(20);
+    const shown = await page.locator('.fc-words li .ar').allTextContents();
+    expect(shown).toEqual(sets[4].map(k => cardData.get(k)!.ar));
+    await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', /\/flashcards\/set-5\/$/);
+    await expect(page.locator('meta[name="description"]')).toHaveAttribute('content', /Set 5/);
+    await page.getByRole('link', { name: 'Start this set' }).click();
+    await expect(page).toHaveURL(/\/flashcards\/review\/\?set=5$/);
+    await expect(page.locator('.fc-face.front .fc-word')).toHaveText(cardData.get(sets[4][0])!.ar);
+    await expect(page.locator('.fc-rv-top a')).toHaveText(/Set 5/);
+  });
+
+  test('the home bar and table link to each set page', async ({ page }) => {
+    await page.goto('/flashcards/');
+    await page.locator('#set-rows a', { hasText: 'Set 10' }).click();
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Set 10');
+  });
+});
+
+test.describe('My words from the finder', () => {
+  const layer = JSON.parse(readFileSync('public/data/finder-layer.json', 'utf8'));
+  const finderRaw = (now: number) => JSON.stringify({ v: 1, words: [
+    { k: 'قَالَ|V', box: 1, due: now - 1000, added: now - 5000 },
+    { k: 'صَبْر|N', box: 0, due: now - 1000, added: now - 4000 },
+    { k: 'phrase|bismillah', box: 0, due: now - 1000, added: now - 3000 },
+  ] });
+  const seedFinder = (page: Page, raw: string) =>
+    page.addInitScript(v => { if (!sessionStorage.getItem('f')) { localStorage.setItem('qg-finder-words', v); sessionStorage.setItem('f', '1'); } }, raw);
+
+  test('a visit brings finder words in, names what stays, and leaves the finder list alone', async ({ page }) => {
+    const raw = finderRaw(Date.now());
+    await seedFinder(page, raw);
+    await page.goto('/flashcards/');
+    const mine = page.locator('#mine');
+    await expect(mine).toBeVisible();
+    await expect(mine).toContainText('1 word you saved in the word finder. 1 due now.');
+    await expect(mine).toContainText('1 word you saved is in Sets 1 to 10');
+    await expect(mine).toContainText('1 saved item (phrases or word endings) stays in the word finder');
+    expect(await page.evaluate(() => localStorage.getItem('qg-finder-words'))).toBe(raw);
+    const s = await saved(page);
+    expect(s.cards['قَالَ|V'].box).toBe(2);
+    expect(s.myWords['صَبْر|N'].box).toBe(1);
+    await page.reload();
+    expect(Object.keys((await saved(page)).myWords)).toHaveLength(1);
+  });
+
+  test('a saved word outside the sets gets a card from the finder meanings', async ({ page }) => {
+    await seedFinder(page, finderRaw(Date.now()));
+    await page.goto('/flashcards/');
+    await page.getByRole('link', { name: 'Go over My words' }).click();
+    await expect(page.locator('.fc-face.front .fc-word')).toHaveText('صَبْر');
+    await page.locator('.fc-opt', { hasText: layer['صَبْر|N'].easy.split(': ')[0] }).click();
+    await expect(page.locator('.fc-opt.right')).toBeVisible();
+    await expect(page.locator('.fc-face.back')).toContainText('See it in the word finder');
+    expect((await saved(page)).myWords['صَبْر|N'].box).toBe(2);
+  });
+
+  test('the finder My words panel links to Flashcards', async ({ page }) => {
+    await seedFinder(page, finderRaw(Date.now()));
+    await page.goto('/resources/find/#mine');
+    await expect(page.getByRole('link', { name: 'Review these in Flashcards' })).toHaveAttribute('href', '/flashcards/');
+  });
+});
+
+test.describe('Flashcards across the site', () => {
+  test('the nav links to Flashcards and marks it on flashcard pages', async ({ page }) => {
+    await page.goto('/flashcards/set-3/');
+    const link = page.locator('nav a[href="/flashcards/"][aria-current="page"]');
+    await expect(link).toHaveCount(1);
+    await page.goto('/');
+    await expect(page.locator('nav a[href="/flashcards/"]').first()).toBeAttached();
+    await expect(page.locator('footer a[href="/flashcards/"]')).toHaveCount(1);
+  });
+
+  test('the home page shows a due line only when something is due', async ({ page }) => {
+    await page.goto('/');
+    await expect(page.locator('#fc-due')).toBeHidden();
+    const now = Date.now();
+    await seed(page, { v: 1, startedAt: now, myWords: {}, cards: { [sets[0][0]]: { box: 2, due: now - 1000 }, [sets[0][1]]: { box: 2, due: now - 1000 } } });
+    await page.goto('/');
+    await expect(page.locator('#fc-due')).toBeVisible();
+    await expect(page.locator('#fc-due a')).toHaveText('2 flashcard words are due today');
+  });
+
+  test('the privacy page names the flashcard progress', async ({ page }) => {
+    await page.goto('/privacy/');
+    await expect(page.locator('main')).toContainText('Your flashcard progress');
+  });
+});
+
+test.describe('Flashcards accessibility (axe, WCAG 2.1 AA, page content)', () => {
+  const scan = async (page: Page) => {
+    const { default: AxeBuilder } = await import('@axe-core/playwright');
+    const r = await new AxeBuilder({ page }).include('main').withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
+    return r.violations.map(v => `${v.id}: ${v.nodes.map(n => n.target.join(' ')).join(', ')}`);
+  };
+  test('home', async ({ page }) => { await page.goto('/flashcards/'); expect(await scan(page)).toEqual([]); });
+  test('set page', async ({ page }) => { await page.goto('/flashcards/set-1/'); expect(await scan(page)).toEqual([]); });
+  test('review: choice card, before and after picking', async ({ page }) => {
+    await page.goto('/flashcards/review/');
+    await expect(page.locator('.fc-opt')).toHaveCount(4);
+    expect(await scan(page)).toEqual([]);
+    await page.locator('.fc-opt').first().click();
+    await expect(page.locator('.fc-card')).toHaveClass(/flipped/);
+    expect(await scan(page)).toEqual([]);
+  });
+  test('review: flip card back', async ({ page }) => {
+    const now = Date.now();
+    await seed(page, { v: 1, startedAt: now, myWords: {}, cards: { [sets[0][0]]: { box: 3, due: now - 1000, seen: 1 } } });
+    await page.goto('/flashcards/review/');
+    await page.getByRole('button', { name: /Turn over/ }).click();
+    expect(await scan(page)).toEqual([]);
+  });
+});
+
+test.describe('Review fixes', () => {
+  test('after picking, Enter on a link on the back does not skip the card', async ({ page }) => {
+    await page.goto('/flashcards/review/');
+    await page.locator('.fc-opt').first().click();
+    const link = page.locator('.fc-face.back a').first();
+    await link.focus();
+    const word = await page.locator('.fc-face.front .fc-word').textContent();
+    await page.evaluate(() => document.activeElement!.addEventListener('click', e => e.preventDefault(), { once: true }));
+    await page.keyboard.press('Enter');
+    await expect(page.locator('.fc-face.front .fc-word')).toHaveText(word!);
+  });
+
+  test('an answer in one tab keeps what another tab saved', async ({ page, context }) => {
+    await page.goto('/flashcards/review/?set=1');
+    const other = await context.newPage();
+    await other.goto('/flashcards/review/?set=2');
+    await other.locator('.fc-opt').first().click();
+    await page.locator('.fc-opt').first().click();
+    const s = await saved(page);
+    expect(s.cards[sets[1][0]]).toBeTruthy();
+    expect(s.cards[sets[0][0]]).toBeTruthy();
+  });
+
+  test('the review page brings in finder words without a home visit', async ({ page }) => {
+    const now = Date.now();
+    await page.addInitScript(v => { if (!sessionStorage.getItem('f')) { localStorage.setItem('qg-finder-words', v); sessionStorage.setItem('f', '1'); } },
+      JSON.stringify({ v: 1, words: [{ k: 'صَبْر|N', box: 0, due: now - 1000, added: now - 4000 }] }));
+    await page.goto('/flashcards/review/');
+    await expect(page.locator('.fc-face.front .fc-word')).toHaveText('صَبْر');
+  });
+});
+
+test('if the finder meanings fail to load, set cards still run', async ({ page }) => {
+  const now = Date.now();
+  await page.route('**/data/finder-layer.json', r => r.abort());
+  await seed(page, { v: 1, startedAt: now, cards: { [sets[0][0]]: { box: 3, due: now - 1000, seen: 1 } }, myWords: { 'صَبْر|N': { box: 1, due: now - 1000 } } });
+  await page.goto('/flashcards/review/');
+  await expect(page.getByRole('button', { name: /Turn over/ })).toBeVisible();
+  await expect(page.getByRole('alert')).toHaveCount(0);
+});

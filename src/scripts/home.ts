@@ -6,6 +6,7 @@
 import { LESSON_STEPS, LESSON_FEEDBACK, ROOTS, LOOKUP, LOOKUP_KEYS, ROOT_KEYS, DUA, lookupResult, decoderReadout, rootStats, barHeight, surahLine, readerText, readerCard, verbCells, verbDetail, verbDefaultForm, type VerbRoot, type LookupKey, type RootKey, type ReaderSurah } from '../lib/home-tools';
 import { parseResume } from '../lib/lesson-steps';
 import { getCompletedLessons } from '../lib/progress';
+import { read as readFlashcards } from '../lib/flashcards-store';
 
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const $ = <T extends Element = HTMLElement>(sel: string, root: ParentNode = document) => root.querySelector(sel) as T;
@@ -373,3 +374,14 @@ try {
 } catch {
   // Storage blocked or unreadable: the page simply shows the first-visit buttons.
 }
+
+// Flashcards: a quiet "N words due" line, only when something is due (nothing on a first visit).
+(() => {
+  const line = document.getElementById('fc-due');
+  if (!line) return;
+  const s = readFlashcards(), now = Date.now();
+  const due = [...Object.values(s.cards), ...Object.values(s.myWords)].filter(c => c.due <= now).length;
+  if (!due) return;
+  line.querySelector('a')!.textContent = `${due} flashcard ${due === 1 ? 'word is' : 'words are'} due today`;
+  line.hidden = false;
+})();

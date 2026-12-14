@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Flashcards mockup B: Quran meter</title><link rel="stylesheet" href="fc.css"></head>
+<body>
+<header class="site"><b>Quranic Grammar</b><nav aria-label="Main"><span>Learn</span><span>Surahs</span><span class="on">Flashcards</span><span>Resources</span><span>About</span></nav></header>
+<div id="app"></div>
+<script src="fc-data.js"></script><script src="fc-common.js"></script>
+<script>
+const F = FC, app = document.getElementById('app');
+
+function home(first) {
+  // The strip is all 77,429 words of the Quran. Each set is as wide as the share of words it covers.
+  const strip = F.D.setShare.map((sh, i) => {
+    const st = first ? 'next' : F.setState(i), k = first ? 0 : F.progress[i][0];
+    return `<a href="?view=flip" class="s${i + 1} ${st}" style="width:${sh}%;--k:${k * 5}%" aria-label="Set ${i + 1}: ${sh}% of the Quran’s words, ${F.stateWord[st].toLowerCase()}"><span>Set ${i + 1} · ${sh}%</span></a>`;
+  }).join('');
+  const rows = F.stages.map((s) => `<tr class="stg"><td colspan="4">Stage ${s.n} · ${s.label}</td></tr>` + s.sets.map((n) => {
+    const i = n - 1, st = first ? 'next' : F.setState(i), k = first ? 0 : F.progress[i][0];
+    return `<tr class="${st}"><td><a href="?view=flip">Set ${n}</a></td><td class="r">${k} / 20</td><td class="r">${F.setShareText(i)}</td><td class="r">${F.stateWord[st]}</td></tr>`;
+  }).join('')).join('');
+  app.innerHTML = `<main class="b-wrap"><h1>Flashcards</h1>
+    <p class="b-lede">A few common words make up most of the Quran. Learn them 20 at a time, most common first.</p>
+    <section class="b-meter" aria-labelledby="mh"><div class="b-meter-k"><p id="mh">${first ? 'Set 1 alone is <b>32% of the Quran’s words</b>.' : `You know <b>${F.knownWords} words</b>, about <b>${F.knownShare}%</b> of the Quran’s words.`}</p><small>Bar = all 77,429 words of the Quran</small></div>
+      <div class="b-strip">${strip}</div>
+      <div class="b-axis" aria-hidden="true"><span>0%</span><span class="mid">Sets 1 to 10: 66.3%</span><span>100%</span></div>
+      <p class="b-legend"><span><i style="background:var(--accent)"></i>Known</span><span><i style="background:var(--amber-tint);border:1px solid var(--accent-2)"></i>Learning now</span><span><i style="background:var(--teal-tint)"></i>Not started</span><span><i style="background:repeating-linear-gradient(135deg,var(--soft) 0 3px,var(--surface) 3px 6px);border:1px solid var(--line-2)"></i>Later sets (up to 1,000 words)</span></p></section>
+    <div class="b-row">
+      <section class="b-today" aria-label="${first ? 'Start' : 'Today'}">${first
+        ? `<h2>Start with Set 1</h2><p>About 5 minutes. No account needed, your progress stays on this device.</p><a class="btn" href="?view=choice">Start Set 1</a>
+           <div style="margin-top:22px;padding-top:18px;border-top:1px solid oklch(100% 0 0/.18)">${F.startPicker()}</div>`
+        : `<h2>12 words due today</h2><p>From Sets 1 and 2, then 8 new words from Set 3. About 6 minutes.</p><a class="btn" href="?view=choice">Start review</a>
+           <p style="margin-top:18px;font-size:.9rem">3 words from your word finder list are in today’s review.</p>`}</section>
+      <section class="b-sets" aria-labelledby="sh"><h2 id="sh">Sets</h2>
+        <table><thead><tr><th>Set</th><th class="r">Known</th><th class="r">Share of words</th><th class="r">Status</th></tr></thead><tbody>${rows}</tbody></table></section>
+    </div></main>`;
+}
+
+function review(kind) {
+  const isChoice = ['choice', 'right', 'wrong'].includes(kind), isBack = kind === 'back' || kind === 'thin';
+  const w = isChoice ? F.W('قَالَ') : kind === 'thin' ? F.W('إِلَى') : F.W('رَبّ');
+  const idx = isChoice ? 3 : 4;
+  const top = `<div class="b-rv-top"><a href="?view=home">${F.icon.back}Flashcards</a><span>${idx + 1} of 12</span></div><div class="b-prog" aria-hidden="true"><i style="--p:${(idx / 12) * 100}%"></i></div>`;
+  let body;
+  if (isChoice) {
+    body = `<div class="b-scene"><div class="b-card ${kind === 'choice' ? '' : 'flipped'}">
+      <div class="b-face front"><div class="b-front">${F.kindTag('choice')}<p class="ar b-word" lang="ar" dir="rtl">${w.ar}</p><p>What does it mean?</p></div></div>
+      <div class="b-face back">${F.details(w)}</div></div></div>
+      <div class="b-under">${F.choices(kind === 'right' ? 1 : kind === 'wrong' ? 0 : null)}${kind !== 'choice' ? '<a class="btn btn-primary" href="?view=flip">Next card</a>' : ''}</div>`;
+  } else {
+    body = `<div class="b-scene"><div class="b-card ${isBack ? 'flipped' : ''}">
+      <div class="b-face front"><div class="b-front">${F.kindTag('flip')}<p class="ar b-word" lang="ar" dir="rtl">${w.ar}</p><a class="btn btn-primary" href="?view=back">Turn over <kbd>Space</kbd></a></div></div>
+      <div class="b-face back">${F.details(w)}${F.judge()}</div></div></div>`;
+  }
+  app.innerHTML = `<main class="b-rv">${top}${body}</main>`;
+}
+
+function done() {
+  app.innerHTML = `<main class="done-wrap"><h1>Done for today</h1>
+    <ul><li>You reviewed 12 words. 9 moved up, 3 come back tomorrow.</li><li>8 new words from Set 3 started.</li></ul>
+    <div class="b-strip" style="height:28px" role="img" aria-label="You know about 39% of the Quran’s words">${F.D.setShare.map((sh, i) => `<a class="${F.setState(i)}" style="width:${sh}%;--k:${F.progress[i][0] * 5 + (i === 1 ? 10 : 0)}%"></a>`).join('')}</div>
+    <p>You know ${F.knownWords + 2} words, about 39% of the Quran’s words. Next review: tomorrow, 9 words.</p>
+    <div class="acts"><a class="btn btn-primary" href="?view=home">Back to Flashcards</a><a class="btn" href="#">Next lesson</a></div></main>`;
+}
+
+({ home: () => home(false), start: () => home(true), choice: () => review('choice'), right: () => review('right'), flip: () => review('flip'), back: () => review('back'), wrong: () => review('wrong'), thin: () => review('thin'), done }[F.view] || home)();
+</script></body></html>

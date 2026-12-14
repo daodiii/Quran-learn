@@ -1,0 +1,61 @@
+---
+/**
+ * /flashcards/review/: one card at a time, design B (a card that turns over). Today's review by default;
+ * ?set=<n> limits it to one set (the set pages link here); ?start=<n> comes from "Start at Set N" on the home
+ * page. The script (flashcards-review.ts) loads public/data/flashcards/set-<n>.json and saves after every answer.
+ */
+import { getCollection } from 'astro:content';
+import { metaTitle, metaDescription } from '../../lib/seo';
+import SiteNav from '../../components/SiteNav.astro';
+import CookieBanner from '../../components/CookieBanner.astro';
+import '../../styles/fonts.css';
+import '../../styles/learn.css';
+import '../../styles/flashcards.css';
+import setsFile from '../../data/flashcards/sets.json';
+import { readFileSync } from 'node:fs';
+
+// Lesson titles for the "In lessons" line on the back of a card: only the lessons the cards name.
+const used = new Set<string>();
+for (const s of setsFile.sets) {
+  for (const c of JSON.parse(readFileSync(`public/data/flashcards/set-${s.n}.json`, 'utf8')).cards) for (const l of c.lessons) used.add(l);
+}
+const lessons = Object.fromEntries((await getCollection('lessons')).filter((l) => used.has(l.id)).map((l) => [l.id, l.data.title]));
+
+const title = 'Review Flashcards | Quranic Grammar';
+const description = 'Go over your Quran word flashcards: pick the meaning, or turn the card over and say if you knew it.';
+const canonicalURL = new URL('/flashcards/review/', Astro.site);
+---
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <script is:inline>document.documentElement.classList.add('js')</script>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="description" content={metaDescription(description)} />
+  <meta name="robots" content="noindex" />
+  <meta name="theme-color" content="#fbfcfd" />
+  <title>{metaTitle(title)}</title>
+  <link rel="canonical" href={canonicalURL.href} />
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=3" />
+  <link rel="icon" href="/favicon.ico?v=3" sizes="48x48" />
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=3" />
+  <link rel="manifest" href="/manifest.webmanifest" />
+  <link rel="preload" href="/fonts/geist-500.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="preload" href="/fonts/geist-400.woff2" as="font" type="font/woff2" crossorigin />
+</head>
+<body>
+<a href="#main-content" class="skip">Skip to main content</a>
+<SiteNav current="flashcards" />
+<main id="main-content" class="wrap fc">
+  <div class="fc-rv" id="review" aria-live="off">
+    <p class="fc-status" id="loading">Loading your cards…</p>
+    <noscript><p>Flashcards need JavaScript. The <a href="/resources/200-most-used-words/">200 most used words</a> page works without it.</p></noscript>
+  </div>
+  <p class="vh" id="say" role="status" aria-live="polite"></p>
+</main>
+<script type="application/json" id="fc-sets" set:html={JSON.stringify(setsFile).replace(/</g, '\\u003c')} />
+<script type="application/json" id="fc-lessons" set:html={JSON.stringify(lessons).replace(/</g, '\\u003c')} />
+<CookieBanner />
+<script>import '../../scripts/flashcards-review'; import '../../scripts/ayah-audio';</script>
+</body>
+</html>

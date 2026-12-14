@@ -40,7 +40,7 @@ export default defineConfig({
         if (lastmod) item.lastmod = lastmod;
         return item;
       },
-      filter: (page) => !/\/resources\/(word-lookup|verb-forms)\/$/.test(page) && !/\/ebooks\//.test(page),
+      filter: (page) => !/\/resources\/(word-lookup|verb-forms)\/$/.test(page) && !/\/ebooks\//.test(page) && !/\/flashcards\/review\/$/.test(page),
     }),
   ],
   trailingSlash: 'always',
