@@ -279,3 +279,60 @@ test.describe('Flashcards across the site', () => {
     await expect(page.locator('main')).toContainText('Your flashcard progress');
   });
 });
+
+test.describe('Flashcards accessibility (axe, WCAG 2.1 AA, page content)', () => {
+  const scan = async (page: Page) => {
+    const { default: AxeBuilder } = await import('@axe-core/playwright');
+    const r = await new AxeBuilder({ page }).include('main').withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
+    return r.violations.map(v => `${v.id}: ${v.nodes.map(n => n.target.join(' ')).join(', ')}`);
+  };
+  test('home', async ({ page }) => { await page.goto('/flashcards/'); expect(await scan(page)).toEqual([]); });
+  test('set page', async ({ page }) => { await page.goto('/flashcards/set-1/'); expect(await scan(page)).toEqual([]); });
+  test('review: choice card, before and after picking', async ({ page }) => {
+    await page.goto('/flashcards/review/');
+    await expect(page.locator('.fc-opt')).toHaveCount(4);
+    expect(await scan(page)).toEqual([]);
+    await page.locator('.fc-opt').first().click();
+    await expect(page.locator('.fc-card')).toHaveClass(/flipped/);
+    expect(await scan(page)).toEqual([]);
+  });
+  test('review: flip card back', async ({ page }) => {
+    const now = Date.now();
+    await seed(page, { v: 1, startedAt: now, myWords: {}, cards: { [sets[0][0]]: { box: 3, due: now - 1000, seen: 1 } } });
+    await page.goto('/flashcards/review/');
+    await page.getByRole('button', { name: /Turn over/ }).click();
+    expect(await scan(page)).toEqual([]);
+  });
+});
+
+test.describe('Review fixes', () => {
+  test('after picking, Enter on a link on the back does not skip the card', async ({ page }) => {
+    await page.goto('/flashcards/review/');
+    await page.locator('.fc-opt').first().click();
+    const link = page.locator('.fc-face.back a').first();
+    await link.focus();
+    const word = await page.locator('.fc-face.front .fc-word').textContent();
+    await page.evaluate(() => document.activeElement!.addEventListener('click', e => e.preventDefault(), { once: true }));
+    await page.keyboard.press('Enter');
+    await expect(page.locator('.fc-face.front .fc-word')).toHaveText(word!);
+  });
+
+  test('an answer in one tab keeps what another tab saved', async ({ page, context }) => {
+    await page.goto('/flashcards/review/?set=1');
+    const other = await context.newPage();
+    await other.goto('/flashcards/review/?set=2');
+    await other.locator('.fc-opt').first().click();
+    await page.locator('.fc-opt').first().click();
+    const s = await saved(page);
+    expect(s.cards[sets[1][0]]).toBeTruthy();
+    expect(s.cards[sets[0][0]]).toBeTruthy();
+  });
+
+  test('the review page brings in finder words without a home visit', async ({ page }) => {
+    const now = Date.now();
+    await page.addInitScript(v => { if (!sessionStorage.getItem('f')) { localStorage.setItem('qg-finder-words', v); sessionStorage.setItem('f', '1'); } },
+      JSON.stringify({ v: 1, words: [{ k: 'صَبْر|N', box: 0, due: now - 1000, added: now - 4000 }] }));
+    await page.goto('/flashcards/review/');
+    await expect(page.locator('.fc-face.front .fc-word')).toHaveText('صَبْر');
+  });
+});

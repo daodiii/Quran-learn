@@ -172,7 +172,11 @@ Unit tests: `npx tsx --test <files>`, then add each new test file to `test:site`
     `src/pages/privacy/index.astro`, `tests/flashcards.spec.ts`
   - Depends on: Checkpoint C. Size: M
 
-- [ ] **T12: Release gate**
+- [ ] **T12: Release gate** (2026-12-14: test:site 123/123, test:lookup 164/164, validate:lookup OK, build OK,
+  flashcards+finder Playwright 40/40 incl. 4 axe WCAG 2.1 AA scans; full suite 265 passed / 90 failed, the 47 in
+  accessibility/font-verification/navigation are the same test names on origin/main be1bc2a, cards 18 and components
+  25 match the known list; code-reviewer pass: 2 required + 3 optional fixed with tests. 10 set pages, 20 words each,
+  66.7% stated. Gloss sign-off: owner approved all 200 on 2026-12-14. Open: push and PR, waiting for the owner.)
   - Description: run `npm run test:site`, `npm run test:lookup`, `npm run build`, the new Playwright spec, and the
     full Playwright suite compared against the origin/main failure list. Run an a11y check on the three pages,
     then `/review` on the diff. Confirm the owner's gloss sign-off (T3). List everything held, then open the PR.

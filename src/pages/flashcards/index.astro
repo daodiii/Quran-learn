@@ -120,7 +120,7 @@ const ogImageURL = new URL('/images/og-default.jpg', Astro.site);
   <section class="fc-minewords" id="mine" aria-label="My words" hidden></section>
 </main>
 
-<script type="application/json" id="fc-sets" set:html={JSON.stringify(setsFile)} />
+<script type="application/json" id="fc-sets" set:html={JSON.stringify(setsFile).replace(/</g, '\\u003c')} />
 <SiteFoot />
 <CookieBanner />
 <script>import '../../scripts/flashcards-home';</script>

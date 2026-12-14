@@ -7,6 +7,7 @@ import * as store from '../lib/flashcards-store';
 import { session, startAt, cardType, known, type CardType } from '../lib/flashcards-schedule';
 import { choiceCard, type Option } from '../lib/flashcards-choices';
 import { ayahAudioUrl, parseAyahRef } from '../lib/ayah-ref';
+import { readList as readFinderWords } from '../lib/finder-saved';
 import { h, ar, setsData, canSave, pct, plural, NO_SAVE } from './flashcards-common';
 
 interface Card {
@@ -15,7 +16,8 @@ interface Card {
   ayah?: { ref: string; at: number; from: number; to: number; len: number; words: string[] };
 }
 
-const { sets, counts } = setsData();
+const { sets, counts, setKeys } = setsData();
+const setIndex = new Map(sets.flatMap((s, n) => s.map(k => [k, n + 1] as const)));
 const lessonTitles: Record<string, string> = JSON.parse(document.getElementById('fc-lessons')!.textContent!);
 const root = document.getElementById('review')!;
 const say = (text: string) => { const s = document.getElementById('say')!; s.textContent = ''; s.textContent = text; };
@@ -83,7 +85,7 @@ const tally = { seen: 0, up: 0, back: 0, fresh: 0 };
 let onKey: ((e: KeyboardEvent) => void) | null = null;
 
 const deckOf = (k: string) => state.myWords[k] ?? state.cards[k];
-const setOf = (k: string) => sets.findIndex(s => s.includes(k)) + 1;
+const setOf = (k: string) => setIndex.get(k) ?? 0;
 const learnerSet = () => Math.max(1, ...Object.keys(state.cards).map(setOf));
 const seedOf = (k: string) => [...`${k}|${new Date().toDateString()}`].reduce((a, ch) => (Math.imul(a, 31) + ch.charCodeAt(0)) | 0, 7);
 
@@ -96,6 +98,8 @@ function top(): HTMLElement {
 function answer(k: string, knew: boolean) {
   const before = deckOf(k)?.box ?? 0;
   if (!deckOf(k)) tally.fresh++;
+  // Start from what is saved now, so another open tab's answers are not overwritten.
+  if (!saveFailed) state = store.read();
   state = store.record(state, k, knew, Date.now());
   if (state.startedAt == null) state = { ...state, startedAt: Date.now() };
   save();
@@ -152,8 +156,9 @@ function show() {
     under.append(group, nextBtn);
     onKey = (e) => {
       if (e.altKey || e.ctrlKey || e.metaKey) return;
+      const onControl = (e.target as HTMLElement).closest('a,button,input,select,textarea,summary');
       if (!picked && /^[1-4]$/.test(e.key)) { e.preventDefault(); pick(Number(e.key) - 1); }
-      else if (picked && (e.key === ' ' || e.key === 'Enter') && document.activeElement !== nextBtn) { e.preventDefault(); next(); }
+      else if (picked && !onControl && (e.key === ' ' || e.key === 'Enter')) { e.preventDefault(); next(); }
     };
   } else {
     const turn = h('button', { type: 'button', class: 'fc-btn primary' }, 'Turn over ', h('kbd', {}, 'Space'));
@@ -207,6 +212,9 @@ async function start() {
   const files = await Promise.all(sets.map((_, n) => fetch(`/data/flashcards/set-${n + 1}.json`).then(r => r.json())));
   cards = new Map(files.flatMap(f => f.cards.map((c: Card) => [c.k, c])));
   options = files.map(f => f.cards.map((c: Card) => ({ k: c.k, ar: c.ar, gloss: c.gloss })));
+  // Finder words saved since the last visit to /flashcards/ join here too (the finder list is only read).
+  const moved = store.migrate(saveFailed ? state : store.read(), readFinderWords(), setKeys);
+  if (moved.added.length) { state = moved.state; save(); }
   if (startN > 1) { state = { ...state, cards: startAt(state.cards, sets, startN, Date.now()), startedAt: state.startedAt ?? Date.now() }; save(); }
   const now = Date.now();
   const s = mineOnly ? { due: [], fresh: [] } : session(state.cards, sets, now, { only });
@@ -229,6 +237,9 @@ async function start() {
   i = 0;
   show();
 }
+
+// A held-down Enter or Space would click the next card's first button as soon as it appears.
+document.addEventListener('keydown', (e) => { if (e.repeat && (e.key === 'Enter' || e.key === ' ')) e.preventDefault(); }, true);
 
 start().catch(() => {
   root.replaceChildren(h('p', { class: 'fc-status', role: 'alert' }, 'The cards did not load. Check your connection and reload the page.'));

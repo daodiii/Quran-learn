@@ -53,8 +53,8 @@ const canonicalURL = new URL('/flashcards/review/', Astro.site);
   </div>
   <p class="vh" id="say" role="status" aria-live="polite"></p>
 </main>
-<script type="application/json" id="fc-sets" set:html={JSON.stringify(setsFile)} />
-<script type="application/json" id="fc-lessons" set:html={JSON.stringify(lessons)} />
+<script type="application/json" id="fc-sets" set:html={JSON.stringify(setsFile).replace(/</g, '\\u003c')} />
+<script type="application/json" id="fc-lessons" set:html={JSON.stringify(lessons).replace(/</g, '\\u003c')} />
 <CookieBanner />
 <script>import '../../scripts/flashcards-review'; import '../../scripts/ayah-audio';</script>
 </body>

@@ -76,6 +76,7 @@ function renderToday() {
 document.getElementById('start-at')?.addEventListener('submit', (e) => {
   e.preventDefault();
   const n = Number((document.getElementById('start-set') as HTMLSelectElement).value);
+  if (saving) state = store.read(); // what is saved now, in case another tab moved on
   state = { ...state, cards: startAt(state.cards, sets, n, Date.now()), startedAt: state.startedAt ?? Date.now() };
   store.write(state);
   location.href = `/flashcards/review/?start=${n}`; // the review page seeds it again if saving failed

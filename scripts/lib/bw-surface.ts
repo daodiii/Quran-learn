@@ -40,7 +40,8 @@ export function bwToTranslitSurface(bw: string): string {
   // Allah as a whole word (ٱللَّه, لِلَّهِ, ٱللَّهُمَّ), not al-lahw, kullahu or laʿallahum.
   const allah = /(?:\{ll~|^(?:[wf]a)?lil~)ah(?:[aiu]|um~a)?$/.test(s);
   s = s.replace(/(.)\1~/g, '$1$1');            // written gemination (الله): don't triple
-  // Initial hamzat al-wasl: "a" for the article, else "i" (ibnu, ittaqā).
+  // Initial hamzat al-wasl: "a" for the article, else "i" (ibnu, ittaqā). Known gap: Form VIII verbs from roots
+  // starting with l ({lotaqaY, iltaqā) start like the article and still read "al-".
   s = s[0] === '{' ? (s[1] === 'l' ? 'a' : 'i') + s.slice(1) : s;
   s = s.replace(/\{/g, '');                    // medial wasla: silent
   s = s.replace(/^([wf]a)?([bk]i?a?)?al(.)~/, '$1$2a$3~'); // article + sun letter assimilates
