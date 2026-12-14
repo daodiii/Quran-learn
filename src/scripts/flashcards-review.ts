@@ -223,7 +223,8 @@ async function start() {
   // plain meanings, loaded only when such a word is due.
   const missing = mine.map(([k]) => k).filter(k => !cards.has(k));
   if (missing.length) {
-    const layer = await fetch('/data/finder-layer.json').then(r => r.json());
+    // If the meanings do not load, those words wait for the next visit; set cards still run.
+    const layer = await fetch('/data/finder-layer.json').then(r => (r.ok ? r.json() : {})).catch(() => ({}));
     for (const k of missing) {
       const e = layer[k]; if (!e) continue;
       const [gloss, ...more] = String(e.easy).split(': ');

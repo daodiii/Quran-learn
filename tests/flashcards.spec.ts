@@ -336,3 +336,12 @@ test.describe('Review fixes', () => {
     await expect(page.locator('.fc-face.front .fc-word')).toHaveText('صَبْر');
   });
 });
+
+test('if the finder meanings fail to load, set cards still run', async ({ page }) => {
+  const now = Date.now();
+  await page.route('**/data/finder-layer.json', r => r.abort());
+  await seed(page, { v: 1, startedAt: now, cards: { [sets[0][0]]: { box: 3, due: now - 1000, seen: 1 } }, myWords: { 'صَبْر|N': { box: 1, due: now - 1000 } } });
+  await page.goto('/flashcards/review/');
+  await expect(page.getByRole('button', { name: /Turn over/ })).toBeVisible();
+  await expect(page.getByRole('alert')).toHaveCount(0);
+});
