@@ -1,0 +1,128 @@
+---
+/**
+ * /flashcards/: Quran word flashcards, design B "Quran meter" (docs/superpowers/specs/2026-12-13-flashcards-design.md).
+ * The bar is all 77,429 words of the Quran, cut into the 10 sets by the share of words each covers. Everything
+ * shown here is built from src/data/flashcards/sets.json; a client script (flashcards-home.ts) fills the Today
+ * block and colours the bar from the learner's progress on this device.
+ */
+import { metaTitle, metaDescription } from '../../lib/seo';
+import SiteNav from '../../components/SiteNav.astro';
+import SiteFoot from '../../components/SiteFoot.astro';
+import CookieBanner from '../../components/CookieBanner.astro';
+import '../../styles/fonts.css';
+import '../../styles/learn.css';
+import '../../styles/flashcards.css';
+import setsFile from '../../data/flashcards/sets.json';
+
+const { total, sets } = setsFile;
+const sumCounts = (n: number) => sets.slice(0, n).reduce((t, s) => t + s.words.reduce((a, w) => a + w.count, 0), 0);
+const share = (n: number) => (Math.round((sumCounts(n) / total) * 1000) / 10).toFixed(1);
+const allShare = share(sets.length);
+const stages = [
+  { n: 1, from: 1, to: 5, label: `More than half the Quran’s words (${share(5)}%)` },
+  { n: 2, from: 6, to: 10, label: `Up to ${allShare}% of the Quran’s words` },
+];
+const fmt = (n: number) => n.toLocaleString('en-US');
+
+const title = 'Quran Word Flashcards | Quranic Grammar';
+const description = `Learn the most common words of the Quran, 20 at a time. The first 200 words make up ${allShare}% of all the words in the Quran. Free, no account, saved on your device.`;
+const canonicalURL = new URL('/flashcards/', Astro.site);
+const ogImageURL = new URL('/images/og-default.jpg', Astro.site);
+---
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <script is:inline>document.documentElement.classList.add('js')</script>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="description" content={metaDescription(description)} />
+  <meta name="theme-color" content="#fbfcfd" />
+  <title>{metaTitle(title)}</title>
+  <link rel="canonical" href={canonicalURL.href} />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content={canonicalURL.href} />
+  <meta property="og:title" content={title} />
+  <meta property="og:description" content={metaDescription(description)} />
+  <meta property="og:image" content={ogImageURL.href} />
+  <meta property="og:site_name" content="Quranic Grammar" />
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=3" />
+  <link rel="icon" href="/favicon.ico?v=3" sizes="48x48" />
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=3" />
+  <link rel="manifest" href="/manifest.webmanifest" />
+  <link rel="preload" href="/fonts/geist-500.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="preload" href="/fonts/geist-400.woff2" as="font" type="font/woff2" crossorigin />
+</head>
+<body>
+<a href="#main-content" class="skip">Skip to main content</a>
+<SiteNav current="flashcards" />
+
+<main id="main-content" class="wrap fc">
+  <h1 class="h1">Flashcards</h1>
+  <p class="dek">A few common words make up most of the Quran. Learn them 20 at a time, most common first.</p>
+
+  <section class="fc-meter" aria-labelledby="meter-h">
+    <div class="fc-meter-k">
+      <p id="meter-h">Set 1 alone is <b>{sets[0].share}% of the Quran’s words</b>.</p>
+      <small>Bar = all {fmt(total)} words of the Quran</small>
+    </div>
+    <div class="fc-strip" id="strip">
+      {sets.map((s) => (
+        <a href={`/flashcards/set-${s.n}/`} class="next" data-set={s.n} style={`width:${s.share}%`}
+          aria-label={`Set ${s.n}: ${s.share}% of the Quran’s words, not started`}><span>Set {s.n} · {s.share}%</span></a>
+      ))}
+    </div>
+    <div class="fc-axis" aria-hidden="true" style={`--at:${allShare}%`}><span>0%</span><span class="mid">Sets 1 to {sets.length}: {allShare}%</span><span>100%</span></div>
+    <p class="fc-legend">
+      <span><i style="background:var(--accent)"></i>Known</span>
+      <span><i style="background:var(--amber-tint);border:1px solid var(--accent-2)"></i>Learning now</span>
+      <span><i style="background:var(--teal-tint)"></i>Not started</span>
+      <span><i style="background:repeating-linear-gradient(135deg,var(--soft) 0 3px,var(--surface) 3px 6px);border:1px solid var(--line-2)"></i>Later sets (coming)</span>
+    </p>
+  </section>
+
+  <div class="fc-row">
+    <section class="fc-today" id="today" aria-labelledby="today-h">
+      <h2 id="today-h">Start with Set 1</h2>
+      <p>About 5 minutes. No account needed, your progress stays on this device.</p>
+      <a class="fc-btn" href="/flashcards/review/" id="start">Start Set 1</a>
+      <form class="fc-start js-only" id="start-at">
+        <label for="start-set">Start at</label>
+        <select id="start-set">{sets.map((s) => <option value={s.n}>Set {s.n}</option>)}</select>
+        <button class="fc-btn" type="submit">Start</button>
+        <p class="fc-start-help">Used flashcards on another device? Pick the set you were on. The sets before it go into light review.</p>
+      </form>
+      <noscript><p class="fc-nosave">Flashcards need JavaScript. The <a href="/resources/200-most-used-words/">200 most used words</a> page works without it.</p></noscript>
+    </section>
+
+    <section class="fc-sets" aria-labelledby="sets-h">
+      <h2 id="sets-h">Sets</h2>
+      <table>
+        <thead><tr><th scope="col">Set</th><th scope="col" class="r">Known</th><th scope="col" class="r share">Share of words</th><th scope="col" class="r">Status</th></tr></thead>
+        <tbody id="set-rows">
+          {stages.map((st) => (
+            <Fragment>
+              <tr class="stg"><td colspan="4">Stage {st.n} · {st.label}</td></tr>
+              {sets.slice(st.from - 1, st.to).map((s) => (
+                <tr class="next" data-set={s.n}>
+                  <td><a href={`/flashcards/set-${s.n}/`}>Set {s.n}</a></td>
+                  <td class="r known">0 / {s.words.length}</td>
+                  <td class="r share">{s.share.toFixed(1)}%</td>
+                  <td class="r st">Not started</td>
+                </tr>
+              ))}
+            </Fragment>
+          ))}
+        </tbody>
+      </table>
+      <p class="fc-more">More sets come later, up to 1,000 words (88.3% of the Quran’s words).</p>
+    </section>
+  </div>
+  <section class="fc-minewords" id="mine" aria-label="My words" hidden></section>
+</main>
+
+<script type="application/json" id="fc-sets" set:html={JSON.stringify(setsFile).replace(/</g, '\\u003c')} />
+<SiteFoot />
+<CookieBanner />
+<script>import '../../scripts/flashcards-home';</script>
+</body>
+</html>

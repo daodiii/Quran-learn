@@ -1,9 +1,14 @@
 ---
 import { metaTitle, metaDescription } from '../../lib/seo';
+import { collectionPageSchema } from '../../lib/collection-schema';
 import '../../styles/night.css';
+import '../../styles/fonts.css';
+import '../../styles/fonts-serif.css';
 import { getCollection } from 'astro:content';
 import { SURAH_OPENINGS } from '../../data/surah-openings';
 import CookieBanner from '../../components/CookieBanner.astro';
+import ReleaseBanner from '../../components/ReleaseBanner.astro';
+import '../../styles/site-nav.css';
 import LogoMark from '../../components/LogoMark.astro';
 
 const all = (await getCollection('surahs')).sort((a, b) => a.data.surahNumber - b.data.surahNumber);
@@ -36,6 +41,7 @@ const title = 'Surah Breakdowns | Quranic Grammar';
 const description = "Word-by-word grammatical analysis of 38 Quranic surahs. Each breakdown includes I'rab case endings, morphology, and syntax for every verse.";
 const canonicalURL = new URL('/surahs/', Astro.site);
 const ogImageURL = new URL('/images/og-default.jpg', Astro.site);
+const collectionLd = collectionPageSchema({ name: 'Surah breakdowns', description, path: '/surahs/', items: SURAHS.map((s) => ({ name: `Surah ${s.name}`, path: s.href })) });
 ---
 
 <!DOCTYPE html>
@@ -57,6 +63,7 @@ const ogImageURL = new URL('/images/og-default.jpg', Astro.site);
   <meta name="theme-color" content="#05070e" />
   <title>{metaTitle(title)}</title>
   <link rel="canonical" href={canonicalURL.href} />
+  <script type="application/ld+json" is:inline set:html={collectionLd} />
   <!-- Open Graph -->
   <meta property="og:type" content="website" />
   <meta property="og:url" content={canonicalURL.href} />
@@ -70,13 +77,10 @@ const ogImageURL = new URL('/images/og-default.jpg', Astro.site);
   <meta name="twitter:title" content={title} />
   <meta name="twitter:description" content={metaDescription(description)} />
   <meta name="twitter:image" content={ogImageURL.href} />
-  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-  <link rel="icon" href="/favicon.ico" sizes="48x48" />
-  <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=3" />
+  <link rel="icon" href="/favicon.ico?v=3" sizes="48x48" />
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=3" />
   <link rel="manifest" href="/manifest.webmanifest" />
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Amiri+Quran&family=Amiri:ital,wght@0,400;0,700;1,400&family=Marcellus&family=Geist:wght@300;400;500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet" />
   <!-- Keep the stored theme in sync for the rest of the site (this page is always night) -->
   <script is:inline>
     (function() {
@@ -181,10 +185,17 @@ body{background:var(--bg-0);color:var(--ink);font-family:var(--font-body);font-s
 .surah-index ol{list-style:none;display:flex;flex-direction:column;gap:10px;margin-top:18px}
 .surah-index a{color:var(--gold-bright)}
 .surah-index-note a{text-decoration:underline;text-underline-offset:2px}
+/* the 3.0 banner sits fixed above the fixed nav; the nav steps down while it is there */
+#rb{position:fixed;top:0;left:0;right:0;z-index:120}
+body:has(#rb) .nav{top:40px}
 
 .stage-foot{position:fixed;left:var(--pad-x);bottom:14px;z-index:6;padding:0;font-family:var(--font-mono);font-size:9.5px;letter-spacing:.14em;color:var(--ink-faint)}
-.stage-foot a{color:var(--ink-dim)}
+.stage-foot a{color:var(--ink-dim);text-decoration:underline;text-underline-offset:2px}
 .stage-foot a:hover{color:var(--gold-bright)}
+/* Phones already ask this under the list (.m-head .note). */
+@media (max-width:700px){.stage-foot .ask-book{display:none}}
+/* The cookie banner (340px wide, about 140px tall, bottom-left) would cover this line; while it shows, the line sits above it. */
+@media (min-width:701px){body:has(#cookie-banner:not([hidden])) .stage-foot{bottom:184px;max-width:320px;line-height:1.7}}
 
 /* ============================================================
    MOBILE — the astrolabe is a drag-to-spin instrument that can't
@@ -199,11 +210,11 @@ body{background:var(--bg-0);color:var(--ink);font-family:var(--font-body);font-s
   .stage-foot{position:static;padding:26px var(--pad-x) 40px;z-index:2}
   .m-surahs{display:block;position:relative;z-index:2;padding:calc(72px + env(safe-area-inset-top) + 4vh) var(--pad-x) 20px}
 }
-.m-head h1{font-family:var(--font-display);font-weight:400;font-size:clamp(32px,9.5vw,46px);line-height:1.06}
-.m-head h1 em{font-style:normal;color:var(--gold-bright)}
+.m-head .m-title{font-family:var(--font-display);font-weight:400;font-size:clamp(32px,9.5vw,46px);line-height:1.06}
+.m-head .m-title em{font-style:normal;color:var(--gold-bright)}
 .m-head .dek{color:var(--ink-dim);font-weight:300;font-size:14.5px;line-height:1.7;margin-top:13px;max-width:36ch}
 .m-head .note{font-family:var(--font-mono);font-size:11px;letter-spacing:.05em;color:var(--ink-faint);margin-top:14px}
-.m-head .note a{color:var(--gold-bright)}
+.m-head .note a{color:var(--gold-bright);text-decoration:underline;text-underline-offset:2px}
 .m-group-h{display:flex;align-items:center;gap:11px;margin-top:40px;padding-bottom:10px;border-bottom:1px solid var(--hairline)}
 .m-gdot{width:8px;height:8px;border-radius:50%;flex:none;box-shadow:0 0 9px currentColor}
 .m-gdot.b{background:var(--gold-bright);color:var(--gold-bright)}
@@ -229,6 +240,7 @@ body{background:var(--bg-0);color:var(--ink);font-family:var(--font-body);font-s
   <svg viewBox="0 0 40 40" fill="none"><path d="M20 2l3.4 10.2L34 8.8l-6.8 8.6L38 20l-10.8 2.6L34 31.2l-10.6-3.4L20 38l-3.4-10.2L6 31.2l6.8-8.6L2 20l10.8-2.6L6 8.8l10.6 3.4z" fill="#e3b35c"/></svg>
 </div>
 
+<ReleaseBanner />
 <header class="nav">
   <a class="brand" href="/" aria-label="Quranic Grammar, home">
     <LogoMark color="#e68b80" />
@@ -275,9 +287,10 @@ body{background:var(--bg-0);color:var(--ink);font-family:var(--font-body);font-s
 
 <section class="m-surahs" aria-label="All surah breakdowns by level">
   <div class="m-head" data-reveal>
-    <h1>Thirty-eight surahs, <em>one word at a time</em>.</h1>
+    <p class="m-title" role="heading" aria-level="1">Thirty-eight surahs, <em>one word at a time</em>.</p>
     <p class="dek">Al-Fatiha and all of Juz ʿAmma — the case endings, the roots, and why each word takes the shape it does.</p>
     <p class="note">Best begun after <a href="/learn/">Level 3</a>.</p>
+    <p class="note">There are free books of the lessons to read with no internet: <a href="/books/">see the books</a>. Would a book of the surahs help you too? <a href="/about/#feedback">Tell us</a>, and we will make one.</p>
   </div>
   {surahGroups.map(g => (
     <div class="m-group">
@@ -325,7 +338,7 @@ body{background:var(--bg-0);color:var(--ink);font-family:var(--font-body);font-s
 </noscript>
 
 <footer class="stage-foot">
-  <span>Made by <a href="https://www.idweb.no" target="_blank" rel="noopener">IDweb</a></span>
+  <span class="ask-book">Free books to read with no internet: <a href="/books/">see the books</a>. Want one of the surahs? <a href="/about/#feedback">Tell us</a> · </span><span>Made by <a href="https://www.ilyassolutions.no" target="_blank" rel="noopener">Ilyas Solutions</a></span>
 </footer>
 
 </main>

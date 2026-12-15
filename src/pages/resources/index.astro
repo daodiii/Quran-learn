@@ -1,5 +1,6 @@
 ---
 import { metaTitle, metaDescription } from '../../lib/seo';
+import { collectionPageSchema } from '../../lib/collection-schema';
 /**
  * /resources/: the hub. Light only, standalone (no BaseLayout), like home, learn and the guides.
  * Two tools lead; the guides follow in groups by what you are trying to do. The cards live in
@@ -14,11 +15,15 @@ import '../../styles/fonts.css';
 import '../../styles/guide.css';
 import '../../styles/hub.css';
 import { HUB_GROUPS } from '../../data/resource-hub';
+import { OFFLINE_NOTE, pdfSize, siteBookPdfHref, siteBookPdfName } from '../../lib/site-books';
 
 const resources = await getCollection('resources');
 const guideCards = HUB_GROUPS.flatMap((g) => g.cards).filter((c) => c.kind === 'guide');
 for (const r of resources) if (!guideCards.some((c) => c.id === r.id)) throw new Error(`resources hub: guide "${r.id}" has no card in src/data/resource-hub.ts`);
 for (const c of guideCards) if (!resources.some((r) => r.id === c.id)) throw new Error(`resources hub: card "${c.id}" is not a guide in src/content/resources`);
+// Every guide as one free A4 book (npm run ebook:books); its sizes come from the files.
+const book = { href: siteBookPdfHref('resources'), size: pdfSize(siteBookPdfName('resources')) };
+const printBook = { href: siteBookPdfHref('resources', 'print'), size: pdfSize(siteBookPdfName('resources', 'print')) };
 const toolCount = HUB_GROUPS.flatMap((g) => g.cards).filter((c) => c.kind === 'tool').length;
 const guideCount = resources.length;
 
@@ -26,6 +31,7 @@ const title = 'Resources | Quranic Grammar';
 const description = 'Free tools and guides for Quranic Arabic: look up a word, generate verb forms, and keep the case endings, pronouns, verb tables and the 200 most common words open next to any lesson.';
 const canonicalURL = new URL('/resources/', Astro.site);
 const ogImageURL = new URL('/images/og-default.jpg', Astro.site);
+const collectionLd = collectionPageSchema({ name: 'Resources', description, path: '/resources/', items: HUB_GROUPS.flatMap((g) => g.cards).map((c) => ({ name: c.title, path: c.href })) });
 ---
 
 <!DOCTYPE html>
@@ -46,6 +52,7 @@ const ogImageURL = new URL('/images/og-default.jpg', Astro.site);
   <meta name="theme-color" content="#fbfcfd" />
   <title>{metaTitle(title)}</title>
   <link rel="canonical" href={canonicalURL.href} />
+  <script type="application/ld+json" is:inline set:html={collectionLd} />
   <meta property="og:type" content="website" />
   <meta property="og:url" content={canonicalURL.href} />
   <meta property="og:title" content={title} />
@@ -57,9 +64,9 @@ const ogImageURL = new URL('/images/og-default.jpg', Astro.site);
   <meta name="twitter:title" content={title} />
   <meta name="twitter:description" content={metaDescription(description)} />
   <meta name="twitter:image" content={ogImageURL.href} />
-  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-  <link rel="icon" href="/favicon.ico" sizes="48x48" />
-  <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=3" />
+  <link rel="icon" href="/favicon.ico?v=3" sizes="48x48" />
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=3" />
   <link rel="manifest" href="/manifest.webmanifest" />
   <link rel="preload" href="/fonts/geist-500.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="preload" href="/fonts/geist-400.woff2" as="font" type="font/woff2" crossorigin />
@@ -107,6 +114,13 @@ const ogImageURL = new URL('/images/og-default.jpg', Astro.site);
         </div>
       </section>
     ))}
+    <section class="grp dl" aria-labelledby="g-book" style="--h:178">
+      <div class="g-head"><h2 id="g-book">Take it with you</h2><p>Every guide in one free book.</p></div>
+      <div class="dl-box">
+        <p>All {guideCount} guides, word for word, with the exercises and their answers. The word and verb finder is too big for a book, so it stays online. {OFFLINE_NOTE}</p>
+        <p class="dl-links"><a class="dl-main" href={book.href} download>Download the book <span>(PDF, {book.size})</span></a><a href={printBook.href} download>Print version <span>(PDF, {printBook.size})</span></a></p>
+      </div>
+    </section>
     <div class="empty" id="hub-none" hidden><b>No resource matches that.</b><p>Try a shorter word, or <a href="/search/">search the whole site</a>.</p></div>
   </div>
 </main>

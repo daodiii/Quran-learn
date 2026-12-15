@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Flashcards mockup C: Ayah first</title><link rel="stylesheet" href="fc.css"></head>
+<body>
+<header class="site"><b>Quranic Grammar</b><nav aria-label="Main"><span>Learn</span><span>Surahs</span><span class="on">Flashcards</span><span>Resources</span><span>About</span></nav></header>
+<div id="app"></div>
+<script src="fc-data.js"></script><script src="fc-common.js"></script>
+<script>
+const F = FC, app = document.getElementById('app');
+
+function home(first) {
+  const stage = (s) => `<section class="c-stage" aria-labelledby="cs${s.n}"><div class="c-stage-h"><h2 id="cs${s.n}">Stage ${s.n}</h2><small>${s.label}</small></div>
+    <ol class="c-days">${s.sets.map((n) => { const i = n - 1, st = first ? 'next' : F.setState(i), k = first ? 0 : F.progress[i][0];
+      return `<li><a class="${st}" href="?view=flip" aria-label="Set ${n}, ${F.stateWord[st]}"><span class="lab">Set</span><span class="no">${n}</span>
+        <span class="st">${st === 'done' ? '✓ Done' : st === 'now' ? `${k} of 20 known` : 'Not started'}</span><span class="sh">${F.setShareText(i)} of words</span></a></li>`; }).join('')}</ol></section>`;
+  app.innerHTML = `<main class="c-wrap"><div class="c-top"><div><h1>Flashcards</h1><p>Every word is shown inside an ayah, the way you will meet it.</p></div></div>
+    <div class="c-today">${first
+      ? `<p><b>Start with Set 1</b>: the 20 most common words, 32% of the Quran’s words.</p><a class="btn btn-primary" href="?view=choice">Start Set 1</a>`
+      : `<p><b>Today: 12 words to review</b>, then 8 new from Set 3. About 6 minutes.</p><a class="btn btn-primary" href="?view=choice">Start</a>`}</div>
+    ${first ? `<div style="margin-top:18px">${F.startPicker()}</div>` : ''}
+    ${F.stages.map(stage).join('')}
+    ${first ? '' : `<div class="c-know"><p>You know <b>${F.knownWords} words</b>, about <b>${F.knownShare}%</b> of the Quran’s words.</p><div class="bar" role="img" aria-label="${F.knownShare}%"><i style="width:${F.knownShare}%"></i></div><p><a href="#">On a new device?</a></p></div>`}
+  </main>`;
+}
+
+function review(kind) {
+  const isChoice = ['choice', 'right', 'wrong'].includes(kind), isBack = kind === 'back' || kind === 'thin';
+  const w = isChoice ? F.W('قَالَ') : kind === 'thin' ? F.W('إِلَى') : F.W('رَبّ');
+  const idx = isChoice ? 3 : 4;
+  const dots = Array.from({ length: 12 }, (_, k) => `<i class="${k < idx ? 'd' : k === idx ? 'o' : ''}"></i>`).join('');
+  const marked = w.ex ? w.ex.w[w.ex.i] : w.ar;
+  let body;
+  if (isChoice) {
+    body = `<div class="c-q">${F.kindTag('choice')}${F.ayah(w, { big: true })}
+      <p class="c-ask">What does <span class="ar-in" lang="ar">${marked}</span> mean here?</p>
+      ${F.choices(kind === 'right' ? 1 : kind === 'wrong' ? 0 : null).replace('class="opts"', 'class="opts c-opts"')}</div>
+      ${kind !== 'choice' ? `<div class="c-ans" aria-live="polite"><p style="margin-bottom:14px"><span class="ar-in" lang="ar">${marked}</span> is a form of <span class="ar-in" lang="ar">${w.ar}</span>.</p>${F.details(w, { withAyah: false })}
+        <p style="margin-top:14px" class="ayah-en">${w.ex.en}</p><div style="margin-top:18px"><a class="btn btn-primary" href="?view=flip">Next card</a></div></div>` : ''}`;
+  } else {
+    body = `<div class="c-q">${F.kindTag('flip')}${w.ex ? F.ayah(w, { big: true }) : `<p class="ar b-word" lang="ar" dir="rtl">${w.ar}</p><p class="c-noayah">No short ayah for this word yet. The real cards will all have one.</p>`}
+      <p class="c-ask">Do you know <span class="ar-in" lang="ar">${marked}</span>?</p>
+      ${isBack ? '' : `<a class="btn btn-primary c-reveal" href="?view=back">Show meaning <kbd>Space</kbd></a>`}</div>
+      ${isBack ? `<div class="c-ans" aria-live="polite">${F.details(w, { withAyah: false })}${w.ex ? `<p style="margin-top:14px" class="ayah-en">${w.ex.en}</p>` : ''}<div style="margin-top:18px">${F.judge()}</div></div>` : ''}`;
+  }
+  app.innerHTML = `<main class="c-rv"><div class="c-rv-top"><a href="?view=home">${F.icon.back}Flashcards</a><span>${idx + 1} of 12 · Set 1</span></div><div class="c-dots" aria-hidden="true">${dots}</div>${body}</main>`;
+}
+
+function done() {
+  app.innerHTML = `<main class="done-wrap"><h1>Done for today</h1>
+    <ul><li>You reviewed 12 words. 9 moved up, 3 come back tomorrow.</li><li>8 new words from Set 3 started.</li><li>You know ${F.knownWords + 2} words, about 39% of the Quran’s words.</li></ul>
+    <p>Next review: tomorrow, 9 words.</p>
+    <div class="acts"><a class="btn btn-primary" href="?view=home">Back to Flashcards</a><a class="btn" href="#">Read Al-Fatiha with these words</a></div></main>`;
+}
+
+({ home: () => home(false), start: () => home(true), choice: () => review('choice'), right: () => review('right'), flip: () => review('flip'), back: () => review('back'), wrong: () => review('wrong'), thin: () => review('thin'), done }[F.view] || home)();
+</script></body></html>

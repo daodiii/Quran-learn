@@ -6,6 +6,7 @@
 import { LESSON_STEPS, LESSON_FEEDBACK, ROOTS, LOOKUP, LOOKUP_KEYS, ROOT_KEYS, DUA, lookupResult, decoderReadout, rootStats, barHeight, surahLine, readerText, readerCard, verbCells, verbDetail, verbDefaultForm, type VerbRoot, type LookupKey, type RootKey, type ReaderSurah } from '../lib/home-tools';
 import { parseResume } from '../lib/lesson-steps';
 import { getCompletedLessons } from '../lib/progress';
+import { read as readFlashcards } from '../lib/flashcards-store';
 
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const $ = <T extends Element = HTMLElement>(sel: string, root: ParentNode = document) => root.querySelector(sel) as T;
@@ -382,6 +383,11 @@ try {
   cards.forEach((c) => $('.c-tog', c).addEventListener('click', () => { const on = !c.classList.contains('open'); cards.forEach((x) => set(x, false)); set(c, on); }));
   set(cards.find((c) => c.classList.contains('now')) ?? cards[0], true); // the learner's own level, else the first
 
+  // On a phone these headings sit straight under the "Try the tools" h2, so they count as level 3.
+  const phone = matchMedia('(max-width: 640px)');
+  const level = () => $$('.w-pane h5, .path h4').forEach((h) => (phone.matches ? h.setAttribute('aria-level', '3') : h.removeAttribute('aria-level')));
+  level(); phone.addEventListener('change', level);
+
   const tools = $('#tools'), tabsMt = $$<HTMLButtonElement>('.mt-tabs button');
   tabsMt.forEach((b) => b.addEventListener('click', () => { tools.dataset.mt = b.dataset.mt!; tabsMt.forEach((x) => x.setAttribute('aria-pressed', String(x === b))); }));
 
@@ -419,3 +425,14 @@ try {
     else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
   });
 }
+
+// Flashcards: a quiet "N words due" line, only when something is due (nothing on a first visit).
+(() => {
+  const line = document.getElementById('fc-due');
+  if (!line) return;
+  const s = readFlashcards(), now = Date.now();
+  const due = [...Object.values(s.cards), ...Object.values(s.myWords)].filter(c => c.due <= now).length;
+  if (!due) return;
+  line.querySelector('a')!.textContent = `${due} flashcard ${due === 1 ? 'word is' : 'words are'} due today`;
+  line.hidden = false;
+})();

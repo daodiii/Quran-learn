@@ -1,0 +1,310 @@
+---
+/**
+ * The A4 books for the rest of the site, made like the lesson books: the 42 hadith, and the resource
+ * guides. Each has a screen edition (/ebooks/books/<book>/, PDF bookmarks) and a print edition
+ * (/ebooks/books/<book>-print/). scripts/render-ebook-pdf.ts turns them into the PDFs in public/downloads.
+ * Not part of the site's navigation (the sitemap skips /ebooks/).
+ *
+ * Both books are built from the same files as the site pages: the hadith from src/content/hadith (read
+ * with parseHadithBody, as the old half-letter book was), the guides from src/content/resources with
+ * their own components and guide.css. The script at the bottom does what paper needs: opens hidden
+ * parts, moves exercise answers after their guide, rewords lines that only fit a website.
+ */
+import { getCollection, getEntry, render } from 'astro:content';
+import '../../../styles/fonts.css';
+import '../../../styles/guide.css';
+import '../../../styles/site-book.css';
+import LogoMark from '../../../components/LogoMark.astro';
+import { parseHadithBody, splitArabicRuns, type Section } from '../../../lib/hadith-ebook';
+import { GUIDES } from '../../../data/guide-copy';
+import { BOOKS_VERSION, RESOURCE_WORDING, SCREEN_ONLY, SITE_BOOKS, SITE_BOOK_EDITIONS, siteBookSlug, type SiteBook, type SiteBookEdition } from '../../../lib/site-books';
+
+export function getStaticPaths() {
+  return SITE_BOOKS.flatMap((book) =>
+    SITE_BOOK_EDITIONS.map((edition) => ({ params: { book: siteBookSlug(book, edition).replace('books/', '') }, props: { book, edition } })),
+  );
+}
+
+const { book, edition } = Astro.props as { book: SiteBook; edition: SiteBookEdition };
+const print = edition === 'print';
+const site = (Astro.site ?? new URL('https://www.quranic-grammar.com')).origin;
+
+// ---------- the hadith ----------
+const hadithAbout = book === 'forty-hadith' ? await getEntry('ebooks', 'forty-hadith') : undefined;
+const HadithAbout = hadithAbout ? (await render(hadithAbout)).Content : null;
+const hadith = book === 'forty-hadith'
+  ? (await getCollection('hadith'))
+      .sort((a, b) => a.data.number - b.data.number)
+      .map((h) => ({ unit: `h${h.data.number}`, data: h.data, doc: parseHadithBody(h.body ?? '') }))
+  : [];
+if (book === 'forty-hadith' && hadith.length !== 42) throw new Error(`forty-hadith book: expected 42 hadith, found ${hadith.length}`);
+/** Whether a part repeats its own Arabic and translation, or is already shown as the whole. */
+const showsOwnText = (doc: (typeof hadith)[number]['doc'], part: Section) => doc.hasSeparateWhole || part !== doc.whole;
+
+// ---------- the guides, in the order of the site's menu ----------
+const resources = book === 'resources' ? await getCollection('resources') : [];
+const guides = book === 'resources'
+  ? await Promise.all(
+      GUIDES.map(async (g, i) => {
+        const entry = resources.find((r) => r.id === g.id);
+        if (!entry) throw new Error(`resources book: no guide "${g.id}" in src/content/resources`);
+        return { g, unit: `g-${g.id}`, n: i + 1, Content: (await render(entry)).Content };
+      }),
+    )
+  : [];
+if (book === 'resources' && guides.length !== resources.length) throw new Error(`resources book: ${resources.length} guides, ${guides.length} in guide-copy.ts`);
+// The site's menu shows the first five as "Start here" and the rest as "Charts and lists".
+const guideGroups = [
+  { label: 'Start here', items: guides.slice(0, 5) },
+  { label: 'Charts and lists', items: guides.slice(5) },
+];
+
+const isHadith = book === 'forty-hadith';
+const pageTitle = isHadith ? 'Forty Hadith of al-Nawawi' : 'Quranic Grammar resources';
+const runningHead = isHadith ? 'FORTY HADITH · AL-NAWAWI' : 'QURANIC GRAMMAR · RESOURCES';
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width" />
+    <meta name="robots" content="noindex, follow" />
+    <title>{pageTitle} · Quranic Grammar book</title>
+    <link rel="preload" href="/fonts/geist-400.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/UthmanicHafs.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/amiri-regular-arabic.woff2" as="font" type="font/woff2" crossorigin />
+    <style set:html={`@page sbbody { @top-center { content: '${runningHead}'; } }`} />
+  </head>
+  <body class="sb guide" style="--hue:178">
+    <div class="sb-book">
+      {isHadith ? (
+        <section class="sb-cover" data-unit="cover">
+          <p class="sb-cover-brand"><LogoMark class="sb-cover-logo" color="currentColor" />Quranic Grammar</p>
+          <div>
+            <p class="sb-cover-title">Forty Hadith of <span class="nowrap">al-Nawawi</span></p>
+            <p class="sb-cover-ar" lang="ar" dir="rtl">الأربعون النووية</p>
+            <p class="sb-cover-blurb">{hadithAbout!.data.description}</p>
+          </div>
+          <div class="sb-cover-foot">
+            <p>{hadith.length} hadith · the Arabic with every vowel mark · a word-by-word table for each</p>
+            <p>The hadith book from quranic-grammar.com · free to print and share · version of {BOOKS_VERSION}</p>
+          </div>
+        </section>
+      ) : (
+        <section class="sb-cover" data-unit="cover">
+          <p class="sb-cover-brand"><LogoMark class="sb-cover-logo" color="currentColor" />Quranic Grammar</p>
+          <div>
+            <p class="sb-cover-title">Resources</p>
+            <p class="sb-cover-blurb">Charts, lists and guides. Case endings, pronouns, verb tables, the most common words, the root system, a glossary of grammar terms, and where to start. Keep it next to any lesson.</p>
+          </div>
+          <div class="sb-cover-foot">
+            <p data-book-counts>{guides.length} guides</p>
+            <p>The resources book from quranic-grammar.com · free to print and share · version of {BOOKS_VERSION}</p>
+          </div>
+        </section>
+      )}
+
+      {isHadith ? (
+        <section class="sb-page sb-prose sb-newpage" data-unit="about">
+          {HadithAbout && <HadithAbout />}
+        </section>
+      ) : (
+        <section class="sb-page sb-prose sb-newpage" data-unit="about">
+          <h2>How to use this book</h2>
+          <p>This book holds every resource guide from quranic-grammar.com, word for word, so you can keep them next to you without a screen. The first five help you start and plan. The rest are charts and lists to look things up in while you study.</p>
+          <h3>How to read the examples</h3>
+          <p>Arabic is read from right to left. Each verse example shows the Arabic, its sound in Latin letters, and its meaning. The tables give the Arabic in large letters with the English beside it.</p>
+          <h3>Exercises</h3>
+          <p>Two guides end with short exercises. Try them on paper. The answers start on a new page after that guide, under the heading <b>Answers</b>.</p>
+          <h3>Links</h3>
+          <p>Where a guide points to a lesson, it gives the address on quranic-grammar.com{print ? '.' : '. In this PDF you can also select the link.'} The website also has the word and verb finder, which looks up any word of the Quran. It is too big for a book, so it stays online.</p>
+          <p>Found a mistake? Tell us at quranic-grammar.com/about.</p>
+        </section>
+      )}
+
+      <section class="sb-page sb-newpage" data-unit="contents">
+        <h2 class="sb-toc-title">Contents</h2>
+        {isHadith ? (
+          <ol class="sb-toc tight">
+            {hadith.map((h) => (
+              <li>
+                <a href={`#${h.unit}`}>
+                  <span class="sb-toc-code">{h.data.number}</span>
+                  <span class="sb-toc-label">{h.data.title}</span>
+                  <span class="sb-toc-dots"></span>
+                  <span class="sb-toc-page" data-toc-page-for={h.unit}>—</span>
+                </a>
+              </li>
+            ))}
+          </ol>
+        ) : (
+          guideGroups.map((grp) => (
+            <>
+              <p class="sb-toc-group">{grp.label}</p>
+              <ol class="sb-toc">
+                {grp.items.map((x) => (
+                  <li>
+                    <a href={`#${x.unit}`}>
+                      <span class="sb-toc-code">{x.n}</span>
+                      <span class="sb-toc-label">{x.g.title}</span>
+                      <span class="sb-toc-dots"></span>
+                      <span class="sb-toc-page" data-toc-page-for={x.unit}>—</span>
+                    </a>
+                  </li>
+                ))}
+              </ol>
+            </>
+          ))
+        )}
+      </section>
+
+      {hadith.map((h) => (
+        <section class="sb-unit sb-newpage" id={h.unit} data-unit={h.unit}>
+          <p class="sb-num">Hadith {h.data.number}</p>
+          <h1 class="sb-title">{h.data.title}</h1>
+          <p class="sb-title-ar" lang="ar" dir="rtl">{h.data.titleArabic}</p>
+          <p class="sb-source">Narrated by {h.data.narrator} · Recorded by {h.data.recordedBy}{h.data.ibnRajabAddition ? ' · Added by Ibn Rajab' : ''}</p>
+          {h.doc.intro && <p class="sb-intro">{h.doc.intro}</p>}
+          <div class="hb-whole">
+            <p class="hb-arabic" lang="ar" dir="rtl">{h.doc.whole.arabic}</p>
+            <p class="hb-translit">{h.doc.whole.transliteration}</p>
+            <p class="hb-translation">{h.doc.whole.translation}</p>
+          </div>
+          {h.doc.parts.map((part) => (
+            <div class="hb-part">
+              {showsOwnText(h.doc, part) && (
+                <div class="hb-part-head">
+                  {h.doc.parts.length > 1 && <h2 class="hb-part-title">{part.heading}</h2>}
+                  <p class="hb-arabic hb-part-arabic" lang="ar" dir="rtl">{part.arabic}</p>
+                  <p class="hb-part-translation">{part.translation}</p>
+                </div>
+              )}
+              <table class="hb-words">
+                <thead><tr><th>Arabic</th><th>Sound and meaning</th><th>Why it is written this way</th></tr></thead>
+                <tbody>
+                  {part.rows.map((row) => (
+                    <tr>
+                      <td class="w-ar" lang="ar" dir="rtl">{row.ar}</td>
+                      <td class="w-mid"><span class="w-tr">{row.tr}</span><span class="w-en">{row.en}</span></td>
+                      <td class="w-why">
+                        {splitArabicRuns(row.why).map((seg) => (seg.arabic ? <span class="ar-in" lang="ar" dir="rtl">{seg.text}</span> : seg.text))}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          ))}
+        </section>
+      ))}
+
+      {guides.map((x) => (
+        <section class="sb-unit sb-newpage" id={x.unit} data-unit={x.unit} data-guide={x.g.title}>
+          <h1 class="sb-title">{x.g.title}</h1>
+          <p class="sb-dek">{x.g.dek}</p>
+          {x.g.summary && (
+            <div class="sb-sum">
+              <p class="sb-sum-h">In 30 seconds</p>
+              <ol>{x.g.summary.map((s) => <li>{s}</li>)}</ol>
+            </div>
+          )}
+          <hr class="sb-rule" />
+          <article class="prose resource-content" data-guide-text>
+            <x.Content />
+          </article>
+          <section class="sb-answers sb-newpage" data-answers>
+            <h2 class="sb-answers-title">Answers</h2>
+            <p class="sb-answers-lede">For <i>{x.g.title}</i>. Mark your own answers before you read these.</p>
+            <ol class="sb-answer-list" data-answer-list></ol>
+          </section>
+        </section>
+      ))}
+    </div>
+
+    <!--
+      What paper needs. ?only=<unit> keeps one unit, so the render script can count its pages for the contents.
+      Any problem goes in data-book-error, and the render script stops on it.
+    -->
+    <script is:inline define:vars={{ site, edition, wording: book === 'resources' ? RESOURCE_WORDING : null, screenOnly: SCREEN_ONLY.source }}>
+      (function () {
+        var errors = [];
+        // Links point at site pages; on paper and in the PDF they must name the site.
+        document.querySelectorAll('.sb-book a[href^="/"]').forEach(function (a) {
+          a.setAttribute('href', site + a.getAttribute('href'));
+        });
+        if (wording) {
+          // Hidden parts are open, and say nothing about clicking.
+          document.querySelectorAll('[data-guide-text] details').forEach(function (d) { d.open = true; });
+          var hits = wording.map(function () { return 0; });
+          document.querySelectorAll('[data-guide-text]').forEach(function (art) {
+            var walker = document.createTreeWalker(art, NodeFilter.SHOW_ELEMENT);
+            var blocks = [];
+            for (var el = walker.nextNode(); el; el = walker.nextNode()) {
+              if (/^(P|LI|SUMMARY|TD|H2|H3|H4)$/.test(el.tagName)) blocks.push(el);
+            }
+            blocks.forEach(function (el) {
+              var html = el.innerHTML;
+              wording.forEach(function (rule, i) {
+                html = html.replace(new RegExp(rule[0], 'g'), function () { hits[i] += 1; return edition === 'print' ? rule[2] : rule[1]; });
+              });
+              if (html !== el.innerHTML) el.innerHTML = html;
+            });
+          });
+          if (!new URLSearchParams(location.search).get('only')) {
+            hits.forEach(function (h, i) { if (h === 0) errors.push('wording rule ' + i + ' matched nothing'); });
+          }
+          // Exercises: the question stays with lines to write on; the answer moves after the guide.
+          var totalEx = 0;
+          document.querySelectorAll('[data-guide]').forEach(function (guide) {
+            var list = guide.querySelector('[data-answer-list]');
+            var ex = 0;
+            guide.querySelectorAll('.exercise-box').forEach(function (box) {
+              ex += 1;
+              var q = box.querySelector('.exercise-question');
+              var ans = box.querySelector('.exercise-answer');
+              var tag = document.createElement('span');
+              tag.className = 'sb-qn';
+              tag.textContent = 'Ex ' + ex;
+              if (q) q.prepend(tag);
+              var li = document.createElement('li');
+              li.innerHTML = '<span class="sb-answer-label"></span><div class="sb-answer-body"></div>';
+              li.firstChild.textContent = 'Exercise ' + ex;
+              while (ans && ans.firstChild) li.lastChild.appendChild(ans.firstChild);
+              list.appendChild(li);
+              var lines = document.createElement('div');
+              lines.className = 'sb-lines';
+              lines.setAttribute('aria-hidden', 'true');
+              lines.innerHTML = '<span></span><span></span><span></span><span></span>';
+              if (ans) ans.replaceWith(lines);
+              box.querySelectorAll('.toggle-answer').forEach(function (b) { b.remove(); });
+            });
+            totalEx += ex;
+            if (ex === 0) guide.querySelector('[data-answers]').remove();
+          });
+          // Short tables stay whole on one page; long ones break between rows.
+          document.querySelectorAll('[data-guide-text] .table-wrapper').forEach(function (t) {
+            if (t.querySelectorAll('tr').length <= 14) t.classList.add('sb-short');
+          });
+          // The reader's text only: the components' own scripts say "click" too.
+          var copy = document.querySelector('.sb-book').cloneNode(true);
+          copy.querySelectorAll('script, style').forEach(function (el) { el.remove(); });
+          var left = (copy.textContent.match(new RegExp(screenOnly, 'i')) || [])[0];
+          if (left) errors.push('the book still says "' + left + '"');
+          var counts = document.querySelector('[data-book-counts]');
+          if (counts) {
+            var tables = document.querySelectorAll('[data-guide-text] table').length;
+            counts.textContent = document.querySelectorAll('[data-guide]').length + ' guides · ' + tables + ' tables · ' + totalEx + ' exercises with answers';
+          }
+        }
+        var only = new URLSearchParams(location.search).get('only');
+        if (only) {
+          document.querySelectorAll('[data-unit]').forEach(function (el) {
+            if (el.getAttribute('data-unit') !== only) el.remove();
+          });
+        }
+        if (errors.length) document.documentElement.setAttribute('data-book-error', errors.join('; '));
+        document.documentElement.setAttribute('data-book-ready', '');
+      })();
+    </script>
+  </body>
+</html>

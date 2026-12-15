@@ -113,24 +113,27 @@ const step = LESSON_STEPS[1];
   <meta name="twitter:title" content={title} />
   <meta name="twitter:description" content={metaDescription(description)} />
   <meta name="twitter:image" content={ogImageURL.href} />
-  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-  <link rel="icon" href="/favicon.ico" sizes="48x48" />
-  <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=3" />
+  <link rel="icon" href="/favicon.ico?v=3" sizes="48x48" />
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=3" />
   <link rel="manifest" href="/manifest.webmanifest" />
   <link rel="preload" href="/fonts/geist-500.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="preload" href="/fonts/geist-400.woff2" as="font" type="font/woff2" crossorigin />
   <script type="application/ld+json" is:inline set:html={JSON.stringify({
     '@context': 'https://schema.org',
     '@type': 'WebSite',
+    '@id': 'https://www.quranic-grammar.com/#website',
     name: 'Quranic Grammar',
     url: 'https://www.quranic-grammar.com/',
     description,
     inLanguage: 'en',
+    publisher: { '@id': 'https://www.quranic-grammar.com/#organization' },
     potentialAction: { '@type': 'SearchAction', target: { '@type': 'EntryPoint', urlTemplate: 'https://www.quranic-grammar.com/search/?q={search_term_string}' }, 'query-input': 'required name=search_term_string' },
   })} />
   <script type="application/ld+json" is:inline set:html={JSON.stringify({
     '@context': 'https://schema.org',
     '@type': 'EducationalOrganization',
+    '@id': 'https://www.quranic-grammar.com/#organization',
     name: 'Quranic Grammar',
     url: 'https://www.quranic-grammar.com/',
     logo: 'https://www.quranic-grammar.com/icons/harakat-512.png',
@@ -153,6 +156,7 @@ const step = LESSON_STEPS[1];
     <a class="btn" href="/resources/" aria-label="Explore the free resources"><span class="m-hide">Explore the </span><span class="m-cap">free resources</span></a>
   </div>
   <p class="fine rise" style="--d:.2s">No sign-up. No ads. Works on any phone.</p>
+  <p class="fine" id="fc-due" hidden><a href="/flashcards/review/"></a></p>
 
   <div class="stagebg rise" style="--d:.28s">
     <div class="app" id="app">

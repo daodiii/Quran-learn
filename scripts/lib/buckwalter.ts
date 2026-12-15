@@ -89,17 +89,25 @@ export function bwToTranslit(bw: string): string {
   let prev = ''; // last emitted consonant cluster (for shadda)
   while (i < s.length) {
     const ch = s[i];
+    // A glide letter (y/Y/w) is a long vowel unless a vowel, shadda or sukun follows it, which makes it a
+    // consonant. (`'aiu~'.includes('')` is true, so the end of the word must be checked on its own.)
+    const glideIsVowel = (next: string | undefined) => next === undefined || !'aiuo~FNK'.includes(next);
     if (ch === 'a') {
-      if (s[i + 1] === 'A' || s[i + 1] === 'Y' || s[i + 1] === '`') { out += 'ā'; i += 2; continue; }
+      if (s[i + 1] === 'A' || s[i + 1] === '`') { out += 'ā'; i += 2; continue; }
+      if (s[i + 1] === 'Y' && glideIsVowel(s[i + 2])) { out += 'ā'; i += 2; continue; }
       out += 'a'; i++; continue;
     }
     if (ch === 'i') {
-      if (s[i + 1] === 'y' && !'aiu~'.includes(s[i + 2] ?? '')) { out += 'ī'; i += 2; continue; }
+      if ((s[i + 1] === 'y' || s[i + 1] === 'Y') && glideIsVowel(s[i + 2])) { out += 'ī'; i += 2; continue; }
       out += 'i'; i++; continue;
     }
     if (ch === 'u') {
-      if (s[i + 1] === 'w' && !'aiu~'.includes(s[i + 2] ?? '')) { out += 'ū'; i += 2; continue; }
+      if (s[i + 1] === 'w' && glideIsVowel(s[i + 2])) { out += 'ū'; i += 2; continue; }
       out += 'u'; i++; continue;
+    }
+    if (ch === 'Y') {                                   // ى with a vowel, shadda or sukun: the consonant y
+      if (!glideIsVowel(s[i + 1])) { prev = 'y'; out += 'y'; }
+      i++; continue;
     }
     if (ch === 'o') { i++; continue; }              // sukun
     if (ch === '~') { out += prev; i++; continue; } // shadda doubles consonant

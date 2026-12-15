@@ -73,9 +73,9 @@ const tidy = (t: string) => t.replace(/^Part \d+: /, '').replace(/&amp;/g, '&');
   <meta name="twitter:title" content={pageTitle} />
   <meta name="twitter:description" content={metaDescription(description)} />
   <meta name="twitter:image" content={ogImageURL.href} />
-  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-  <link rel="icon" href="/favicon.ico" sizes="48x48" />
-  <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=3" />
+  <link rel="icon" href="/favicon.ico?v=3" sizes="48x48" />
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=3" />
   <link rel="manifest" href="/manifest.webmanifest" />
   <link rel="preload" href="/fonts/geist-500.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="preload" href="/fonts/geist-400.woff2" as="font" type="font/woff2" crossorigin />
@@ -124,7 +124,7 @@ const tidy = (t: string) => t.replace(/^Part \d+: /, '').replace(/&amp;/g, '&');
   <div class:list={['g-body', { 'no-rail': !rail }]} style={rail ? undefined : 'grid-template-columns:minmax(0,1fr)'}>
     {rail && (
       <aside class="g-rail" aria-label="On this page" data-toc>
-        <h2>On this page</h2>
+        <h2><button type="button" data-toc-toggle aria-expanded="true">On this page</button></h2>
         <ol>{headings.map((h) => <li><a href={`#${h.slug}`}>{tidy(h.text)}</a></li>)}</ol>
       </aside>
     )}
