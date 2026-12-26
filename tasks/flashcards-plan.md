@@ -117,3 +117,40 @@ T4 and T6 need nothing but the spec. T3 runs alongside Phase 2 and 3.
 - Sets 11+ (up to 1,000 words, 88.2%), each batch after its glosses are checked.
 - FSRS in place of the box ladder.
 - Retiring the finder's review (owner decides after launch).
+
+---
+
+# Release 2: Sets 11–50 (plan approved by the owner 2026-12-26)
+
+Spec: "Release 2" in `docs/superpowers/specs/2026-12-13-flashcards-design.md`. Joins:
+`docs/superpowers/specs/2026-12-26-flashcards-joins.md`. Tasks R1–R9 in `tasks/flashcards-todo.md`.
+Branch `feat/flashcards-sets-11-50`.
+
+## Decisions
+
+- **Joins live in `MERGES`** (`src/lib/flashcards-keys.ts`), an explicit list. The builder and the browser already share it,
+  so saved finder words map the same way. A test fails if a split spelling in the 1,000 is neither joined nor on the
+  "kept separate" list.
+- **`extendSets` still refuses any change to shipped words or order,** but takes fresh counts and shares, and ranks the new
+  words without the shipped ones.
+- **Data freezes last.** The 1,000 words freeze only after the meaning check, because reading the words may turn up one
+  more join.
+- **One release.** Everything ships in one pull request after the owner's sign-off.
+
+## Order
+
+```
+R1 joins + ranking ── R2 clean faces ── R3 meaning check ── [owner signs off] ── R4 freeze
+      └─ R5 saved progress moves                                                    │
+R6 review loads less ───────────────────────────────────────────────────────────────┤
+R7 layout mockup ── [owner picks] ── R8 build the pages ────────────────────────────┴─ R9 release
+```
+
+## Risks
+
+| Risk | Impact | What we do |
+|---|---|---|
+| A join is missed and found after release | High: new sets cannot be re-ranked | The completeness test in R1, the read-through in R3, and freezing last |
+| A wrong meaning ships | High | Every card is read against its ayahs. The owner sees changed and doubtful ones first |
+| Saved progress is lost when keys join | High | R5 tests every old key type, and the stronger box always wins |
+| 50 sets make the page heavy or hard to scan | Medium | R6 loads less, and R7 is agreed as a mockup first |

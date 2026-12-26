@@ -172,7 +172,7 @@ Unit tests: `npx tsx --test <files>`, then add each new test file to `test:site`
     `src/pages/privacy/index.astro`, `tests/flashcards.spec.ts`
   - Depends on: Checkpoint C. Size: M
 
-- [ ] **T12: Release gate** (2026-12-14: test:site 123/123, test:lookup 164/164, validate:lookup OK, build OK,
+- [x] **T12: Release gate** (shipped 2026-12-14 as PR 56; 2026-12-14: test:site 123/123, test:lookup 164/164, validate:lookup OK, build OK,
   flashcards+finder Playwright 40/40 incl. 4 axe WCAG 2.1 AA scans; full suite 265 passed / 90 failed, the 47 in
   accessibility/font-verification/navigation are the same test names on origin/main be1bc2a, cards 18 and components
   25 match the known list; code-reviewer pass: 2 required + 3 optional fixed with tests. 10 set pages, 20 words each,
@@ -186,4 +186,86 @@ Unit tests: `npx tsx --test <files>`, then add each new test file to `test:site`
   - Depends on: T1–T11. Size: S
 
 ### Checkpoint D
-- [ ] Owner approves the merge.
+- [x] Owner approves the merge.
+
+---
+
+# Release 2: Sets 11–50 (plan approved by the owner 2026-12-26)
+
+## Phase 1: Words and progress
+
+- [ ] **R1: Join split words and rank the new ones**
+  - Add the approved joins to `MERGES` and the "kept separate" list. Let `extendSets` refresh shipped counts and rank
+    new words after the shipped ones.
+  - Acceptance: Sets 1–10 keep the FROZEN hash. 200 words = 67.6%, 1,000 = 89.1%. A test names any split spelling in the
+    1,000 that is on neither list.
+  - Verify: `npx tsx --test scripts/lib/flashcard-sets.test.ts`
+  - Files: `src/lib/flashcards-keys.ts`, `scripts/lib/flashcard-sets.ts`, its test, `scripts/build-flashcard-sets.ts`
+  - Depends on: the owner's yes to the joins. Size: M
+
+- [ ] **R2: Clean card faces**
+  - Fix, in the builder, faces that start with a doubled letter (مَّاتَ "mmāta"), carry a recitation mark (قَدَمٌۢ), or come from a
+    dictionary key with a digit (عَاد2, عَصَا2, صَٰلِح2).
+  - Acceptance: a test finds none of these in the 1,000. Faces of the live 200 change only where one had the same fault.
+  - Verify: `npx tsx --test scripts/lib/flashcard-cards.test.ts`
+  - Files: `scripts/lib/flashcard-cards.ts`, its test. Depends on: R1. Size: S
+
+- [ ] **R5: Saved progress moves with its word**
+  - On read, move joined keys to their card, and "My words" entries that are now in a set into the set cards. The stronger
+    box wins.
+  - Acceptance: tests for a joined key in `cards`, one in `myWords`, a word in both, and a "My words" word now in Set 11+.
+    Running it twice changes nothing. `qg-finder-words` is untouched.
+  - Verify: `npx tsx --test src/lib/flashcards-store.test.ts`; one Playwright test with old progress.
+  - Files: `src/lib/flashcards-store.ts`, its test, `src/scripts/flashcards-home.ts`, `src/scripts/flashcards-review.ts`
+  - Depends on: R1. Size: M
+
+### Checkpoint 1
+- [ ] `npm run test:site` passes. The live 200 are unchanged except for counts and the approved joins.
+
+## Phase 2: Meanings
+
+- [ ] **R3: Check the 800 new meanings** (four batches of 10 sets)
+  - Read each card against its ayahs. Fix the meaning, face or transliteration in `overrides.json` with a reason. Shorten long
+    meanings. Write a sheet per batch, changed and doubtful words first.
+  - Acceptance: all 800 have a status. No meaning is over 45 characters unless the sheet says why.
+  - Verify: the card tests; the sheet's row count is 800.
+  - Files: `src/data/flashcards/overrides.json`, `docs/superpowers/specs/2026-12-26-flashcards-glosses-11-50.md`
+  - Depends on: R1, R2. Size: L, split by batch
+
+### Checkpoint 2
+- [ ] **The owner signs off on the meanings.**
+
+- [ ] **R4: Freeze Sets 11–50**
+  - Generate the sets and the card files, and add a second frozen hash.
+  - Acceptance: 50 sets of 20, no word twice, and a second run gives the same bytes.
+  - Verify: `npm run test:site`
+  - Files: `src/data/flashcards/sets.json`, `public/data/flashcards/set-*.json`, the set tests
+  - Depends on: Checkpoint 2. Size: S
+
+## Phase 3: Pages
+
+- [ ] **R6: The review loads only the sets it needs**
+  - Acceptance: a first review fetches at most 5 set files. Every choice card still has 4 different meanings, tested for
+    all 1,000 words.
+  - Verify: `npx tsx --test src/lib/flashcards-choices.test.ts`; a Playwright test counts the requests.
+  - Files: `src/scripts/flashcards-review.ts`, `src/lib/flashcards-choices.ts`, its test, `tests/flashcards.spec.ts`
+  - Depends on: none to build; final test after R4. Size: M
+
+- [ ] **R7: Mockup for 50 sets**
+  - Two versions of the home page at 1440 and 390 px: the bar by stage, and a set list that opens the learner's stage.
+  - Acceptance: **the owner picks one.**
+  - Files: `docs/redesign/mockups/flashcards/`. Depends on: none. Size: S
+
+- [ ] **R8: Build the picked layout**
+  - Stages come from one shared list instead of being written into two pages. Update the text that says 200 words,
+    10 sets or 88.3%.
+  - Acceptance: no text pinned to the old numbers. Every set can be reached by keyboard and has a 44 px target on a phone.
+  - Verify: `npm run build`; Playwright, including the axe checks.
+  - Files: `src/pages/flashcards/index.astro`, `src/pages/flashcards/set-[n].astro`, `src/scripts/flashcards-home.ts`,
+    `src/styles/flashcards.css`, `tests/flashcards.spec.ts`
+  - Depends on: R4, R7. Size: M
+
+- [ ] **R9: Release**
+  - Full tests against the known failures on main, a review of the diff, a list of anything held, then the pull request.
+  - Acceptance: spec "Release 2" criteria 1–6 are met. **The owner approves the merge.**
+  - Depends on: all. Size: S
