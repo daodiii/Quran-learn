@@ -336,6 +336,11 @@ every word after it.
   card. A word in "My words" that is now in a set moves to the set. When both exist, the stronger box wins. Nothing is lost.
 - **The bar shows stages first.** Sets 31–50 are 0.2–0.4% each, too thin to see or tap.
 
+- **Home page: layout E.** Today across the page, six stage buttons, and the sets of one stage as tiles. Without
+  JavaScript all six stages are open.
+- **Every word of the example ayah has its meaning under it** on the back of the card (owner, 2026-12-26). They are word
+  meanings, not a translation, and the caption says "word by word".
+
 ### Success criteria
 
 1. 50 set pages build, 20 words each, no word twice, and the FROZEN hash of Sets 1–10 is unchanged.
@@ -344,3 +349,4 @@ every word after it.
 4. No card face starts with a doubled letter, carries a recitation mark, or shows a digit.
 5. A learner with saved progress on every kind of old key loses nothing (tested).
 6. A first review loads at most 5 set files, not 50.
+7. No word of an example ayah is without a meaning (tested).

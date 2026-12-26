@@ -251,12 +251,19 @@ Unit tests: `npx tsx --test <files>`, then add each new test file to `test:site`
   - Files: `src/scripts/flashcards-review.ts`, `src/lib/flashcards-choices.ts`, its test, `tests/flashcards.spec.ts`
   - Depends on: none to build; final test after R4. Size: M
 
-- [ ] **R7: Mockup for 50 sets**
+- [x] **R7: Mockup for 50 sets** (the owner picked E, 2026-12-26)
   - Two versions of the home page at 1440 and 390 px: the bar by stage, and a set list that opens the learner's stage.
   - Acceptance: **the owner picks one.**
   - Files: `docs/redesign/mockups/flashcards/`. Depends on: none. Size: S
 
-- [ ] **R8: Build the picked layout**
+- [x] **R10: A meaning under every word of the example ayah** (asked for by the owner, 2026-12-26)
+  - On the back of a card only: on the front of a look-alike card it would give the answer away.
+  - Data: `src/data/flashcards/ayah-words.json`, one meaning per word, written for that ayah. A new example ayah needs an
+    entry there; a test fails without one.
+  - 17 cards got another example ayah, because the old one used the word in another sense (nine of them in Sets 1–10). A cut ayah no
+    longer starts right after a "not" (14 ayahs did).
+
+- [x] **R8: Build the picked layout** (E)
   - Stages come from one shared list instead of being written into two pages. Update the text that says 200 words,
     10 sets or 88.3%.
   - The page builds rows for Sets 1–10 only, so the home script stops at Set 11 (7 Playwright tests fail until this is done).

@@ -48,3 +48,5 @@ Two versions of the home page for 50 sets in 6 stages. Both cut the Quran bar by
 
 - **D: a list that opens.** The table of today, folded by stage; the learner's stage is open. Shows each set's share.
 - **E: one stage at a time.** Today on top across the page, six stage buttons, and the sets of one stage as tiles. Shorter page.
+
+**Picked: E** (the owner, 2026-12-26). Built in `src/pages/flashcards/index.astro`.

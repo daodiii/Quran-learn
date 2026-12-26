@@ -13,7 +13,7 @@ import { h, ar, setsData, canSave, pct, plural, NO_SAVE } from './flashcards-com
 interface Card {
   k: string; ar: string; tr: string; gloss: string; more?: string; kind: string; root: string | null;
   count: number; lessons: string[]; twin?: boolean;
-  ayah?: { ref: string; at: number; from: number; to: number; len: number; words: string[] };
+  ayah?: { ref: string; at: number; from: number; to: number; len: number; words: string[]; en?: string[] | null };
 }
 
 const { sets, counts, setKeys } = setsData();
@@ -42,19 +42,23 @@ function save() {
 }
 
 // ---------- the back of a card ----------
+// The example ayah. On the back every word has its meaning under it; on the front of a look-alike card the
+// meanings would give the answer away.
 function ayahLine(c: Card, onFront = false): HTMLElement | null {
   const a = c.ayah; if (!a) return null;
-  const p = h('p', { class: 'fc-ayah-ar', lang: 'ar', dir: 'rtl' });
+  const en = onFront ? null : a.en;
+  const p = h('p', { class: en ? 'fc-ayah-ar fc-wbw' : 'fc-ayah-ar', lang: 'ar', dir: 'rtl' });
   if (a.from > 0) p.append('… ');
   a.words.forEach((w, i) => {
     if (i) p.append(' ');
-    p.append(i === a.at - a.from ? h('mark', { class: 'fc-hit' }, w) : w);
+    const word = i === a.at - a.from ? h('mark', { class: 'fc-hit' }, w) : w;
+    p.append(en ? h('span', {}, h('span', {}, word), h('small', { lang: 'en', dir: 'ltr' }, en[i])) : word);
   });
   if (a.to < a.len) p.append(' …');
   if (onFront) return h('figure', { class: 'fc-ayah' }, p, h('figcaption', {}, h('span', {}, `Quran ${a.ref}`)));
   const ref = parseAyahRef(a.ref);
   const play = ref ? h('button', { type: 'button', class: 'fc-play ayah-play', 'data-audio-src': ayahAudioUrl(ref), 'aria-label': `Play the recitation of ${a.ref}` }, svg(icon.play), h('span', {}, 'Listen')) : null;
-  return h('figure', { class: 'fc-ayah' }, p, h('figcaption', {}, h('span', {}, `Quran ${a.ref}`), play));
+  return h('figure', { class: 'fc-ayah' }, p, h('figcaption', {}, h('span', {}, en ? `Quran ${a.ref}, word by word` : `Quran ${a.ref}`), play));
 }
 
 function details(c: Card): HTMLElement {
