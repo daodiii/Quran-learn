@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { parseCorpusRows, groupWords } from './group-words.ts';
-import { rankWords, makeSets, extendSets, MERGES, type SetsFile } from './flashcard-sets.ts';
+import { rankWords, makeSets, extendSets, shippedFirst, MERGES, KEPT_APART, SHIPPED, type SetsFile } from './flashcard-sets.ts';
 
 const FIXTURE = [
   '(1:1:1:1)\tbi\tP\tPREFIX|bi+',
@@ -48,28 +48,56 @@ test('extendSets keeps existing sets and only appends', () => {
   assert.throws(() => extendSets(a, changed), /Set 1 would change/);
 });
 
+test('shipped words stay first even when a merge makes a new word more common; their counts refresh', () => {
+  const ranked = [{ k: 'new', count: 9, first: 5 }, { k: 'w1', count: 8, first: 1 }, { k: 'w2', count: 7, first: 2 }];
+  assert.deepEqual(shippedFirst(ranked, ['w1', 'w2']).map(w => w.k), ['w1', 'w2', 'new']);
+  assert.throws(() => shippedFirst(ranked, ['gone']), /no longer counted/);
+  const old = makeSets([{ k: 'w1', count: 5, first: 1 }, { k: 'w2', count: 4, first: 2 }], 100, 1, 2);
+  assert.equal(extendSets(old, makeSets(shippedFirst(ranked, ['w1', 'w2']), 100, 1, 2)).sets[0].words[0].count, 8);
+});
+
 // ---- The real, committed sets ----
 const file: SetsFile = JSON.parse(readFileSync('src/data/flashcards/sets.json', 'utf8'));
+const ranking = rankWords(groupWords(parseCorpusRows(readFileSync('src/data/morphology/quranic-corpus-morphology-0.4.txt', 'utf8'))));
 const pct = (n: number) => Math.round(1000 * n / file.total) / 10;
 const upTo = (s: number) => file.sets.slice(0, s).flatMap(x => x.words).reduce((n, w) => n + w.count, 0);
 
-test('sets 1–10: 20 words each, coverage as the spec states', () => {
+test('sets 1–50: 20 words each, coverage as the spec states', () => {
   assert.equal(file.total, 77429);
-  assert.equal(file.sets.length, 10);
+  assert.equal(file.sets.length, 50);
   for (const s of file.sets) assert.equal(s.words.length, 20, `Set ${s.n}`);
-  assert.equal(pct(upTo(1)), 32.7);
-  assert.equal(pct(upTo(5)), 56.6);
-  assert.equal(pct(upTo(10)), 66.7);
+  for (const [n, share] of [[1, 32.8], [5, 57.0], [10, 67.6], [20, 78.1], [30, 83.4], [40, 86.8], [50, 89.2]]) assert.equal(pct(upTo(n)), share, `Sets 1–${n}`);
   const keys = file.sets.flatMap(s => s.words.map(w => w.k));
-  assert.equal(new Set(keys).size, 200, 'no word in two sets');
+  assert.equal(new Set(keys).size, 1000, 'no word in two sets');
   for (const k of ['PRON:3MS|PRON', 'PRON:3MP|PRON']) assert.ok(file.sets[0].words.some(w => w.k === k), `${k} in Set 1`);
   for (const gone of Object.keys(MERGES)) assert.ok(!keys.includes(gone.normalize('NFC')), `${gone} is merged, not a card`);
 });
 
 test('the committed sets match a fresh count of the corpus', () => {
-  const corpus = readFileSync('src/data/morphology/quranic-corpus-morphology-0.4.txt', 'utf8');
-  const fresh = makeSets(rankWords(groupWords(parseCorpusRows(corpus))), 77429, 10);
-  assert.deepEqual(fresh.sets, file.sets);
+  const live = file.sets.slice(0, SHIPPED).flatMap(s => s.words.map(w => w.k));
+  assert.deepEqual(makeSets(shippedFirst(ranking, live), 77429, 50).sets, file.sets);
+});
+
+test('one spelling is one card: every split spelling is merged or listed in KEPT_APART', () => {
+  const inSets = new Set(file.sets.flatMap(s => s.words.map(w => w.k)));
+  const kept = new Set(KEPT_APART.map(k => k.normalize('NFC')));
+  const by = new Map<string, string[]>();
+  for (const { k } of ranking) {
+    const [lemma, pos] = k.normalize('NFC').split('|');
+    if (pos === 'V' || pos === 'PRON') continue;
+    const l = lemma.replace(/\d+$/, '');
+    by.set(l, [...(by.get(l) ?? []), k]);
+  }
+  const split = [...by.values()].filter(v => v.length > 1 && v.some(k => inSets.has(k))).flat();
+  assert.deepEqual(split.filter(k => !kept.has(k.normalize('NFC'))), []);
+});
+
+test('merges point at real words, never at another merge', () => {
+  const targets = new Set(ranking.map(w => w.k.normalize('NFC')));
+  for (const [from, to] of Object.entries(MERGES)) {
+    assert.ok(targets.has(to.normalize('NFC')), `${from} -> ${to}`);
+    assert.ok(!targets.has(from.normalize('NFC')), `${from} is still counted`);
+  }
 });
 
 test('every non-pronoun card key is a finder key (lemma|POS in word-lookup.json)', () => {

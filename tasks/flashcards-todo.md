@@ -197,7 +197,7 @@ Unit tests: `npx tsx --test <files>`, then add each new test file to `test:site`
 - [ ] **R1: Join split words and rank the new ones**
   - Add the approved joins to `MERGES` and the "kept separate" list. Let `extendSets` refresh shipped counts and rank
     new words after the shipped ones.
-  - Acceptance: Sets 1–10 keep the FROZEN hash. 200 words = 67.6%, 1,000 = 89.1%. A test names any split spelling in the
+  - Acceptance: Sets 1–10 keep the FROZEN hash. 200 words = 67.6%, 1,000 = 89.2%. A test names any split spelling in the
     1,000 that is on neither list.
   - Verify: `npx tsx --test scripts/lib/flashcard-sets.test.ts`
   - Files: `src/lib/flashcards-keys.ts`, `scripts/lib/flashcard-sets.ts`, its test, `scripts/build-flashcard-sets.ts`

@@ -297,7 +297,7 @@ works. Most common Quran verbs first, in numbered sets like the words. Mockup: `
 
 ## Release 2: Sets 11–50 (plan approved by the owner 2026-12-26)
 
-**Goal:** 1,000 words in 50 sets, 89.1% of the Quran's words (the live 200 words cover 66.7%). It comes before the verb deck.
+**Goal:** 1,000 words in 50 sets, 89.2% of the Quran's words (the live 200 words cover 66.7%). It comes before the verb deck.
 
 ### Words that join
 
@@ -314,7 +314,7 @@ every word after it.
 | 20 (Set 1) | 32.7% | 32.8% |
 | 200 (Sets 1–10) | 66.7% | 67.6% |
 | 500 (Sets 1–25) | 79.9% | 81.1% |
-| 1,000 (Sets 1–50) | 88.3% | 89.1% |
+| 1,000 (Sets 1–50) | 88.3% | 89.2% |
 | 1,500 (not planned) | 92.2% | 92.8% |
 
 ### Stages
@@ -326,7 +326,7 @@ every word after it.
 | 3 | 11–20 | 78.1% |
 | 4 | 21–30 | 83.4% |
 | 5 | 31–40 | 86.8% |
-| 6 | 41–50 | 89.1% |
+| 6 | 41–50 | 89.2% |
 
 ### Rules that change
 
@@ -339,7 +339,7 @@ every word after it.
 ### Success criteria
 
 1. 50 set pages build, 20 words each, no word twice, and the FROZEN hash of Sets 1–10 is unchanged.
-2. The page says 89.1%, and a test recounts it from the corpus.
+2. The page says 89.2%, and a test recounts it from the corpus.
 3. All 800 new meanings are checked, and the owner has signed off.
 4. No card face starts with a doubled letter, carries a recitation mark, or shows a digit.
 5. A learner with saved progress on every kind of old key loses nothing (tested).

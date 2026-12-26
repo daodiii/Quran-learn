@@ -59,10 +59,22 @@ export function shortGloss(easy: string): string {
   return (i < 0 ? easy : easy.slice(0, i)).trim();
 }
 
-function matches(a: Packed, k: string): boolean {
-  if (!k.startsWith('PRON:')) return mergedKey(`${a[3]}|${a[4]}`) === k;
-  const pgn = k.slice(5, k.indexOf('|'));
-  return a[4] === 'PRON' && a[3] === '' && a[6].split('|').includes(pgn);
+// The corpus dictionary form as a card can show it: no number that tells two entries apart (عَاد2), and no first
+// letter doubled by the word before (مَّوْعِد).
+export const dictForm = (k: string) =>
+  k.slice(0, k.lastIndexOf('|')).replace(/\d+$/, '').replace(/^(.[\u064B-\u0650\u0652]*)\u0651/, '$1');
+
+// Some verb entries are cut-off stems (جَرَيْ, عَقَلُ) or passives (بُشِّرَ). Fit to show: a whole "he did" form, ending in -a or
+// -ā and not starting with -u-, or a whole "he does" form (يَشْعُرُ).
+export const wholeVerb = (lemma: string, everPast: boolean) =>
+  (everPast && /(\u064E\u0651?|[اى]\u0670?\u0653?)$/.test(lemma) && !/^.\u064F/.test(lemma) && !/^اسْتُ/.test(lemma))
+  || /^ي.*\u064F\u0651?$/.test(lemma);
+
+// The card key of one lookup entry, or null for a pronoun entry with no person, gender and number.
+function keyOf(a: Packed): string | null {
+  if (a[4] !== 'PRON' || a[3] !== '') return mergedKey(`${a[3]}|${a[4]}`);
+  const pgn = a[6].split('|').find(t => /^\d[MF]?[SDP]$/.test(t));
+  return pgn ? `PRON:${pgn}|PRON` : null;
 }
 
 export function buildCards(
@@ -84,29 +96,43 @@ export function buildCards(
     }
   }
   const surface = new Map(words.map(w => [w.key, bwToArabicSurface(w.surfaceBw)]));
-  const analyses = Object.entries(lookup).flatMap(([norm, list]) => list.map(a => ({ norm, a })));
+  const byKey = new Map<string, { a: Packed }[]>();
+  for (const a of Object.values(lookup).flat()) {
+    const k = keyOf(a);
+    if (k && wanted.has(k)) byKey.set(k, [...(byKey.get(k) ?? []), { a }]);
+  }
 
   const out: Card[][] = sets.sets.map(s => s.words.map(({ k, count }) => {
-    const mine = analyses.filter(x => matches(x.a, k));
+    const mine = byKey.get(k) ?? [];
     // Face. Pronouns: the most common standalone form. Verbs: the "he did" form (past, 3rd person, active) as the
     // Quran writes it, else the dictionary form. Others: a real Quran form with the same letters as the dictionary
     // form (not a plural), the subject (-u) form when there is one. Never with wa-/bi- or endings attached, and never
     // with a first letter doubled by the word before (رَّحِيمٌ after al-). "the" (al-) may stay.
     const doubled = (s: string) => /^.[\u064B-\u0650\u0652]*\u0651/.test(s);
     const onlyArticle = (pre: string[]) => pre.every(p => p.endsWith('|Al+'));
-    const bare = mine.filter(x => !x.a[8].length && onlyArticle(x.a[7]) && !doubled(x.a[0]));
+    // A small mīm on the last letter (بَابٌۢ) belongs to the word after it, not to this word.
+    const joinsNext = (s: string) => /[\u06E2\u06ED]$/.test(s);
+    const bare = mine.filter(x => !x.a[8].length && onlyArticle(x.a[7]) && !doubled(x.a[0]) && !joinsNext(x.a[0]));
     const noAl = (s: string) => normalizeArabic(s).replace(/^ال/, '');
-    const sameLetters = bare.filter(x => x.a[3] && noAl(x.a[0]) === noAl(x.a[3]));
+    const sameLetters = bare.filter(x => x.a[3] && noAl(x.a[0]) === noAl(x.a[3].replace(/\d+$/, '')));
     const feat = (x: { a: Packed }) => x.a[6].split('|');
     const pron = k.startsWith('PRON:'), verb = k.endsWith('|V');
+    const he = (tense: string) => bare.filter(x => !x.a[7].length && feat(x).includes(tense) && feat(x).includes('3MS') && !feat(x).includes('PASS'));
+    const past = verb ? he('PERF') : [];
+    // No "he did" form and no whole dictionary form: show "he does" (يَجْرِى), the plain present when there is one.
+    // Failing that, its most common form with nothing attached (يَعْقِلُونَ).
+    const cutOff = verb && !past.length && !wholeVerb(dictForm(k), mine.some(x => feat(x).includes('PERF')));
+    const present = cutOff ? he('IMPF') : [];
+    const anyForm = cutOff && !present.length ? bare.filter(x => !x.a[7].length && !feat(x).includes('PASS')) : [];
+    const plain = present.filter(x => !feat(x).some(t => t.startsWith('MOOD:')));
     const pool = pron ? bare.filter(x => !x.a[7].length)
-      : verb ? bare.filter(x => !x.a[7].length && feat(x).includes('PERF') && feat(x).includes('3MS') && !feat(x).includes('PASS'))
+      : verb ? (past.length ? past : plain.length ? plain : present.length ? present : anyForm)
       : sameLetters.some(x => feat(x).includes('NOM')) ? sameLetters.filter(x => feat(x).includes('NOM')) : sameLetters;
     const best = [...pool].sort((x, y) => y.a[10] - x.a[10])[0]?.a;
     const useLemma = !best;
     const bw = lemmaBw.get(k) ?? '';
     const auto = useLemma
-      ? { ar: k.slice(0, k.lastIndexOf('|')), tr: (bw.startsWith('{') ? 'i' : '') + bwToTranslit(bw) }
+      ? { ar: dictForm(k), tr: (bw.startsWith('{') ? 'i' : '') + bwToTranslit(bw.replace(/\d+$/, '').replace(/^(.[aiuo]?)~/, '$1')) }
       : { ar: best?.[0] ?? '', tr: best?.[1] ?? '' };
     const ov = overrides[k] ?? {};
     const face = { ar: ov.ar ?? auto.ar, tr: ov.tr ?? auto.tr };

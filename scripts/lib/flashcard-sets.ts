@@ -5,8 +5,9 @@
 // lemma in the corpus, so a pronoun stem counts under its person, gender and number ("PRON:3MS|PRON").
 // Keys are "lemma|POS", built exactly as the finder builds them (analysisFieldsForStem), so a word saved in
 // the finder's "My words" has the same key as its card.
-// Two corpus keys that are one word for a learner are merged (MERGES).
-// Shipped sets are frozen: extendSets() only appends, and throws if an existing set would change.
+// Corpus keys that are one word for a learner are merged (MERGES); KEPT_APART lists the look-alikes that are not.
+// Shipped sets are frozen: extendSets() only appends, and throws if a shipped set's words or order would change.
+// Their counts may be refreshed, since a merge adds uses to a shipped word.
 
 import type { WordOccurrence } from './group-words.ts';
 import { analysisFieldsForStem } from './word-index.ts';
@@ -26,6 +27,18 @@ export const lemmaStem = (w: WordOccurrence) => [...w.stems].reverse().find(s =>
 // Approved by the owner 2026-12-13, before any set shipped. Keys are NFC; compare with .normalize('NFC').
 import { MERGES, mergedKey } from '../../src/lib/flashcards-keys.ts';
 export { MERGES, mergedKey };
+
+// Sets 1 to SHIPPED are live. Their words and order never change.
+export const SHIPPED = 10;
+
+// Entries that share a spelling with another card but mean something else, so they stay separate cards (owner, 2026-12-26).
+export const KEPT_APART = [
+  'مَا|REL', 'مَا|NEG', 'مَا|PREV', 'مَا|INTG', 'مَا|SUB', 'مَا|SUP', 'لَا|NEG', 'لَا|PRO', 'إِن|COND', 'إِن|NEG', 'إِن|CERT',
+  'لَوْلَآ|EXH', 'لَوْلَآ|COND', 'إِذَا|T', 'إِذَا|SUR',
+  'ذَا|DEM', 'حَوْل|N', 'حَوْل|T', 'بَرّ|N', 'بَرّ|ADJ', 'حِسَاب|N', 'حِسَاب|ADJ',
+  'صَٰلِح|N', 'صَٰلِح2|PN',   // good; the prophet Ṣāliḥ
+  'عَاد|N', 'عَاد2|PN',       // one who goes too far; the people of ʿĀd
+];
 
 // The card key a word counts under, after merges. Use wordKey for the corpus key itself.
 export function cardKey(w: WordOccurrence): string | null {
@@ -59,6 +72,17 @@ export function rankWords(words: WordOccurrence[]): Ranked[] {
   return [...by.values()].sort((a, b) => b.count - a.count || a.first - b.first);
 }
 
+// Shipped words first, in their shipped order, then every other word by count.
+export function shippedFirst(ranked: Ranked[], shipped: string[]): Ranked[] {
+  const by = new Map(ranked.map(w => [w.k, w]));
+  const live = new Set(shipped);
+  return [...shipped.map(k => {
+    const w = by.get(k);
+    if (!w) throw new Error(`${k} is in a shipped set but is no longer counted. Fix the merge.`);
+    return w;
+  }), ...ranked.filter(w => !live.has(w.k))];
+}
+
 export function makeSets(ranked: Ranked[], total: number, sets: number, size = 20): SetsFile {
   const out: FlashSet[] = [];
   for (let i = 0; i < sets; i++) {
@@ -70,12 +94,12 @@ export function makeSets(ranked: Ranked[], total: number, sets: number, size = 2
   return { source: 'Quranic Arabic Corpus v0.4 (Kais Dukes, GPL), corpus.quran.com', total, setSize: size, sets: out };
 }
 
-// Keep every existing set exactly; take only the new sets from `fresh`.
-export function extendSets(existing: SetsFile, fresh: SetsFile): SetsFile {
-  existing.sets.forEach((s, i) => {
+// Check that `fresh` keeps the words and order of the first `shipped` sets, then use its counts and new sets.
+export function extendSets(existing: SetsFile, fresh: SetsFile, shipped = existing.sets.length): SetsFile {
+  existing.sets.slice(0, shipped).forEach((s, i) => {
     const f = fresh.sets[i];
     const same = f && f.words.length === s.words.length && f.words.every((w, j) => w.k === s.words[j].k);
     if (!same) throw new Error(`Set ${s.n} would change. Shipped sets are frozen; fix the counting instead.`);
   });
-  return { ...existing, sets: [...existing.sets, ...fresh.sets.slice(existing.sets.length)] };
+  return fresh;
 }

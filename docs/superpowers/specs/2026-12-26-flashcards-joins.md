@@ -201,6 +201,9 @@ Letters in brackets are the corpus tags (N noun, ADJ adjective, T time, LOC plac
 | 121 | يَقِين | certainty, being sure (N, 6) | certain, sure (ADJ, 2) | 8 |
 | 122 | أَبْيَض | white, or very bright (N, 5) | white (ADJ, 3) | 8 |
 
+**Added while building (same rule):** مَعَ "with" (5 more uses, joins the live card) and حَيْثُ "where" (2 more). Kept separate:
+عَاد, the people of ʿĀd, and عَاد "one who goes too far"; صَٰلِح "good" and the prophet Ṣāliḥ.
+
 ## Part 3: kept separate
 
 - مَا: "what" · "not" · "only" (in *innamā*) · "what?" · "as, as long as" · extra *mā*
