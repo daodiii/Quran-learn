@@ -40,12 +40,13 @@ export const serialize = (s: State): string => JSON.stringify(s);
 
 type Storage = { getItem(k: string): string | null; setItem?(k: string, v: string): void };
 
-export function read(storage: Storage = globalThis.localStorage): State {
-  try { return parse(storage.getItem(KEY)); } catch { return empty(); }
+// With every cookie blocked, touching localStorage itself throws, so it is read inside the try.
+export function read(storage?: Storage): State {
+  try { return parse((storage ?? globalThis.localStorage).getItem(KEY)); } catch { return empty(); }
 }
 /** False when the browser will not save (private mode, storage full or blocked). */
-export function write(s: State, storage: Storage = globalThis.localStorage): boolean {
-  try { storage.setItem!(KEY, serialize(s)); return true; } catch { return false; }
+export function write(s: State, storage?: Storage): boolean {
+  try { (storage ?? globalThis.localStorage as Storage).setItem!(KEY, serialize(s)); return true; } catch { return false; }
 }
 
 /**

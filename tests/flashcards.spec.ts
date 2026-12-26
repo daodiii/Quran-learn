@@ -68,7 +68,7 @@ test.describe('Flashcards home', () => {
 });
 
 const cardData = new Map<string, { k: string; ar: string; gloss: string; twin: boolean }>();
-for (let n = 1; n <= 10; n++) for (const c of JSON.parse(readFileSync(`public/data/flashcards/set-${n}.json`, 'utf8')).cards) cardData.set(c.k, c);
+for (let n = 1; n <= sets.length; n++) for (const c of JSON.parse(readFileSync(`public/data/flashcards/set-${n}.json`, 'utf8')).cards) cardData.set(c.k, c);
 const gloss = (k: string) => cardData.get(k)!.gloss;
 
 test.describe('Flashcards review', () => {

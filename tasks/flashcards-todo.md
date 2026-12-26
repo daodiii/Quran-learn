@@ -259,6 +259,8 @@ Unit tests: `npx tsx --test <files>`, then add each new test file to `test:site`
 - [ ] **R8: Build the picked layout**
   - Stages come from one shared list instead of being written into two pages. Update the text that says 200 words,
     10 sets or 88.3%.
+  - The page builds rows for Sets 1–10 only, so the home script stops at Set 11 (7 Playwright tests fail until this is done).
+    The "Sets 1 to 50" label under the bar also runs off a 390 px screen.
   - Acceptance: no text pinned to the old numbers. Every set can be reached by keyboard and has a 44 px target on a phone.
   - Verify: `npm run build`; Playwright, including the axe checks.
   - Files: `src/pages/flashcards/index.astro`, `src/pages/flashcards/set-[n].astro`, `src/scripts/flashcards-home.ts`,
