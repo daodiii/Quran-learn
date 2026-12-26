@@ -214,7 +214,7 @@ test.describe('My words from the finder', () => {
   const layer = JSON.parse(readFileSync('public/data/finder-layer.json', 'utf8'));
   const finderRaw = (now: number) => JSON.stringify({ v: 1, words: [
     { k: 'قَالَ|V', box: 1, due: now - 1000, added: now - 5000 },
-    { k: 'صَبْر|N', box: 0, due: now - 1000, added: now - 4000 },
+    { k: 'قَلَم|N', box: 0, due: now - 1000, added: now - 4000 },
     { k: 'phrase|bismillah', box: 0, due: now - 1000, added: now - 3000 },
   ] });
   const seedFinder = (page: Page, raw: string) =>
@@ -232,7 +232,7 @@ test.describe('My words from the finder', () => {
     expect(await page.evaluate(() => localStorage.getItem('qg-finder-words'))).toBe(raw);
     const s = await saved(page);
     expect(s.cards['قَالَ|V'].box).toBe(2);
-    expect(s.myWords['صَبْر|N'].box).toBe(1);
+    expect(s.myWords['قَلَم|N'].box).toBe(1);
     await page.reload();
     expect(Object.keys((await saved(page)).myWords)).toHaveLength(1);
   });
@@ -241,11 +241,11 @@ test.describe('My words from the finder', () => {
     await seedFinder(page, finderRaw(Date.now()));
     await page.goto('/flashcards/');
     await page.getByRole('link', { name: 'Go over My words' }).click();
-    await expect(page.locator('.fc-face.front .fc-word')).toHaveText('صَبْر');
-    await page.locator('.fc-opt', { hasText: layer['صَبْر|N'].easy.split(': ')[0] }).click();
+    await expect(page.locator('.fc-face.front .fc-word')).toHaveText('قَلَم');
+    await page.locator('.fc-opt', { hasText: layer['قَلَم|N'].easy.split(': ')[0] }).click();
     await expect(page.locator('.fc-opt.right')).toBeVisible();
     await expect(page.locator('.fc-face.back')).toContainText('See it in the word finder');
-    expect((await saved(page)).myWords['صَبْر|N'].box).toBe(2);
+    expect((await saved(page)).myWords['قَلَم|N'].box).toBe(2);
   });
 
   test('the finder My words panel links to Flashcards', async ({ page }) => {
@@ -332,16 +332,16 @@ test.describe('Review fixes', () => {
   test('the review page brings in finder words without a home visit', async ({ page }) => {
     const now = Date.now();
     await page.addInitScript(v => { if (!sessionStorage.getItem('f')) { localStorage.setItem('qg-finder-words', v); sessionStorage.setItem('f', '1'); } },
-      JSON.stringify({ v: 1, words: [{ k: 'صَبْر|N', box: 0, due: now - 1000, added: now - 4000 }] }));
+      JSON.stringify({ v: 1, words: [{ k: 'قَلَم|N', box: 0, due: now - 1000, added: now - 4000 }] }));
     await page.goto('/flashcards/review/');
-    await expect(page.locator('.fc-face.front .fc-word')).toHaveText('صَبْر');
+    await expect(page.locator('.fc-face.front .fc-word')).toHaveText('قَلَم');
   });
 });
 
 test('if the finder meanings fail to load, set cards still run', async ({ page }) => {
   const now = Date.now();
   await page.route('**/data/finder-layer.json', r => r.abort());
-  await seed(page, { v: 1, startedAt: now, cards: { [sets[0][0]]: { box: 3, due: now - 1000, seen: 1 } }, myWords: { 'صَبْر|N': { box: 1, due: now - 1000 } } });
+  await seed(page, { v: 1, startedAt: now, cards: { [sets[0][0]]: { box: 3, due: now - 1000, seen: 1 } }, myWords: { 'قَلَم|N': { box: 1, due: now - 1000 } } });
   await page.goto('/flashcards/review/');
   await expect(page.getByRole('button', { name: /Turn over/ })).toBeVisible();
   await expect(page.getByRole('alert')).toHaveCount(0);

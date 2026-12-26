@@ -16,7 +16,7 @@ let state = store.read();
 // is only read, never changed, and its own review keeps working.
 const finderWords = readFinderWords();
 const moved = store.migrate(state, finderWords, setKeys);
-if (moved.added.length) { state = moved.state; store.write(state); }
+if (moved.state !== state) { state = moved.state; store.write(state); }
 const now = Date.now();
 const today = document.getElementById('today')!;
 

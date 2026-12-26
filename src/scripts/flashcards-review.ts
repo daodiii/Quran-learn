@@ -213,8 +213,9 @@ async function start() {
   cards = new Map(files.flatMap(f => f.cards.map((c: Card) => [c.k, c])));
   options = files.map(f => f.cards.map((c: Card) => ({ k: c.k, ar: c.ar, gloss: c.gloss })));
   // Finder words saved since the last visit to /flashcards/ join here too (the finder list is only read).
-  const moved = store.migrate(saveFailed ? state : store.read(), readFinderWords(), setKeys);
-  if (moved.added.length) { state = moved.state; save(); }
+  const before = saveFailed ? state : store.read();
+  const moved = store.migrate(before, readFinderWords(), setKeys);
+  if (moved.state !== before) { state = moved.state; save(); }
   if (startN > 1) { state = { ...state, cards: startAt(state.cards, sets, startN, Date.now()), startedAt: state.startedAt ?? Date.now() }; save(); }
   const now = Date.now();
   const s = mineOnly ? { due: [], fresh: [] } : session(state.cards, sets, now, { only });
