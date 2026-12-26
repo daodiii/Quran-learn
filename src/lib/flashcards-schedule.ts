@@ -38,14 +38,14 @@ export interface Session { due: string[]; fresh: string[]; set: number | null }
 /**
  * Today's review: every due card (oldest first), then new words from the next unfinished set, up to `newLimit`
  * a day: words first answered since `today` (local midnight) count against it, so a reload brings no extra.
- * `only` (1-based) limits both to one set, for the set pages; there the learner chose the set, so the daily
- * limit does not apply, only `newLimit` per session. `set` is the set the new words come from.
+ * `only` (1-based) limits both to one set, for the set pages; there the learner chose the set, so all its new
+ * words come at once, with no daily limit (unless `newLimit` is given). `set` is the set the new words come from.
  */
 export function session(cards: Cards, sets: string[][], now: number,
   opts: { newLimit?: number; only?: number; today?: number } = {}): Session {
   const { only, today = dayStart(now) } = opts;
   const startedToday = Object.values(cards).filter(c => (c.seen ?? -Infinity) >= today).length;
-  const newLimit = only ? (opts.newLimit ?? NEW_PER_DAY) : Math.max(0, (opts.newLimit ?? NEW_PER_DAY) - startedToday);
+  const newLimit = only ? (opts.newLimit ?? Infinity) : Math.max(0, (opts.newLimit ?? NEW_PER_DAY) - startedToday);
   const scope = only ? new Set(sets[only - 1] ?? []) : null;
   const due = Object.entries(cards)
     .filter(([k, c]) => c.due <= now && (!scope || scope.has(k)))
