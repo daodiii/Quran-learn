@@ -5,6 +5,7 @@
 //   - public/data/word-lookup.json (written forms, transliteration, root, glosses)
 //   - public/data/finder-layer.json (the finder's plain meaning; `check` = not yet confirmed by a reader)
 //   - src/data/vocab/lessons.json (the words each lesson teaches)
+//   - src/data/flashcards/ayah-words.json (what each word of the example ayahs means, in that ayah)
 // Nothing here invents Arabic or meanings.
 
 import type { WordOccurrence } from './group-words.ts';
@@ -13,7 +14,9 @@ import { bwToTranslit } from './buckwalter.ts';
 import { normalizeArabic } from '../../src/lib/arabic-normalize.ts';
 import { cardKey, mergedKey, lemmaStem, type SetsFile } from './flashcard-sets.ts';
 
-export interface CardAyah { ref: string; at: number; from: number; to: number; len: number; words: string[] }
+// en: the meaning of each word in `words`, in this ayah (null when none has been written yet).
+export interface CardAyah { ref: string; at: number; from: number; to: number; len: number; words: string[]; en: string[] | null }
+export type AyahWords = Record<string, { from: number; en: string[] }>;
 export interface Card {
   k: string; ar: string; tr: string; gloss: string; more: string | null; kind: string | null;
   check: boolean; root: string | null; count: number; lessons: string[]; ayah: CardAyah;
@@ -43,13 +46,16 @@ export function ayahText(words: WordOccurrence[], ref: string): string[] {
 
 const refOrder = (r: string) => r.split(':').map(Number).reduce((a, n) => a * 1000 + n, 0);
 
-// occ: [ayah ref, 0-based word index]. Shortest ayah wins, then the first in the Quran.
-export function pickAyah(occ: [string, number][], lens: Map<string, number>): Omit<CardAyah, 'words'> {
+// occ: [ayah ref, 0-based word index]. Shortest ayah wins, then the first in the Quran. A cut never starts right
+// after a "not", which would turn the meaning round (8:17 "and you did not throw").
+export function pickAyah(occ: [string, number][], lens: Map<string, number>,
+  isNot: (ref: string, i: number) => boolean = () => false): Omit<CardAyah, 'words' | 'en'> {
   const [ref, at] = [...occ].sort((x, y) =>
     (lens.get(x[0])! - lens.get(y[0])!) || (refOrder(x[0]) - refOrder(y[0])) || (x[1] - y[1]))[0];
   const len = lens.get(ref)!;
   if (len <= MAX_WORDS) return { ref, at, from: 0, to: len, len };
-  const from = Math.max(0, Math.min(at - 5, len - MAX_WORDS));
+  let from = Math.max(0, Math.min(at - 5, len - MAX_WORDS));
+  while (from > 0 && isNot(ref, from - 1)) from--;
   return { ref, at, from, to: from + MAX_WORDS, len };
 }
 
@@ -80,6 +86,7 @@ function keyOf(a: Packed): string | null {
 export function buildCards(
   sets: SetsFile, words: WordOccurrence[],
   lookup: Record<string, Packed[]>, layer: Record<string, LayerEntry>, lessons: Lessons, overrides: Overrides = {},
+  ayahWords: AyahWords = {},
 ): Card[][] {
   const wanted = new Set(sets.sets.flatMap(s => s.words.map(w => w.k)));
   const occ = new Map<string, [string, number][]>();
@@ -95,6 +102,8 @@ export function buildCards(
       if (!lemmaBw.has(k)) lemmaBw.set(k, lemmaStem(w)?.lemmaBw ?? '');
     }
   }
+  const nots = new Set(words.filter(w => w.stems.some(s => s.pos === 'NEG' || s.pos === 'PRO')).map(w => w.key));
+  const isNot = (ref: string, i: number) => nots.has(`${ref}:${i + 1}`);
   const surface = new Map(words.map(w => [w.key, bwToArabicSurface(w.surfaceBw)]));
   const byKey = new Map<string, { a: Packed }[]>();
   for (const a of Object.values(lookup).flat()) {
@@ -153,11 +162,13 @@ export function buildCards(
     const asFace = all.filter(([ref, i]) => noAl(surface.get(`${ref}:${i + 1}`) ?? '') === noAl(face.ar));
     const named = all.filter(([ref]) => ref === ov.ayah);
     if (ov.ayah && !named.length) throw new Error(`${k}: ${ov.ayah} does not contain this word`);
-    const pick = pickAyah(named.length ? named : asFace.length ? asFace : all, lens);
+    const pick = pickAyah(named.length ? named : asFace.length ? asFace : all, lens, isNot);
+    const aw = ayahWords[pick.ref];
+    const en = aw && pick.from >= aw.from && pick.to <= aw.from + aw.en.length ? aw.en.slice(pick.from - aw.from, pick.to - aw.from) : null;
     return {
       k, ar: face.ar, tr: face.tr, gloss, more, kind: lay?.kind ?? null,
       check: lay ? lay.check : true, root: rootOf, count, lessons: inLessons,
-      ayah: { ...pick, words: ayahText(words, pick.ref).slice(pick.from, pick.to) }, twin: false,
+      ayah: { ...pick, words: ayahText(words, pick.ref).slice(pick.from, pick.to), en }, twin: false,
     };
   }));
   const faces = new Map<string, number>();

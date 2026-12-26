@@ -86,8 +86,21 @@ test('the committed card files match a fresh build (re-run npm run flashcards:da
   const { buildCards } = await import('./flashcard-cards.ts');
   const read = (f: string) => JSON.parse(readFileSync(f, 'utf8'));
   const fresh = buildCards(sets, words, read('public/data/word-lookup.json').words,
-    read('public/data/finder-layer.json'), read('src/data/vocab/lessons.json'), read('src/data/flashcards/overrides.json'));
+    read('public/data/finder-layer.json'), read('src/data/vocab/lessons.json'), read('src/data/flashcards/overrides.json'),
+    read('src/data/flashcards/ayah-words.json'));
   assert.deepEqual(JSON.parse(JSON.stringify(fresh)), cards);
+});
+
+test('every word of every example ayah has a short meaning under it', () => {
+  for (const c of cards.flat()) {
+    assert.equal(c.ayah.en?.length, c.ayah.words.length, `${c.k} ${c.ayah.ref}`);
+    for (const m of c.ayah.en!) assert.ok(m.trim() && m.length <= 36 && !/[|\/\u2014"]/.test(m), `${c.ayah.ref}: ${m}`);
+  }
+});
+
+test('a cut ayah never starts right after a "not" (8:17 would say the opposite)', () => {
+  const nots = new Set(words.filter(w => w.stems.some(s => s.pos === 'NEG' || s.pos === 'PRO')).map(w => w.key));
+  assert.deepEqual(cards.flat().filter(c => c.ayah.from > 0 && nots.has(`${c.ayah.ref}:${c.ayah.from}`)).map(c => c.ayah.ref), []);
 });
 
 test('look-alike cards are flagged; innamā shows as one word', () => {

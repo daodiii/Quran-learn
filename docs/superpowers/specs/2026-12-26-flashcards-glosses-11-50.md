@@ -129,7 +129,7 @@ with its reason. The Arabic is always a real Quran spelling (a test checks this)
 | 531 | 27 | ٱلْفَوْزُ | al-fawzu | success, winning | 19 | 37:60 | was "success, winning, getting what you hoped for". Shorter. |
 | 532 | 27 | يَفْقَهُ | yafqahu | to understand | 19 | 20:28 | was "to understand, to really get it". Shorter. |
 | 534 | 27 | اسْتَعْجَلَ | istaʿjala | to ask to hurry, to want something sooner | 19 | 26:204 | was "to ask for something to come faster, to rush". Shorter. |
-| 535 | 27 | زِينَةُ | zīnatu | decoration, beauty | 19 | 20:59 | was "decoration, beauty that makes something attractive". Shorter. |
+| 535 | 27 | زِينَةُ | zīnatu | decoration, beauty | 19 | 37:6 | was "decoration, beauty that makes something attractive". Shorter. |
 | 542 | 28 | مَتَّعْنَا | mattaʿnā | to let someone enjoy (We let them enjoy) | 18 | 15:88 | was "to let someone enjoy something for a while"; was مَتَّعْ. Only occurs with an ending. |
 | 543 | 28 | دَآبَّةُ | dābbatu | a living creature, an animal | 18 | 45:4 | was "a creature that moves on the earth". Clearer. |
 | 547 | 28 | تُخْفِى | tukhfī | to hide, to keep secret | 18 | 40:19 | was "to be hidden, to keep something secret". The form shown is active. |
@@ -190,7 +190,7 @@ with its reason. The Arabic is always a real Quran spelling (a test checks this)
 | 697 | 35 | زَعَمَ | zaʿama | to claim without proof | 13 | 64:7 | was "to claim, to say something is so without proof". Shorter. |
 | 700 | 35 | مَكَّنَّا | makkannā | to settle, to give power to (We established) | 13 | 18:84 | was "to give someone a firm place and the power to act"; was مَكَّ. The dictionary form is a cut-off stem. |
 | 708 | 36 | صُمٌّ | ṣummun | deaf (many) | 12 | 2:18 | was "deaf"; was أَصَمّ. The plural is 11 of its 12 uses. |
-| 709 | 36 | يَقْطَعُونَ | yaqṭaʿūna | to cut, to cut off (they cut off) | 12 | 9:121 | was "to cut off, to break apart"; was قُطِعَ. Active form; only occurs with an ending. |
+| 709 | 36 | يَقْطَعُونَ | yaqṭaʿūna | to cut, to cut off (they cut off) | 12 | 69:46 | was "to cut off, to break apart"; was قُطِعَ. Active form; only occurs with an ending. |
 | 710 | 36 | ٱلتَّوَّابُ | at-tawwābu | the One who accepts repentance | 12 | 24:10 | was "one who forgives and accepts people when they return to Him". Clearer. |
 | 711 | 36 | أَدْنَىٰٓ | adnā | nearer, lower, less | 12 | 53:9 | was "nearer or lower, less or smaller". Shorter. |
 | 715 | 36 | ٱلْإِحْسَٰنُ | al-iḥsānu | doing good, doing things well and kindly | 12 | 55:60 | was *al-ʾiḥsānu*. Stray hamza sign. |
@@ -326,7 +326,7 @@ with its reason. The Arabic is always a real Quran spelling (a test checks this)
 | 219 | 11 | أَمَّا | ammā | as for | 55 | 80:5 |  |
 | 221 | 12 | نَهَر | nahar | river, stream | 54 | 54:54 |  |
 | 222 | 12 | قَٰتَلَ | qātala | to fight, to wage war | 54 | 3:146 |  |
-| 223 | 12 | جَمِيعٌ | jamīʿun | all, together, as a whole | 53 | 54:44 |  |
+| 223 | 12 | جَمِيعٌ | jamīʿun | all, together, as a whole | 53 | 11:55 |  |
 | 224 | 12 | خَرَجَ | kharaja | to go out, to come out | 53 | 55:22 |  |
 | 225 | 12 | ضَلَّ | ḍalla | to go astray, to lose the way | 53 | 37:71 |  |
 | 226 | 12 | بَعَثَ | baʿatha | to raise up, to send out | 52 | 25:41 |  |
@@ -434,7 +434,7 @@ with its reason. The Arabic is always a real Quran spelling (a test checks this)
 | 368 | 19 | شَرٌّ | sharrun | evil, harm, something bad | 30 | 70:20 |  |
 | 369 | 19 | ٱلْمَلَأُ | al-malaʾu | the chiefs, the leading people of a group | 30 | 7:60 |  |
 | 370 | 19 | لَبِثَ | labitha | to stay, to remain for a time | 30 | 11:69 |  |
-| 371 | 19 | ٱلْحُكْمُ | al-ḥukmu | a ruling, a decision, power to judge | 30 | 19:12 |  |
+| 371 | 19 | ٱلْحُكْمُ | al-ḥukmu | a ruling, a decision, power to judge | 30 | 27:78 |  |
 | 372 | 19 | سَآءَ | sāʾa | to be bad, to be terrible | 30 | 7:177 |  |
 | 373 | 19 | كَرِيمٌ | karīmun | generous, noble, honored | 30 | 26:58 |  |
 | 374 | 19 | أَبْصَرَ | abṣara | to see, to notice | 29 | 6:104 |  |
@@ -477,7 +477,7 @@ with its reason. The Arabic is always a real Quran spelling (a test checks this)
 | 427 | 22 | عِيسَى | ʿīsā | Jesus, the prophet Isa | 25 | 19:34 |  |
 | 428 | 22 | جُنَاحٌ | junāḥun | blame, sin, fault | 25 | 24:29 |  |
 | 429 | 22 | ٱلْبَعِيدُ | al-baʿīdu | far away, distant | 25 | 50:31 |  |
-| 432 | 22 | لِسَانٌ | lisānun | the tongue, a language | 25 | 26:84 |  |
+| 432 | 22 | لِسَانٌ | lisānun | the tongue, a language | 25 | 26:195 |  |
 | 433 | 22 | بَغَىٰ | baghā | to do wrong to others, or to seek something | 25 | 22:60 |  |
 | 434 | 22 | يُجَٰدِلُ | yujādilu | to argue, to dispute | 25 | 22:3 |  |
 | 437 | 22 | طَعَامُ | ṭaʿāmu | food, a meal, something to eat | 24 | 44:44 |  |
@@ -695,7 +695,7 @@ with its reason. The Arabic is always a real Quran spelling (a test checks this)
 | 787 | 40 | شَرَابٌ | sharābun | a drink, something you drink | 11 | 16:10 |  |
 | 788 | 40 | عِنَب | ʿinab | grapes, or a grape vine | 11 | 78:32 |  |
 | 790 | 40 | نَاصِرَ | nāṣira | a helper, someone who gives support | 11 | 86:10 |  |
-| 793 | 40 | بَدَا | badā | to appear, to become clear or show up | 11 | 12:35 |  |
+| 793 | 40 | بَدَا | badā | to appear, to become clear or show up | 11 | 39:48 |  |
 | 795 | 40 | أَذْهَبَ | adhhaba | to take away, to make something go | 11 | 35:34 |  |
 | 801 | 41 | ٱلْقَوِىُّ | al-qawiyyu | strong, powerful | 11 | 42:19 |  |
 | 803 | 41 | بَنَىٰ | banā | to build, to put something up | 11 | 91:5 |  |
@@ -725,7 +725,7 @@ with its reason. The Arabic is always a real Quran spelling (a test checks this)
 | 833 | 42 | فِئَةٌ | fiʾatun | a group of people, a band | 10 | 18:43 |  |
 | 834 | 42 | يُثَبِّتُ | yuthabbitu | to make firm, to keep someone steady | 10 | 14:27 |  |
 | 835 | 42 | مَرَّ | marra | to pass by, to go past | 10 | 11:38 |  |
-| 837 | 42 | ٱلسَّعْىَ | as-saʿya | effort, striving | 10 | 37:102 |  |
+| 837 | 42 | ٱلسَّعْىَ | as-saʿya | effort, striving | 10 | 92:4 |  |
 | 838 | 42 | نَزَعَ | nazaʿa | to pull out, take away, strip off | 10 | 7:108 |  |
 | 841 | 43 | عَشِىّ | ʿashiyy | evening, the late part of the day | 10 | 38:31 |  |
 | 842 | 43 | أَمَدَّ | amadda | to supply generously, to help with more | 10 | 26:133 |  |
@@ -814,7 +814,7 @@ with its reason. The Arabic is always a real Quran spelling (a test checks this)
 | 981 | 50 | تَزْدَادُ | tazdādu | to grow in amount, to get more | 8 | 13:8 |  |
 | 982 | 50 | مُبَارَكٌ | mubārakun | blessed, full of goodness | 8 | 21:50 |  |
 | 983 | 50 | تَفَرَّقَ | tafarraqa | to split into groups, to scatter apart | 8 | 98:4 |  |
-| 985 | 50 | جَنۢبِ | janbi | side, the side of the body or a place | 8 | 39:56 |  |
+| 985 | 50 | جَنۢبِ | janbi | side, the side of the body or a place | 8 | 32:16 |  |
 | 989 | 50 | قَرِينٌ | qarīnun | a close companion who stays with you | 8 | 37:51 |  |
 | 990 | 50 | مِثْقَالُ | mithqālu | weight, the weight of something very small | 8 | 99:7 |  |
 | 991 | 50 | نَفَرَ | nafara | to go out, to march out together | 8 | 9:122 |  |
