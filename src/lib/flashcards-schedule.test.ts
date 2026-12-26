@@ -79,7 +79,7 @@ test('session: limited to one set, due and new words come only from it', () => {
   const c: Cards = { [sets[0][0]]: { box: 1, due: T - 1 }, [sets[4][0]]: { box: 1, due: T - 1 } };
   const s = session(c, sets, T, { only: 5 });
   assert.deepEqual(s.due, [sets[4][0]]);
-  assert.deepEqual(s.fresh, sets[4].slice(1, 11));
+  assert.deepEqual(s.fresh, sets[4].slice(1), 'the whole rest of the set, not 10');
   assert.equal(s.set, 5);
 });
 
@@ -145,7 +145,7 @@ test('session: a set page is not held back by the daily limit', () => {
   const today = T - 1;
   let c: Cards = {};
   for (const k of sets[0].slice(0, 10)) c = answer(c, k, true, T);
-  assert.deepEqual(session(c, sets, T + 1, { today, only: 3 }).fresh, sets[2].slice(0, 10));
+  assert.deepEqual(session(c, sets, T + 1, { today, only: 3 }).fresh, sets[2], 'all 20 words in one go');
 });
 
 test('startAt words do not count as new today', () => {

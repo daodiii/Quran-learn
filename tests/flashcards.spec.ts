@@ -200,6 +200,7 @@ test.describe('Flashcards set pages', () => {
     await expect(page).toHaveURL(/\/flashcards\/review\/\?set=5$/);
     await expect(page.locator('.fc-face.front .fc-word')).toHaveText(cardData.get(sets[4][0])!.ar);
     await expect(page.locator('.fc-rv-top a')).toHaveText(/Set 5/);
+    await expect(page.locator('.fc-rv-top')).toContainText('1 of 20');
   });
 
   test('the home bar and table link to each set page', async ({ page }) => {
