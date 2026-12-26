@@ -43,7 +43,16 @@ function shuffle<T>(list: T[], rnd: () => number): T[] {
   return out;
 }
 
-/** Three wrong choices for `answer`. `upTo` is the learner's current set (1-based); `sets` holds every set's cards. */
+/**
+ * The sets (1-based) a review loads: the sets its cards are in, plus the learner's current set and its two nearest
+ * neighbours, earlier ones first, so the wrong choices have enough words to come from.
+ */
+export function setsToLoad(cardSets: number[], current: number, total: number): number[] {
+  const near = [current, current - 1, current - 2, current + 1, current + 2].filter(n => n >= 1 && n <= total).slice(0, 3);
+  return [...new Set([...cardSets, ...near])].sort((a, b) => a - b);
+}
+
+/** Three wrong choices for `answer`. `upTo` is the learner's current set (1-based); `sets` holds the loaded sets' cards, [] for the rest. */
 export function wrongChoices(answer: Option, sets: Option[][], upTo: number, seed: number): Option[] {
   const rnd = random(seed);
   const met = sets.slice(0, upTo).flat();

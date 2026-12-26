@@ -338,6 +338,22 @@ test.describe('Review fixes', () => {
   });
 });
 
+test('a first review loads only the sets it needs', async ({ page }) => {
+  const asked: string[] = [];
+  page.on('request', r => { const m = r.url().match(/\/flashcards\/(set-\d+)\.json/); if (m) asked.push(m[1]); });
+  await page.goto('/flashcards/review/');
+  await expect(page.locator('.fc-opt')).toHaveCount(4);
+  expect(asked.sort()).toEqual(['set-1', 'set-2', 'set-3']);
+});
+
+test('a word from a late set can be reviewed', async ({ page }) => {
+  const now = Date.now();
+  await seed(page, { v: 1, startedAt: now, cards: { [sets[41][0]]: { box: 1, due: now - 1000, seen: 1 } }, myWords: {} });
+  await page.goto('/flashcards/review/');
+  await expect(page.locator('.fc-face.front .fc-word')).toHaveText(cardData.get(sets[41][0])!.ar);
+  await expect(page.locator('.fc-opt')).toHaveCount(4);
+});
+
 test('if the finder meanings fail to load, set cards still run', async ({ page }) => {
   const now = Date.now();
   await page.route('**/data/finder-layer.json', r => r.abort());

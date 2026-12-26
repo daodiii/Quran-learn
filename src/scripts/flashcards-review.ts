@@ -5,7 +5,7 @@
 
 import * as store from '../lib/flashcards-store';
 import { session, startAt, cardType, known, type CardType } from '../lib/flashcards-schedule';
-import { choiceCard, type Option } from '../lib/flashcards-choices';
+import { choiceCard, setsToLoad, type Option } from '../lib/flashcards-choices';
 import { ayahAudioUrl, parseAyahRef } from '../lib/ayah-ref';
 import { readList as readFinderWords } from '../lib/finder-saved';
 import { h, ar, setsData, canSave, pct, plural, NO_SAVE } from './flashcards-common';
@@ -209,9 +209,6 @@ function done() {
 }
 
 async function start() {
-  const files = await Promise.all(sets.map((_, n) => fetch(`/data/flashcards/set-${n + 1}.json`).then(r => r.json())));
-  cards = new Map(files.flatMap(f => f.cards.map((c: Card) => [c.k, c])));
-  options = files.map(f => f.cards.map((c: Card) => ({ k: c.k, ar: c.ar, gloss: c.gloss })));
   // Finder words saved since the last visit to /flashcards/ join here too (the finder list is only read).
   const before = saveFailed ? state : store.read();
   const moved = store.migrate(before, readFinderWords(), setKeys);
@@ -220,6 +217,16 @@ async function start() {
   const now = Date.now();
   const s = mineOnly ? { due: [], fresh: [] } : session(state.cards, sets, now, { only });
   const mine = only ? [] : Object.entries(state.myWords).filter(([, c]) => c.due <= now);
+  // Load only the sets this review needs; the others stay empty lists.
+  const load = setsToLoad([...s.due, ...s.fresh].map(setOf).filter(n => n > 0), Math.max(learnerSet(), s.set ?? 1), sets.length);
+  options = sets.map(() => []);
+  await Promise.all(load.map(async n => {
+    const r = await fetch(`/data/flashcards/set-${n}.json`);
+    if (!r.ok) throw new Error(`Set ${n} did not load`);
+    const list: Card[] = (await r.json()).cards;
+    for (const c of list) cards.set(c.k, c);
+    options[n - 1] = list.map(c => ({ k: c.k, ar: c.ar, gloss: c.gloss }));
+  }));
   // Words saved in the finder that are not in the sets have no card file: build their card from the finder's
   // plain meanings, loaded only when such a word is due.
   const missing = mine.map(([k]) => k).filter(k => !cards.has(k));
