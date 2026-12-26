@@ -19,7 +19,7 @@ export interface Card {
   check: boolean; root: string | null; count: number; lessons: string[]; ayah: CardAyah;
   twin: boolean;   // another card has the same Arabic face (mā, lā): the review shows the ayah line on the front
 }
-export type Overrides = Record<string, { ar?: string; tr?: string; gloss?: string }>;
+export type Overrides = Record<string, { ar?: string; tr?: string; gloss?: string; more?: string | null; ayah?: string }>;
 type Packed = [string, string, string | null, string, string, number, string, string[], string[], string | null, number, string[]];
 interface LayerEntry { easy: string; kind: string; check: boolean }
 type Lessons = Record<string, { arabic: string }[]>;
@@ -147,11 +147,13 @@ export function buildCards(
     const easy = lay?.easy ?? fallback ?? '';
     const gloss = ov.gloss ?? shortGloss(easy);
     const short = shortGloss(easy);
-    const more = easy.length > short.length ? easy.slice(short.length + 2).trim() : null;
+    const more = ov.more !== undefined ? ov.more : easy.length > short.length ? easy.slice(short.length + 2).trim() : null;
     // The example ayah: prefer places where the word is written like the face, then the shortest ayah.
     const all = occ.get(k) ?? [];
     const asFace = all.filter(([ref, i]) => noAl(surface.get(`${ref}:${i + 1}`) ?? '') === noAl(face.ar));
-    const pick = pickAyah(asFace.length ? asFace : all, lens);
+    const named = all.filter(([ref]) => ref === ov.ayah);
+    if (ov.ayah && !named.length) throw new Error(`${k}: ${ov.ayah} does not contain this word`);
+    const pick = pickAyah(named.length ? named : asFace.length ? asFace : all, lens);
     return {
       k, ar: face.ar, tr: face.tr, gloss, more, kind: lay?.kind ?? null,
       check: lay ? lay.check : true, root: rootOf, count, lessons: inLessons,

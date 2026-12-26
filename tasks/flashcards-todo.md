@@ -194,7 +194,7 @@ Unit tests: `npx tsx --test <files>`, then add each new test file to `test:site`
 
 ## Phase 1: Words and progress
 
-- [ ] **R1: Join split words and rank the new ones**
+- [x] **R1: Join split words and rank the new ones**
   - Add the approved joins to `MERGES` and the "kept separate" list. Let `extendSets` refresh shipped counts and rank
     new words after the shipped ones.
   - Acceptance: Sets 1–10 keep the FROZEN hash. 200 words = 67.6%, 1,000 = 89.2%. A test names any split spelling in the
@@ -203,14 +203,14 @@ Unit tests: `npx tsx --test <files>`, then add each new test file to `test:site`
   - Files: `src/lib/flashcards-keys.ts`, `scripts/lib/flashcard-sets.ts`, its test, `scripts/build-flashcard-sets.ts`
   - Depends on: the owner's yes to the joins. Size: M
 
-- [ ] **R2: Clean card faces**
+- [x] **R2: Clean card faces**
   - Fix, in the builder, faces that start with a doubled letter (مَّاتَ "mmāta"), carry a recitation mark (قَدَمٌۢ), or come from a
     dictionary key with a digit (عَاد2, عَصَا2, صَٰلِح2).
   - Acceptance: a test finds none of these in the 1,000. Faces of the live 200 change only where one had the same fault.
   - Verify: `npx tsx --test scripts/lib/flashcard-cards.test.ts`
   - Files: `scripts/lib/flashcard-cards.ts`, its test. Depends on: R1. Size: S
 
-- [ ] **R5: Saved progress moves with its word**
+- [x] **R5: Saved progress moves with its word**
   - On read, move joined keys to their card, and "My words" entries that are now in a set into the set cards. The stronger
     box wins.
   - Acceptance: tests for a joined key in `cards`, one in `myWords`, a word in both, and a "My words" word now in Set 11+.
@@ -224,7 +224,7 @@ Unit tests: `npx tsx --test <files>`, then add each new test file to `test:site`
 
 ## Phase 2: Meanings
 
-- [ ] **R3: Check the 800 new meanings** (four batches of 10 sets)
+- [x] **R3: Check the 800 new meanings** (four batches of 10 sets)
   - Read each card against its ayahs. Fix the meaning, face or transliteration in `overrides.json` with a reason. Shorten long
     meanings. Write a sheet per batch, changed and doubtful words first.
   - Acceptance: all 800 have a status. No meaning is over 45 characters unless the sheet says why.
@@ -244,7 +244,7 @@ Unit tests: `npx tsx --test <files>`, then add each new test file to `test:site`
 
 ## Phase 3: Pages
 
-- [ ] **R6: The review loads only the sets it needs**
+- [x] **R6: The review loads only the sets it needs**
   - Acceptance: a first review fetches at most 5 set files. Every choice card still has 4 different meanings, tested for
     all 1,000 words.
   - Verify: `npx tsx --test src/lib/flashcards-choices.test.ts`; a Playwright test counts the requests.

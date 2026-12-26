@@ -68,6 +68,13 @@ test('faces are clean: no first letter doubled by the word before, no joining ma
   assert.deepEqual(bad.map(c => `${c.k} ${c.ar} ${c.tr}`), []);
 });
 
+test('Sets 11-50: short meanings, and the transliteration keeps every hamza', () => {
+  const late = cards.slice(10).flat();
+  assert.deepEqual(late.filter(c => c.gloss.length > 45).map(c => c.k), []);
+  assert.deepEqual(late.filter(c => /al-ʾ|ūā$/.test(c.tr)).map(c => c.k), []);
+  assert.deepEqual(late.filter(c => /[\u0624\u0626]/.test(c.ar.slice(1)) && !c.tr.includes('ʾ')).map(c => c.k), []);
+});
+
 test('a verb face is a whole word: a real Quran form, or a whole "he did" or "he does" form', () => {
   const lookup = JSON.parse(readFileSync('public/data/word-lookup.json', 'utf8')).words as Record<string, string[][]>;
   const real = new Set(Object.values(lookup).flatMap(l => l.map(a => a[0])));
