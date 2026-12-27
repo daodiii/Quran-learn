@@ -118,6 +118,11 @@ test('the family: 8 most used forms, plus this card when it ranks lower; most us
   assert.equal(kun.family.length, 9);
   assert.equal(kun.family.at(-1)!.k, kun.k);
   assert.equal(cards.filter(c => c.family.length === 9).length, 8);
+  // a family form that never stands alone says what is joined to it
+  const gave = card('آتَى|V|IMPV|2MP').family.find(r => r.k === 'آتَى|V|PERF|3MS')!;
+  assert.equal(gave.parts!.at(-1)!.role, 'attached');
+  assert.equal(gave.parts!.map(p => p.ar).join('').normalize('NFC'), gave.ar);
+  assert.equal(card('قَالَ|V|IMPF|3MP').family[0].parts, undefined);
   assert.equal(card('قَالَ|V|IMPF|3MP').forms, 25);
   assert.equal(card('قَالَ|V|IMPF|3MP').verbCount, 1618);
 });

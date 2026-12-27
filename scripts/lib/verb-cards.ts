@@ -81,7 +81,7 @@ export function rankVerbs(uses: VerbUse[]): Ranked[] {
 // ---------- the cards ----------
 export type Role = 'attached' | 'front' | 'verb' | 'end';
 export interface Part { ar: string; role: Role; is?: string }   // is: the corpus tag of an attached part
-export interface FamilyRow { k: string; ar: string; count: number }
+export interface FamilyRow { k: string; ar: string; count: number; parts?: Part[] }   // parts: only when something is attached
 export interface VerbCard {
   k: string; verb: string; ar: string; tr: string; count: number; root: string | null;
   parts: Part[];          // joined together they give `ar`
@@ -121,8 +121,9 @@ export function spelling(uses: VerbUse[]): VerbUse {
 export function split(u: VerbUse): Part[] {
   let stem = u.stemBw, front = '', end = u.end;
   if (u.when === 'IMPF') {
-    if (!/^[ytn>&'][aiu]/.test(stem)) throw new Error(`${u.key}: no front letter in ${stem}`);
-    front = stem.slice(0, 2); stem = stem.slice(2);
+    const m = stem.match(/^[ytn>&']~?[aiu]/);   // ~ when the word before doubles it
+    if (!m) throw new Error(`${u.key}: no front letter in ${stem}`);
+    front = m[0]; stem = stem.slice(front.length);
   }
   if (u.when === 'PERF' && u.who === '3FS') {
     const at = stem.match(/t[oiu]?$/);
@@ -164,7 +165,10 @@ export function buildVerbCards(file: SetsFile, uses: VerbUse[]): VerbCard[][] {
     byCard.set(u.k, [...(byCard.get(u.k) ?? []), u]);
     byVerb.set(u.verb, (byVerb.get(u.verb) ?? new Set()).add(u.k));
   }
-  const row = (k: string): FamilyRow => ({ k, ar: bwToArabicSurface(spelling(byCard.get(k)!).word.surfaceBw), count: byCard.get(k)!.length });
+  const row = (k: string): FamilyRow => {
+    const u = spelling(byCard.get(k)!);
+    return { k, ar: bwToArabicSurface(u.word.surfaceBw), count: byCard.get(k)!.length, ...(attached(u) && { parts: split(u) }) };
+  };
   return file.sets.map(s => s.words.map(({ k, count }) => {
     const mine = byCard.get(k);
     if (!mine) throw new Error(`${k} is in a set but no longer counted`);
