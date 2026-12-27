@@ -39,3 +39,14 @@ straight from disk. Add `?view=` with `home`, `start` (first visit), `choice`, `
 - The audio-only card type (waits for a word-audio source, open question 2 in the spec).
 - The My words list, the set pages (`/flashcards/set-5/`), empty and error states (storage blocked).
 - Transliteration with long vowels (ā) falls back to a system font here because the mockup's Geist subset lacks them; the site already handles this.
+
+## Release 2: 50 sets (2026-12-26)
+
+Two versions of the home page for 50 sets in 6 stages. Both cut the Quran bar by stage instead of by set. Open
+`d50-stages.html` or `e50-tiles.html` (straight from disk; the top bar switches version and learner).
+`node docs/redesign/mockups/flashcards/shots50.mjs <outdir>` takes the screenshots. The learner is a sample.
+
+- **D: a list that opens.** The table of today, folded by stage; the learner's stage is open. Shows each set's share.
+- **E: one stage at a time.** Today on top across the page, six stage buttons, and the sets of one stage as tiles. Shorter page.
+
+**Picked: E** (the owner, 2026-12-26). Built in `src/pages/flashcards/index.astro`.

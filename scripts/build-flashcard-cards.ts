@@ -11,7 +11,7 @@ const sets = read('src/data/flashcards/sets.json');
 const words = groupWords(parseCorpusRows(readFileSync('src/data/morphology/quranic-corpus-morphology-0.4.txt', 'utf8')));
 const all = buildCards(sets, words, read('public/data/word-lookup.json').words,
   read('public/data/finder-layer.json'), read('src/data/vocab/lessons.json'),
-  read('src/data/flashcards/overrides.json'));
+  read('src/data/flashcards/overrides.json'), read('src/data/flashcards/ayah-words.json'));
 
 mkdirSync('public/data/flashcards', { recursive: true });
 all.forEach((cards, i) => {

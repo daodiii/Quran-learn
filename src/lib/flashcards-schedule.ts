@@ -3,7 +3,7 @@
 // "My words" but longer: knew it moves a word up one box, not yet sends it back to box 1. The box sets both the
 // wait and the card type. Pure functions that take `now`; storage lives in flashcards-store.ts.
 
-/** `seen` is when the word was first answered, so the daily limit on new words survives a reload. */
+/** `seen` is when a new word was first answered (words from "Start at" or the finder have none), so the daily limit on new words survives a reload. */
 export interface CardState { box: number; due: number; seen?: number }
 export type Cards = Record<string, CardState>;
 export type CardType = 'choice' | 'flip' | 'audio';
@@ -18,7 +18,8 @@ export const NEW_PER_DAY = 10;
 /** Record one answer. A word never seen before counts as box 1, so knowing it moves it to box 2. */
 export function answer(cards: Cards, k: string, knew: boolean, now: number): Cards {
   const box = knew ? Math.min((cards[k]?.box ?? 1) + 1, BOXES) : 1;
-  return { ...cards, [k]: { box, due: now + GAPS[box - 1], seen: cards[k]?.seen ?? now } };
+  const seen = cards[k] ? cards[k].seen : now; // a word that was already in a box is not a new word today
+  return { ...cards, [k]: { box, due: now + GAPS[box - 1], ...(seen === undefined ? {} : { seen }) } };
 }
 
 /** Local midnight before `now`: the start of the learner's day. */

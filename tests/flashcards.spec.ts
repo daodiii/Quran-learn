@@ -14,16 +14,17 @@ const block = (page: Page) =>
 const saved = (page: Page) => page.evaluate(k => JSON.parse(localStorage.getItem(k) ?? 'null'), KEY);
 
 test.describe('Flashcards home', () => {
-  test('a first visit offers Set 1 and states the share of the first 200 words', async ({ page }) => {
+  test('a first visit offers Set 1 and states the share of all 1,000 words', async ({ page }) => {
     await page.goto('/flashcards/');
     await expect(page.getByRole('heading', { name: 'Start with Set 1' })).toBeVisible();
     await expect(page.getByRole('link', { name: 'Start Set 1' })).toHaveAttribute('href', '/flashcards/review/');
-    await expect(page.locator('.fc-axis')).toContainText('Sets 1 to 10: 66.7%');
-    await expect(page.locator('#meter-h')).toContainText('32.7%');
-    await expect(page.locator('#strip a')).toHaveCount(10);
-    await expect(page.locator('#set-rows tr[data-set]')).toHaveCount(10);
+    await expect(page.locator('.fc-axis')).toContainText('All 50 sets: 89.2%');
+    await expect(page.locator('#meter-h')).toContainText('32.8%');
+    await expect(page.locator('#strip > div')).toHaveCount(6);
+    await expect(page.locator('.fc-tiles a')).toHaveCount(50);
+    await expect(page.locator('.fc-tiles a:visible')).toHaveCount(5);
     await expect(page.locator('.fc-nosave')).toHaveCount(0);
-    expect(await page.content()).not.toContain('66.3');
+    expect(await page.locator('main').innerText()).not.toMatch(/66\.7|88\.3|200 words/);
   });
 
   test("Start at Set 5 puts Sets 1-4 into light review and goes to the review", async ({ page }) => {
@@ -47,8 +48,10 @@ test.describe('Flashcards home', () => {
     await expect(page.getByRole('heading', { name: '3 words due today' })).toBeVisible();
     await expect(page.locator('.fc-today')).toContainText('10 new words from Set 2');
     await expect(page.getByRole('link', { name: 'Start review' })).toBeVisible();
-    await expect(page.locator('#strip a[data-set="1"]')).toHaveClass('now');
-    await expect(page.locator('#set-rows tr[data-set="1"] .known')).toHaveText('17 / 20');
+    await expect(page.locator('#strip')).toHaveAttribute('aria-label', /Stage 1: 17 of 100 words known/);
+    await expect(page.locator('.fc-tiles [data-set="1"]')).toContainText('17 of 20 known');
+    await expect(page.locator('.fc-tiles [aria-current]')).toHaveAttribute('data-set', '2');
+    await expect(page.locator('#tab-1')).toContainText('17 / 100');
     await expect(page.locator('#meter-h')).toContainText('You know 17 words');
   });
 
@@ -59,16 +62,44 @@ test.describe('Flashcards home', () => {
     await expect(page.locator('.fc-nosave')).toContainText('will not stay');
   });
 
-  test('no sideways scroll on a phone', async ({ page }) => {
+  test('the page opens at the learner’s stage; the stages work by click and by arrow keys', async ({ page }) => {
+    const now = Date.now();
+    const cards = Object.fromEntries(sets.slice(0, 12).flat().map(k => [k, { box: 5, due: now + 9e8 }]));
+    await seed(page, { v: 1, startedAt: now, cards, myWords: {} });
+    await page.goto('/flashcards/');
+    await expect(page.locator('#tab-3')).toHaveAttribute('aria-selected', 'true');
+    await expect(page.locator('.fc-tiles a:visible')).toHaveCount(10);
+    await expect(page.locator('#tab-1')).toContainText('Done');
+    await page.locator('#tab-5').click();
+    await expect(page.getByRole('heading', { name: 'Sets 31 to 40' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Sets 11 to 20' })).toBeHidden();
+    await page.keyboard.press('ArrowRight');
+    await expect(page.locator('#tab-6')).toBeFocused();
+    await expect(page.locator('.fc-tiles a:visible').last()).toHaveAttribute('href', '/flashcards/set-50/');
+    await page.keyboard.press('ArrowRight');
+    await expect(page.locator('#tab-1')).toHaveAttribute('aria-selected', 'true');
+  });
+
+  test('without JavaScript every set can be reached', async ({ browser }) => {
+    const page = await (await browser.newContext({ javaScriptEnabled: false })).newPage();
+    await page.goto('/flashcards/');
+    await expect(page.locator('.fc-tiles a:visible')).toHaveCount(50);
+    await expect(page.locator('.fc-tabs')).toBeHidden();
+    await page.context().close();
+  });
+
+  test('no sideways scroll on a phone, and every target is 44 px high', async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto('/flashcards/');
     const over = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
     expect(over).toBeLessThanOrEqual(0);
+    const small = await page.locator('main a:visible, main button:visible, main select:visible').evaluateAll(e => e.filter(x => x.getBoundingClientRect().height < 44).map(x => x.textContent));
+    expect(small).toEqual([]);
   });
 });
 
-const cardData = new Map<string, { k: string; ar: string; gloss: string; twin: boolean }>();
-for (let n = 1; n <= 10; n++) for (const c of JSON.parse(readFileSync(`public/data/flashcards/set-${n}.json`, 'utf8')).cards) cardData.set(c.k, c);
+const cardData = new Map<string, { k: string; ar: string; gloss: string; twin: boolean; ayah: { at: number; from: number; words: string[]; en: string[] } }>();
+for (let n = 1; n <= sets.length; n++) for (const c of JSON.parse(readFileSync(`public/data/flashcards/set-${n}.json`, 'utf8')).cards) cardData.set(c.k, c);
 const gloss = (k: string) => cardData.get(k)!.gloss;
 
 test.describe('Flashcards review', () => {
@@ -169,7 +200,7 @@ test.describe('Flashcards review', () => {
     await page.getByRole('button', { name: /I knew it/ }).click();
     await expect(page.getByRole('heading', { name: 'Done for today' })).toBeFocused();
     await expect(page.locator('.fc-done')).toContainText('You went over 1 word. 1 moved up.');
-    await expect(page.locator('.fc-done')).toContainText('66.7%');
+    await expect(page.locator('.fc-done')).toContainText('89.2%');
   });
 
   test('blocked storage: the review still works and says progress will not stay', async ({ page }) => {
@@ -203,9 +234,10 @@ test.describe('Flashcards set pages', () => {
     await expect(page.locator('.fc-rv-top')).toContainText('1 of 20');
   });
 
-  test('the home bar and table link to each set page', async ({ page }) => {
+  test('the home page links to each set page', async ({ page }) => {
     await page.goto('/flashcards/');
-    await page.locator('#set-rows a', { hasText: 'Set 10' }).click();
+    await page.locator('#tab-2').click();
+    await page.locator('.fc-tiles a', { hasText: 'Set 10' }).click();
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Set 10');
   });
 });
@@ -214,7 +246,7 @@ test.describe('My words from the finder', () => {
   const layer = JSON.parse(readFileSync('public/data/finder-layer.json', 'utf8'));
   const finderRaw = (now: number) => JSON.stringify({ v: 1, words: [
     { k: 'قَالَ|V', box: 1, due: now - 1000, added: now - 5000 },
-    { k: 'صَبْر|N', box: 0, due: now - 1000, added: now - 4000 },
+    { k: 'قَلَم|N', box: 0, due: now - 1000, added: now - 4000 },
     { k: 'phrase|bismillah', box: 0, due: now - 1000, added: now - 3000 },
   ] });
   const seedFinder = (page: Page, raw: string) =>
@@ -227,12 +259,12 @@ test.describe('My words from the finder', () => {
     const mine = page.locator('#mine');
     await expect(mine).toBeVisible();
     await expect(mine).toContainText('1 word you saved in the word finder. 1 due now.');
-    await expect(mine).toContainText('1 word you saved is in Sets 1 to 10');
+    await expect(mine).toContainText('1 word you saved is in Sets 1 to 50');
     await expect(mine).toContainText('1 saved item (phrases or word endings) stays in the word finder');
     expect(await page.evaluate(() => localStorage.getItem('qg-finder-words'))).toBe(raw);
     const s = await saved(page);
     expect(s.cards['قَالَ|V'].box).toBe(2);
-    expect(s.myWords['صَبْر|N'].box).toBe(1);
+    expect(s.myWords['قَلَم|N'].box).toBe(1);
     await page.reload();
     expect(Object.keys((await saved(page)).myWords)).toHaveLength(1);
   });
@@ -241,11 +273,11 @@ test.describe('My words from the finder', () => {
     await seedFinder(page, finderRaw(Date.now()));
     await page.goto('/flashcards/');
     await page.getByRole('link', { name: 'Go over My words' }).click();
-    await expect(page.locator('.fc-face.front .fc-word')).toHaveText('صَبْر');
-    await page.locator('.fc-opt', { hasText: layer['صَبْر|N'].easy.split(': ')[0] }).click();
+    await expect(page.locator('.fc-face.front .fc-word')).toHaveText('قَلَم');
+    await page.locator('.fc-opt', { hasText: layer['قَلَم|N'].easy.split(': ')[0] }).click();
     await expect(page.locator('.fc-opt.right')).toBeVisible();
     await expect(page.locator('.fc-face.back')).toContainText('See it in the word finder');
-    expect((await saved(page)).myWords['صَبْر|N'].box).toBe(2);
+    expect((await saved(page)).myWords['قَلَم|N'].box).toBe(2);
   });
 
   test('the finder My words panel links to Flashcards', async ({ page }) => {
@@ -306,6 +338,40 @@ test.describe('Flashcards accessibility (axe, WCAG 2.1 AA, page content)', () =>
   });
 });
 
+test('with storage blocked by the browser, the home page and review still work', async ({ page }) => {
+  await page.addInitScript(() => Object.defineProperty(window, 'localStorage', { get() { throw new DOMException('blocked', 'SecurityError'); } }));
+  await page.goto('/flashcards/');
+  await page.locator('#tab-2').click();
+  await expect(page.getByRole('heading', { name: 'Sets 6 to 10' })).toBeVisible();
+  await page.goto('/flashcards/review/');
+  await expect(page.locator('.fc-face.front .fc-word')).toHaveText(cardData.get(sets[0][0])!.ar);
+});
+
+test.describe('Meanings under the example ayah', () => {
+  test('every word on the back has its meaning, the card’s word is marked, and it fits a phone', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    const now = Date.now();
+    await seed(page, { v: 1, startedAt: now, myWords: {}, cards: { [sets[0][1]]: { box: 3, due: now - 1000, seen: 1 } } });
+    await page.goto('/flashcards/review/');
+    await expect(page.locator('.fc-face.front .fc-wbw')).toHaveCount(0);
+    await page.getByRole('button', { name: /Turn over/ }).click();
+    const ayah = cardData.get(sets[0][1])!.ayah;
+    await expect(page.locator('.fc-wbw small')).toHaveText(ayah.en);
+    await expect(page.locator('.fc-wbw mark')).toHaveText(ayah.words[ayah.at - ayah.from]);
+    const over = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+    expect(over).toBeLessThanOrEqual(0);
+  });
+
+  test('the front of a look-alike card shows the ayah without meanings', async ({ page }) => {
+    const twin = [...cardData.values()].find(c => c.twin)!;
+    const now = Date.now();
+    await seed(page, { v: 1, startedAt: now, myWords: {}, cards: { [twin.k]: { box: 3, due: now - 1000, seen: 1 } } });
+    await page.goto('/flashcards/review/');
+    await expect(page.locator('.fc-face.front .fc-ayah-ar')).toBeVisible();
+    await expect(page.locator('.fc-face.front small')).toHaveCount(0);
+  });
+});
+
 test.describe('Review fixes', () => {
   test('after picking, Enter on a link on the back does not skip the card', async ({ page }) => {
     await page.goto('/flashcards/review/');
@@ -332,16 +398,60 @@ test.describe('Review fixes', () => {
   test('the review page brings in finder words without a home visit', async ({ page }) => {
     const now = Date.now();
     await page.addInitScript(v => { if (!sessionStorage.getItem('f')) { localStorage.setItem('qg-finder-words', v); sessionStorage.setItem('f', '1'); } },
-      JSON.stringify({ v: 1, words: [{ k: 'صَبْر|N', box: 0, due: now - 1000, added: now - 4000 }] }));
+      JSON.stringify({ v: 1, words: [{ k: 'قَلَم|N', box: 0, due: now - 1000, added: now - 4000 }] }));
     await page.goto('/flashcards/review/');
-    await expect(page.locator('.fc-face.front .fc-word')).toHaveText('صَبْر');
+    await expect(page.locator('.fc-face.front .fc-word')).toHaveText('قَلَم');
   });
+});
+
+test('a first review loads only the sets it needs', async ({ page }) => {
+  const asked: string[] = [];
+  page.on('request', r => { const m = r.url().match(/\/flashcards\/(set-\d+)\.json/); if (m) asked.push(m[1]); });
+  await page.goto('/flashcards/review/');
+  await expect(page.locator('.fc-opt')).toHaveCount(4);
+  expect(asked.sort()).toEqual(['set-1', 'set-2', 'set-3']);
+});
+
+test('a word from a late set can be reviewed', async ({ page }) => {
+  const now = Date.now();
+  await seed(page, { v: 1, startedAt: now, cards: { [sets[41][0]]: { box: 1, due: now - 1000, seen: 1 } }, myWords: {} });
+  await page.goto('/flashcards/review/');
+  await expect(page.locator('.fc-face.front .fc-word')).toHaveText(cardData.get(sets[41][0])!.ar);
+  await expect(page.locator('.fc-opt')).toHaveCount(4);
+});
+
+test('one word from a late set does not bring late-set choices into Set 1', async ({ page }) => {
+  const now = Date.now(), asked: string[] = [];
+  page.on('request', r => { const m = r.url().match(/\/flashcards\/(set-\d+)\.json/); if (m) asked.push(m[1]); });
+  await seed(page, { v: 1, startedAt: now, cards: { [sets[46][0]]: { box: 1, due: now + 86_400_000 } }, myWords: {} });
+  await page.goto('/flashcards/review/');
+  await expect(page.locator('.fc-opt')).toHaveCount(4);
+  expect(asked.sort()).toEqual(['set-1', 'set-2', 'set-3']);
+});
+
+test('one set file that does not load does not stop the review', async ({ page }) => {
+  const now = Date.now();
+  await page.route('**/data/flashcards/set-42.json', r => r.abort());
+  await seed(page, { v: 1, startedAt: now, cards: { [sets[41][0]]: { box: 1, due: now - 1000, seen: 1 } }, myWords: {} });
+  await page.goto('/flashcards/review/');
+  await expect(page.locator('.fc-opt')).toHaveCount(4);
+  await page.goto('/flashcards/review/?set=42');
+  await expect(page.getByRole('alert')).toContainText('did not load');
+});
+
+test('Alt+Left on a stage tab is left to the browser', async ({ page }) => {
+  await page.goto('/flashcards/');
+  const tabs = page.getByRole('tab');
+  await tabs.nth(2).click();
+  const stopped = await tabs.nth(2).evaluate(t => !t.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowLeft', altKey: true, bubbles: true, cancelable: true })));
+  expect(stopped).toBe(false);
+  await expect(tabs.nth(2)).toHaveAttribute('aria-selected', 'true');
 });
 
 test('if the finder meanings fail to load, set cards still run', async ({ page }) => {
   const now = Date.now();
   await page.route('**/data/finder-layer.json', r => r.abort());
-  await seed(page, { v: 1, startedAt: now, cards: { [sets[0][0]]: { box: 3, due: now - 1000, seen: 1 } }, myWords: { 'صَبْر|N': { box: 1, due: now - 1000 } } });
+  await seed(page, { v: 1, startedAt: now, cards: { [sets[0][0]]: { box: 3, due: now - 1000, seen: 1 } }, myWords: { 'قَلَم|N': { box: 1, due: now - 1000 } } });
   await page.goto('/flashcards/review/');
   await expect(page.getByRole('button', { name: /Turn over/ })).toBeVisible();
   await expect(page.getByRole('alert')).toHaveCount(0);

@@ -2,9 +2,9 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { meaningWords, wrongChoices, choiceCard, posOf, type Option } from './flashcards-choices.ts';
+import { meaningWords, wrongChoices, choiceCard, posOf, setsToLoad, type Option } from './flashcards-choices.ts';
 
-const sets: Option[][] = Array.from({ length: 10 }, (_, i) =>
+const sets: Option[][] = Array.from({ length: 50 }, (_, i) =>
   JSON.parse(readFileSync(`public/data/flashcards/set-${i + 1}.json`, 'utf8')).cards
     .map((c: Option) => ({ k: c.k, ar: c.ar, gloss: c.gloss })));
 const find = (gloss: string, set = 0) => sets[set].find(c => c.gloss === gloss)!;
@@ -41,9 +41,18 @@ test('earlier sets come first: a Set 1 noun on a learner at Set 5 uses only Sets
   }
 });
 
-test('every Set 1-10 card gets 3 valid wrong choices, on many seeds', () => {
-  for (let s = 0; s < 10; s++) for (const card of sets[s]) for (let seed = 1; seed <= 5; seed++) {
-    const opts = [card, ...wrongChoices(card, sets, s + 1, seed)];
+test('setsToLoad: the cards\' sets plus the current set and two neighbours', () => {
+  assert.deepEqual(setsToLoad([1], 1, 50), [1, 2, 3]);
+  assert.deepEqual(setsToLoad([], 1, 50), [1, 2, 3]);
+  assert.deepEqual(setsToLoad([2, 9, 9], 50, 50), [2, 9, 48, 49, 50]);
+  assert.deepEqual(setsToLoad([5], 5, 50), [3, 4, 5]);
+});
+
+test('every card gets 3 valid wrong choices from only the sets a review loads, on many seeds', () => {
+  for (let s = 0; s < 50; s++) for (const current of [s + 1, 50]) for (const card of sets[s]) for (let seed = 1; seed <= 3; seed++) {
+    const load = setsToLoad([s + 1], current, 50);
+    const loaded = sets.map((x, i) => (load.includes(i + 1) ? x : []));
+    const opts = [card, ...wrongChoices(card, loaded, current, seed)];
     assert.equal(opts.length, 4, card.k);
     assert.equal(new Set(opts.map(o => o.k)).size, 4, `${card.k}: repeated choice`);
     assert.equal(new Set(opts.map(o => o.ar)).size, 4, `${card.k}: two choices with the same Arabic`);

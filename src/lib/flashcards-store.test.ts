@@ -63,7 +63,7 @@ test('cardKeyForFinder: every real finder word key maps, phrases and attached en
   for (const [from, to] of Object.entries(MERGES)) assert.equal(cardKeyForFinder(from), to.normalize('NFC'));
 });
 
-test('every non-pronoun word of Sets 1-10 can be reached from a finder key', () => {
+test('every non-pronoun word of the sets can be reached from a finder key', () => {
   const reached = new Set([...finderKeys].map(cardKeyForFinder));
   for (const k of setKeyList.filter(k => !k.startsWith('PRON:'))) assert.ok(reached.has(k), k);
 });
@@ -72,21 +72,21 @@ test('migrate: a set word joins the set cards, any other word My words; box and 
   const words: Saved[] = [
     { k: 'قَالَ|V', box: 2, due: T + 5, added: T },          // in Set 1
     { k: 'يَوْم|T', box: 0, due: T, added: T },              // merged into يَوْم|N, in Set 2
-    { k: 'صَبْر|N', box: 3, due: T + 9, added: T },          // not in Sets 1-10
+    { k: 'قَلَم|N', box: 3, due: T + 9, added: T },          // not in any set
     { k: 'phrase|bismillah', box: 1, due: T, added: T },
     { k: '|PRON', box: 4, due: T, added: T },
   ];
-  assert.ok(finderKeys.has('قَالَ|V') && finderKeys.has('يَوْم|T') && finderKeys.has('صَبْر|N'), 'real finder keys');
-  assert.ok(setKeys.has('قَالَ|V') && setKeys.has('يَوْم|N') && !setKeys.has('صَبْر|N'));
+  assert.ok(finderKeys.has('قَالَ|V') && finderKeys.has('يَوْم|T') && finderKeys.has('قَلَم|N'), 'real finder keys');
+  assert.ok(setKeys.has('قَالَ|V') && setKeys.has('يَوْم|N') && !setKeys.has('قَلَم|N'));
   const r = migrate(empty(), words, setKeys);
   assert.deepEqual(r.state.cards, { 'قَالَ|V': { box: 3, due: T + 5 }, 'يَوْم|N': { box: 1, due: T } });
-  assert.deepEqual(r.state.myWords, { 'صَبْر|N': { box: 4, due: T + 9 } });
-  assert.deepEqual(r.added, ['قَالَ|V', 'يَوْم|N', 'صَبْر|N']);
+  assert.deepEqual(r.state.myWords, { 'قَلَم|N': { box: 4, due: T + 9 } });
+  assert.deepEqual(r.added, ['قَالَ|V', 'يَوْم|N', 'قَلَم|N']);
   assert.deepEqual(r.unmapped, ['phrase|bismillah', '|PRON']);
 });
 
 test('migrate twice adds nothing, and never overwrites a word already started', () => {
-  const words: Saved[] = [{ k: 'قَالَ|V', box: 2, due: T, added: T }, { k: 'صَبْر|N', box: 0, due: T, added: T }];
+  const words: Saved[] = [{ k: 'قَالَ|V', box: 2, due: T, added: T }, { k: 'قَلَم|N', box: 0, due: T, added: T }];
   const once = migrate(empty(), words, setKeys).state;
   const later = { ...once, cards: { 'قَالَ|V': { box: 6, due: T + 99 } } };
   const twice = migrate(later, words, setKeys);
@@ -95,13 +95,30 @@ test('migrate twice adds nothing, and never overwrites a word already started', 
 });
 
 test('record: an answer goes to the deck that holds the word, a new word to the set cards', () => {
-  const s = migrate(empty(), [{ k: 'صَبْر|N', box: 0, due: T, added: T }], setKeys).state;
-  const a = record(s, 'صَبْر|N', true, T);
-  assert.equal(a.myWords['صَبْر|N'].box, 2);
+  const s = migrate(empty(), [{ k: 'قَلَم|N', box: 0, due: T, added: T }], setKeys).state;
+  const a = record(s, 'قَلَم|N', true, T);
+  assert.equal(a.myWords['قَلَم|N'].box, 2);
   assert.deepEqual(a.cards, {});
   const b = record(a, 'قَالَ|V', true, T);
   assert.equal(b.cards['قَالَ|V'].box, 2);
   assert.equal(b.myWords['قَالَ|V'], undefined);
+});
+
+test('progress saved before two words were joined moves to the joined card; the stronger box stays', () => {
+  const raw = JSON.stringify({ v: 1, startedAt: T, cards: { 'قَبْل|N': { box: 2, due: T } , 'لَو|COND': { box: 5, due: T + 3 } },
+    myWords: { 'قَبْل|T': { box: 4, due: T + 1 }, 'لَو|SUB': { box: 1, due: T }, 'بَيِّنَة|ADJ': { box: 3, due: T + 2 }, 'قَلَم|N': { box: 2, due: T } } });
+  const s = parse(raw);
+  assert.deepEqual(Object.keys(s.myWords).sort(), ['بَيِّنَة|N', 'قَلَم|N', 'قَبْل|N', 'لَو|COND'].sort());
+  const r = migrate(s, [], setKeys);
+  assert.deepEqual(r.state.cards, { 'قَبْل|N': { box: 4, due: T + 1 }, 'لَو|COND': { box: 5, due: T + 3 }, 'بَيِّنَة|N': { box: 3, due: T + 2 } });
+  assert.deepEqual(r.state.myWords, { 'قَلَم|N': { box: 2, due: T } }, 'a word in no set stays');
+  assert.equal(migrate(r.state, [], setKeys).state, r.state, 'a second run changes nothing');
+  assert.deepEqual(parse(serialize(r.state)), r.state);
+});
+
+test('two joined entries in one deck become one card', () => {
+  const s = parse(JSON.stringify({ v: 1, cards: { 'قَبْل|T': { box: 3, due: T, seen: 1 }, 'قَبْل|N': { box: 2, due: T } }, startedAt: null }));
+  assert.deepEqual(s.cards, { 'قَبْل|N': { box: 3, due: T, seen: 1 } });
 });
 
 test('migrate never writes the finder list (it only returns a new state)', () => {

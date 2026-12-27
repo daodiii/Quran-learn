@@ -11,6 +11,7 @@ import '../../styles/fonts.css';
 import '../../styles/learn.css';
 import '../../styles/flashcards.css';
 import setsFile from '../../data/flashcards/sets.json';
+import { stageOf } from '../../lib/flashcards-stages';
 import { readFileSync } from 'node:fs';
 
 export function getStaticPaths() {
@@ -21,7 +22,7 @@ const n = Number(Astro.params.n);
 const set = setsFile.sets[n - 1];
 const cards: { k: string; ar: string; tr: string; gloss: string; count: number }[] =
   JSON.parse(readFileSync(`public/data/flashcards/set-${n}.json`, 'utf8')).cards;
-const stage = n <= 5 ? 1 : 2;
+const stage = stageOf(n).n;
 const last = setsFile.sets.length;
 const fmt = (x: number) => x.toLocaleString('en-US');
 const total = cards.reduce((t, c) => t + c.count, 0);

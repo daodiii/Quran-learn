@@ -22,7 +22,7 @@ test('answer: a new word known goes to box 2, not known to box 1', () => {
 });
 
 test('answer: knew it moves up one box at a time, each with its own gap', () => {
-  let c: Cards = { a: { box: 1, due: T } };
+  let c: Cards = { a: { box: 1, due: T, seen: T } };
   for (let box = 2; box <= 7; box++) {
     c = answer(c, 'a', true, T);
     assert.deepEqual(c.a, { box, due: T + GAPS[box - 1], seen: T });
@@ -119,9 +119,10 @@ test('known: box 4 and up counts, with the share of the Quran\'s words', () => {
   assert.deepEqual(known({}, counts), { words: 0, share: 0 });
 });
 
-test('known: all 200 words known is 66.7%', () => {
-  const all: Cards = Object.fromEntries(sets.flat().map(k => [k, { box: 5, due: 0 }]));
-  assert.equal(Math.round(known(all, counts).share * 1000) / 10, 66.7);
+test('known: Sets 1-10 are 67.6%, all 50 sets 89.2%', () => {
+  const share = (n: number) => Math.round(1000 * known(Object.fromEntries(sets.slice(0, n).flat().map(k => [k, { box: 5, due: 0 }])), counts).share) / 10;
+  assert.equal(share(10), 67.6);
+  assert.equal(share(50), 89.2);
 });
 
 test('session: the 10 new words a day survive a reload', () => {
@@ -151,4 +152,11 @@ test('session: a set page is not held back by the daily limit', () => {
 test('startAt words do not count as new today', () => {
   const c = startAt({}, sets, 3, T);
   assert.deepEqual(session(c, sets, T, { today: T - 1 }).fresh, sets[2].slice(0, 10));
+});
+
+test('going over words from "Start at" does not use up the day\'s new words', () => {
+  let c = startAt({}, sets, 6, T - 10 * DAY);
+  for (const k of sets[0]) c = answer(c, k, true, T);
+  assert.equal(c[sets[0][0]].seen, undefined);
+  assert.equal(session(c, sets, T, { today: T - 1000 }).fresh.length, 10);
 });

@@ -1,14 +1,15 @@
 // src/scripts/flashcards-home.ts
-// /flashcards/: fills the Today block and colours the Quran bar and the sets table from progress saved on this
-// device. A first visit keeps the page as built (Start Set 1, and "Start at" for learners from another device).
+// /flashcards/: fills the Today block and opens the learner's stage, and colours the Quran bar and the set tiles from
+// progress saved on this device. A first visit keeps the page as built (Start Set 1, and "Start at" for learners from another device).
 
 import * as store from '../lib/flashcards-store';
 import { session, startAt, known, dayStart } from '../lib/flashcards-schedule';
 import { readList as readFinderWords } from '../lib/finder-saved';
 import { cardKeyForFinder } from '../lib/flashcards-keys';
+import { STAGES, stageOf } from '../lib/flashcards-stages';
 import { h, setsData, setProgress, canSave, pct, plural, NO_SAVE } from './flashcards-common';
 
-const { data, sets, counts, setKeys } = setsData();
+const { sets, counts, setKeys } = setsData();
 const saving = canSave();
 let state = store.read();
 
@@ -16,24 +17,63 @@ let state = store.read();
 // is only read, never changed, and its own review keeps working.
 const finderWords = readFinderWords();
 const moved = store.migrate(state, finderWords, setKeys);
-if (moved.added.length) { state = moved.state; store.write(state); }
+if (moved.state !== state) { state = moved.state; store.write(state); }
 const now = Date.now();
 const today = document.getElementById('today')!;
 
-function paint() {
-  const strip = document.getElementById('strip')!;
-  data.sets.forEach((s, i) => {
-    const p = setProgress(state.cards, sets[i]);
-    const word = { done: 'done', now: 'learning now', next: 'not started' }[p.state];
-    const seg = strip.querySelector<HTMLElement>(`[data-set="${s.n}"]`)!;
-    seg.className = p.state;
-    seg.style.setProperty('--k', `${(p.known / sets[i].length) * 100}%`);
-    seg.setAttribute('aria-label', `Set ${s.n}: ${s.share}% of the Quran’s words, ${word}, ${p.known} of ${sets[i].length} known`);
-    const row = document.querySelector<HTMLElement>(`#set-rows tr[data-set="${s.n}"]`)!;
-    row.className = p.state;
-    row.querySelector('.known')!.textContent = `${p.known} / ${sets[i].length}`;
-    row.querySelector('.st')!.textContent = { done: 'Done', now: 'In progress', next: 'Not started' }[p.state];
+const ses = session(state.cards, sets, now);
+const started = Object.keys(state.cards).length > 0 || Object.keys(state.myWords).length > 0;
+const currentSet = ses.set ?? sets.length; // the set new words come from
+
+const tabs = [...document.querySelectorAll<HTMLElement>('.fc-tabs [role="tab"]')];
+function openStage(n: number, focus = false) {
+  tabs.forEach(t => {
+    const on = Number(t.dataset.stage) === n;
+    t.setAttribute('aria-selected', String(on));
+    t.tabIndex = on ? 0 : -1;
+    document.getElementById(`stage-${t.dataset.stage}`)!.classList.toggle('on', on);
+    if (on && focus) t.focus();
   });
+}
+tabs.forEach((t, i) => {
+  t.addEventListener('click', () => openStage(i + 1));
+  t.addEventListener('keydown', e => {
+    if (e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return; // Alt+Left is the browser's Back
+    const to = { ArrowRight: i + 1, ArrowLeft: i - 1, Home: 0, End: tabs.length - 1 }[e.key];
+    if (to === undefined) return;
+    e.preventDefault();
+    openStage(((to + tabs.length) % tabs.length) + 1, true);
+  });
+});
+
+function paint() {
+  const progress = sets.map(s => setProgress(state.cards, s));
+  progress.forEach((p, i) => {
+    const size = sets[i].length;
+    const tile = document.querySelector<HTMLElement>(`.fc-tiles [data-set="${i + 1}"]`)!;
+    tile.className = p.state;
+    tile.style.setProperty('--k', `${(p.known / size) * 100}%`);
+    tile.querySelector('small')!.textContent =
+      p.state === 'done' ? 'Done' : p.known ? `${p.known} of ${size} known` : p.started ? 'Started' : 'Not started';
+    if (started && i + 1 === currentSet && p.state !== 'done') tile.setAttribute('aria-current', 'step');
+  });
+  const strip = document.getElementById('strip')!;
+  const here = stageOf(currentSet).n;
+  const said = STAGES.map(st => {
+    const words = sets.slice(st.from - 1, st.to).reduce((t, s) => t + s.length, 0);
+    const got = progress.slice(st.from - 1, st.to).reduce((t, p) => t + p.known, 0);
+    const done = got === words;
+    const part = strip.querySelector<HTMLElement>(`[data-stage="${st.n}"]`)!;
+    part.className = done ? 'done lit' : st.n === here ? 'now' : 'next';
+    if (got && !done) part.classList.add('part');
+    part.style.setProperty('--k', `${(got / words) * 100}%`);
+    const tab = tabs[st.n - 1];
+    tab.classList.toggle('done', done);
+    tab.querySelector('small')!.textContent = done ? 'Done' : `${got} / ${words}`;
+    return `Stage ${st.n}: ${got} of ${words} words known`;
+  });
+  if (started) strip.setAttribute('aria-label', `Six stages. ${said.join('. ')}.`);
+  openStage(here);
   const k = known(state.cards, counts);
   if (k.words) document.getElementById('meter-h')!.replaceChildren(
     'You know ', h('b', {}, plural(k.words, 'word')), ', about ', h('b', {}, pct(k.share)), ' of the Quran’s words.');
@@ -46,9 +86,8 @@ function whenText(due: number): string {
 }
 
 function renderToday() {
-  const started = Object.keys(state.cards).length > 0 || Object.keys(state.myWords).length > 0;
   if (!started) return; // first visit: the built page is already right
-  const s = session(state.cards, sets, now);
+  const s = ses;
   const mineDue = Object.values(state.myWords).filter(c => c.due <= now).length;
   const due = s.due.length + mineDue;
   const parts: string[] = [];

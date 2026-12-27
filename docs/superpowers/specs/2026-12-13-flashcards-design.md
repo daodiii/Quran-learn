@@ -294,3 +294,59 @@ works. Most common Quran verbs first, in numbered sets like the words. Mockup: `
 - **Back:** how the form is built (يَـ present, the verb, ـونَ they), the verb's family with Quran counts (past,
   present, command, passive), and the full ayah.
 - It gets its own spec section and plan once v1 is out. It reuses the schedule, store and review screen.
+
+## Release 2: Sets 11–50 (plan approved by the owner 2026-12-26)
+
+**Goal:** 1,000 words in 50 sets, 89.2% of the Quran's words (the live 200 words cover 66.7%). It comes before the verb deck.
+
+### Words that join
+
+One spelling is one card unless the meanings really differ. The full list is in
+`2026-12-26-flashcards-joins.md`. Joining happens before the new sets freeze, because a join found later would move
+every word after it.
+
+- Sets 1–10 keep their words and order. Their counts and shares are refreshed, since joined uses now count.
+- After Set 10, words are ranked by their joined count. Five new words are more common than word 200
+  (*bayyina, qalīl, ākhar, kathīr, ayy*) but go in Set 11, because shipped sets never change.
+
+| Cards | Before joining | After joining |
+|---|---|---|
+| 20 (Set 1) | 32.7% | 32.8% |
+| 200 (Sets 1–10) | 66.7% | 67.6% |
+| 500 (Sets 1–25) | 79.9% | 81.1% |
+| 1,000 (Sets 1–50) | 88.3% | 89.2% |
+| 1,500 (not planned) | 92.2% | 92.8% |
+
+### Stages
+
+| Stage | Sets | Share when done |
+|---|---|---|
+| 1 | 1–5 | 57.0% |
+| 2 | 6–10 | 67.6% |
+| 3 | 11–20 | 78.1% |
+| 4 | 21–30 | 83.4% |
+| 5 | 31–40 | 86.8% |
+| 6 | 41–50 | 89.2% |
+
+### Rules that change
+
+- **Opening a set gives all of its new words** (live since 2026-12-26). The daily review still adds up to 10 a day.
+- **The review loads only the sets it needs:** the sets of today's cards, plus enough nearby sets for the wrong choices.
+- **Saved progress follows a joined or newly added word.** A saved key that joined another word moves to that word's
+  card. A word in "My words" that is now in a set moves to the set. When both exist, the stronger box wins. Nothing is lost.
+- **The bar shows stages first.** Sets 31–50 are 0.2–0.4% each, too thin to see or tap.
+
+- **Home page: layout E.** Today across the page, six stage buttons, and the sets of one stage as tiles. Without
+  JavaScript all six stages are open.
+- **Every word of the example ayah has its meaning under it** on the back of the card (owner, 2026-12-26). They are word
+  meanings, not a translation, and the caption says "word by word".
+
+### Success criteria
+
+1. 50 set pages build, 20 words each, no word twice, and the FROZEN hash of Sets 1–10 is unchanged.
+2. The page says 89.2%, and a test recounts it from the corpus.
+3. All 800 new meanings are checked, and the owner has signed off.
+4. No card face starts with a doubled letter, carries a recitation mark, or shows a digit.
+5. A learner with saved progress on every kind of old key loses nothing (tested).
+6. A first review loads at most 5 set files, not 50.
+7. No word of an example ayah is without a meaning (tested).
