@@ -1,6 +1,8 @@
 # Flashcards: meaning check for Sets 11–50 (words 201–1,000)
 
-Status: **checked by Claude on 2026-12-26, waiting for the owner.** Task R3 in `tasks/flashcards-todo.md`.
+Status: **settled on 2026-12-27.** The owner chose Quran.com, with Sahih International first, as the reference. All 1,000
+cards were read next to it. A script compared all 6,763 words under the example verses, and the 741 that shared no word
+with it were read. 12 card meanings and 29 words changed, and "God" became "Allah". Where a meaning differs only in plainer words ("hide" for "conceal"), the plain word stays. Task R3 in `tasks/flashcards-todo.md`.
 
 How it was checked: every card was read next to a line from the Quran. Where a word looked like it had two meanings, or
 a wrong form, all its places in the corpus file were listed. Fixes are in `src/data/flashcards/overrides.json`, each
@@ -11,21 +13,21 @@ with its reason. The Arabic is always a real Quran spelling (a test checks this)
 - A meaning with ";" has two senses, and both are in the Quran.
 - A verb whose form is not "he did" says so in brackets, for example "(they ask)".
 
-## 1. Please look at these (14)
+## 1. The 14 doubtful ones, now settled
 
 | # | Set | Arabic | Say it | Meaning on the card | Times | Example | Note |
 |---|---|---|---|---|---|---|---|
-| 329 | 17 | ٱسْتَوَىٰ | istawā | to rise over; to be equal | 35 | 20:5 | Used of God and the Throne (20:5). "To rise over" is the usual English. Is that the wording you want? |
+| 329 | 17 | ٱسْتَوَىٰ | istawā | to be established above; to be equal | 35 | 20:5 | Sahih International, 20:5: "above the Throne established". |
 | 366 | 19 | وَلَّىٰ | wallā | to turn, to turn away | 30 | 31:7 | To turn the face to (2:144) and to turn away (31:7). |
 | 404 | 21 | هُنَّ | hunna | they (women) | 27 | 58:2 | Plain words instead of "3rd feminine plural". |
 | 487 | 25 | مَا | mā | (extra mā: adds emphasis) | 21 | 89:16 | This mā adds emphasis and has no English word. Is the bracket clear enough? |
 | 502 | 26 | ٱلْبَرِّ | al-barri | dry land; good, righteous | 21 | 6:59 | One card for two words the corpus files together: "land" (12 of 21) and "good, righteous" (9 of 21). |
 | 576 | 29 | نِعْمَ | niʿma | how excellent! | 17 | 38:30 | A word of praise; the corpus calls it a verb. |
 | 595 | 30 | هُمَا | humā | they two, both of them | 16 | 9:40 | Plain words instead of "dual". |
-| 610 | 31 | يُؤْفَكُونَ | yuʾfakūna | to be turned from the truth (they are) | 16 | 43:87 | Most uses are "they are turned away" (13 of 16); the other 3 are active, "to make up lies" (7:117). |
+| 610 | 31 | يُؤْفَكُونَ | yuʾfakūna | to be deluded, turned away (they are) | 16 | 43:87 | Sahih International, 43:87: "deluded". Before that: Most uses are "they are turned away" (13 of 16); the other 3 are active, "to make up lies" (7:117). |
 | 667 | 34 | عَدَلَ | ʿadala | to be fair; to treat as equal | 14 | 5:8 | "To be fair" in 5:8; "to treat others as equal to God" in 6:1. |
-| 745 | 38 | مُعْجِزِينَ | muʿjizīna | those who can escape (God) | 12 | 24:57 | In the Quran nearly always with "not": they cannot escape God. |
-| 848 | 43 | ٱلْجَبَّارُ | al-jabbāru | a tyrant; the Almighty (of God) | 10 | 14:15 | Usually a tyrant; in 59:23 it is a name of God. Is "the Almighty" the word you want for the name? |
+| 745 | 38 | مُعْجِزِينَ | muʿjizīna | those who can escape (Allah) | 12 | 24:57 | In the Quran nearly always with "not": they cannot escape God. |
+| 848 | 43 | ٱلْجَبَّارُ | al-jabbāru | a tyrant; the Compeller (a name of Allah) | 10 | 14:15 | Sahih International, 59:23: "the Compeller". |
 | 862 | 44 | ٱلْجِنَّةُ | al-jinnatu | the jinn; madness | 10 | 114:6 | "The jinn" in 114:6; "madness" in 23:25. |
 | 969 | 49 | يَزَالُ | yazālu | (with "not") still, to keep on | 8 | 9:110 | Mostly used with "not", which together means "still" (9:110). |
 | 988 | 50 | ٱلْمُحْصَنَٰتِ | al-muḥṣanāti | chaste women; married women | 8 | 24:23 | "Chaste" in 24:23, "married" in 4:24. |
@@ -40,27 +42,27 @@ with its reason. The Arabic is always a real Quran spelling (a test checks this)
 | 218 | 11 | ضَرَبَ | ḍaraba | to strike; to give an example; to travel | 55 | 43:57 | was "to strike; also to give an example, or to travel". Shorter. |
 | 220 | 11 | أَقَامَ | aqāma | to keep up, to establish (the prayer) | 54 | 8:3 | was "to keep up, to set up and do properly ("keep up the prayer")". Shorter. |
 | 229 | 12 | ٱلْمُجْرِمُ | al-mujrimu | wrongdoer, guilty person | 52 | 70:11 | was "wrongdoer, a person who does evil or breaks the law". Shorter. |
-| 240 | 12 | ٱلْمُتَّقِينَ | al-muttaqīna | the God-fearing, mindful people | 49 | 15:45 | was "those who guard themselves against wrong". Clearer on its own. |
+| 240 | 12 | ٱلْمُتَّقِينَ | al-muttaqīna | the righteous, those who fear Allah | 49 | 15:45 | Sahih International: "the righteous" (15:45). Before that: was "those who guard themselves against wrong". Clearer on its own. |
 | 243 | 13 | يَعْقِلُونَ | yaʿqilūna | to use one's mind (they think) | 49 | 29:35 | was "to think things through, to use one's mind"; was نَعْقِلُ. Its best-known form. |
 | 250 | 13 | ٱلسَّاعَةُ | as-sāʿatu | the Hour (the Last Day); a moment | 48 | 54:1 | was "the Hour". Says which hour. |
 | 255 | 13 | أَبٌ | abun | father | 46 | 80:35 | was *ab*. The ending was missing from the transliteration. |
-| 258 | 13 | ٱلْإِيمَٰنُ | al-īmānu | faith, belief and trust in God | 45 | 40:10 | was *al-ʾīmānu*. Stray hamza sign. |
+| 258 | 13 | ٱلْإِيمَٰنُ | al-īmānu | faith, belief and trust in Allah | 45 | 40:10 | was *al-ʾīmānu*. Stray hamza sign. |
 | 260 | 13 | أُو۟لِى | ūlī | those who have, owners of | 45 | 73:11 | was "owners of, people who have something ("people of understanding")". Shorter. |
 | 261 | 14 | ذَرْهُمْ | dharhum | to leave alone, to let be (leave them!) | 45 | 15:3 | was "to leave alone, to let be"; was تَذَرُ. The command is its best-known form. |
 | 264 | 14 | شَهِدَ | shahida | to witness, to be present | 44 | 41:20 | was "to witness, to see and speak the truth about something". Shorter; both senses occur (2:185). |
-| 265 | 14 | مُشْرِكٌ | mushrikun | one who worships others beside God | 44 | 24:3 | was "one who sets partners beside God". Clearer. |
+| 265 | 14 | مُشْرِكٌ | mushrikun | one who worships others beside Allah | 44 | 24:3 | was "one who sets partners beside God". Clearer. |
 | 270 | 14 | ٱلْحَمْدُ | al-ḥamdu | praise, thanks | 43 | 1:2 | was "praise, thanks given to someone for what is good". Shorter. |
 | 272 | 14 | إِسْرَٰٓءِيلَ | isrāʾīla | Israel, a name of the prophet Yaqub | 43 | 26:59 | was "Israel"; was إِسْرَائِيل. Quran spelling. |
 | 273 | 14 | أَغْنَىٰ | aghnā | to be of use to; to make rich | 43 | 53:48 | was "to be of use, to help or save". 53:48 means "to make rich". |
-| 275 | 14 | سَبَّحَ | sabbaḥa | to glorify God | 42 | 87:1 | was "to glorify God, to say He is far above any fault". Shorter. |
+| 275 | 14 | سَبَّحَ | sabbaḥa | to glorify Allah | 42 | 87:1 | was "to glorify God, to say He is far above any fault". Shorter. |
 | 277 | 14 | ٱسْتَطَاعَ | istaṭāʿa | to be able to | 42 | 3:97 | was "to be able, to have the power to do something". Shorter. |
 | 286 | 15 | عَذَّبَ | ʿadhdhaba | to punish | 41 | 88:24 | was "to punish, to make someone suffer for what they did". Shorter. |
 | 287 | 15 | تَرَكَ | taraka | to leave, to leave behind | 40 | 2:180 | was "to leave, to go away from something". Fits 2:180. |
 | 290 | 15 | نُرِىٓ | nurī | to show (We show) | 40 | 6:75 | was "to show, to let someone see". Matches the form shown. |
 | 292 | 15 | لَوْلَآ | lawlā | why not…? if only | 40 | 68:28 | was "why not, if only". Tells the two lawlā cards apart. |
 | 300 | 15 | أَلَآ | alā | listen! surely | 39 | 37:151 | was "pay attention, indeed". It is a call for attention. |
-| 302 | 16 | مُسْلِم | muslim | Muslim, one who submits to God | 39 | 68:35 | was "a Muslim, someone who gives themselves to God". Shorter. |
-| 314 | 16 | فَاسِق | fāsiq | one who openly disobeys God | 37 | 49:6 | was "someone who openly breaks God's rules". Clearer. |
+| 302 | 16 | مُسْلِم | muslim | Muslim, one who submits to Allah | 39 | 68:35 | was "a Muslim, someone who gives themselves to God". Shorter. |
+| 314 | 16 | فَاسِق | fāsiq | one who openly disobeys Allah | 37 | 49:6 | was "someone who openly breaks God's rules". Clearer. |
 | 315 | 16 | يَحْزَنُونَ | yaḥzanūna | to grieve, to be sad (they grieve) | 37 | 10:62 | was "to grieve, to feel sad"; was تَحْزَنْ. Its most common form. |
 | 317 | 16 | ٱلْكُفْرَ | al-kufra | disbelief; ingratitude | 37 | 3:177 | was "disbelief, rejecting the truth, also ungratefulness". Shorter. |
 | 318 | 16 | بِئْسَ | biʾsa | how bad! what a bad… | 37 | 11:99 | was "to be bad, to be wretched". It is a cry of blame, not "to be bad". |
@@ -86,7 +88,7 @@ with its reason. The Arabic is always a real Quran spelling (a test checks this)
 | 395 | 20 | أَصْبَحَ | aṣbaḥa | to become; to wake up in the morning | 28 | 67:30 | was "to become, to wake up and find oneself in a state". Shorter. |
 | 397 | 20 | سَوَآءٌ | sawāʾun | the same, equal; the middle | 27 | 37:55 | was "the same, equal, alike". 37:55 means "the middle". |
 | 401 | 21 | عَصَوا۟ | ʿaṣaw | to disobey (they disobeyed) | 27 | 5:78 | was "to disobey, to go against an order"; was عَصَا. The dictionary form looked like ʿaṣā "staff". |
-| 406 | 21 | جَٰهَدَ | jāhada | to strive, to struggle for God's cause | 27 | 29:6 | was "to strive hard, to struggle for God's cause". Shorter. |
+| 406 | 21 | جَٰهَدَ | jāhada | to strive, to struggle for Allah's cause | 27 | 29:6 | was "to strive hard, to struggle for God's cause". Shorter. |
 | 412 | 21 | مَاذَا | mādhā | what? | 26 | 12:71 | was "what? asks about a thing". Shorter. |
 | 419 | 21 | زَيَّنَ | zayyana | to make something look beautiful | 26 | 47:14 | was "to make something look beautiful and attractive". Shorter. |
 | 422 | 22 | ثَمُودُ | thamūdu | Thamud, the people of the prophet Salih | 26 | 26:141 | was "Thamud, an ancient people". Says who they are. |
@@ -142,7 +144,7 @@ with its reason. The Arabic is always a real Quran spelling (a test checks this)
 | 561 | 29 | ٱلْمُهْتَدُونَ | al-muhtadūna | those who are rightly guided | 17 | 36:21 | was "those who are rightly guided, who are on the right path". Shorter. |
 | 563 | 29 | أَغْرَقْنَا | aghraqnā | to drown someone (We drowned) | 17 | 26:66 | was "to drown, to sink someone in water"; was أُغْرِقُ. Only occurs with an ending. |
 | 568 | 29 | إِسْحَٰقَ | isḥāqa | Isaac, the prophet Ishaq | 17 | 21:72 | was إِسْحَاق. Quran spelling. |
-| 571 | 29 | ٱلتَّقْوَىٰ | at-taqwā | taqwa, being mindful of God | 17 | 22:32 | was "taqwa". Clearer on its own. |
+| 571 | 29 | ٱلتَّقْوَىٰ | at-taqwā | taqwa, being mindful of Allah | 17 | 22:32 | was "taqwa". Clearer on its own. |
 | 577 | 29 | تَأْوِيلُ | taʾwīlu | meaning, interpretation; the outcome | 17 | 12:101 | was "the final meaning, what something turns out to be". Fits 12:101 and 7:53. |
 | 581 | 30 | إِذَا | idhā | then suddenly | 17 | 7:135 | was "when, then suddenly, if". Tells the two idhā cards apart. |
 | 582 | 30 | ٱلْحُسْنَىٰ | al-ḥusnā | the best, the most beautiful | 17 | 20:8 | was "the best result, the most beautiful reward". Also al-asmāʾ al-ḥusnā (20:8). |
@@ -184,7 +186,7 @@ with its reason. The Arabic is always a real Quran spelling (a test checks this)
 | 677 | 34 | ٱلْمَدِينَةِ | al-madīnati | city; Medina | 14 | 15:67 | was "city, town". As agreed in the list of joins. |
 | 682 | 35 | شَفَٰعَةٌ | shafāʿatun | speaking up for someone, intercession | 13 | 74:48 | was "speaking up for someone, asking for them to be forgiven". Shorter. |
 | 683 | 35 | حَرْثٌ | ḥarthun | crops, farmland | 13 | 2:205 | was "farmland and its crops, what you plant and harvest". Shorter. |
-| 688 | 35 | رِضْوَٰنَ | riḍwāna | God's pleasure, His approval | 13 | 3:162 | was "God's pleasure, His approval and good will". Shorter. |
+| 688 | 35 | رِضْوَٰنَ | riḍwāna | Allah's pleasure, His approval | 13 | 3:162 | was "God's pleasure, His approval and good will". Shorter. |
 | 695 | 35 | يَصْلَى | yaṣlā | to enter the fire, to burn | 13 | 87:12 | was "to burn, to enter the fire and be burned". Shorter. |
 | 696 | 35 | وَرِثَ | waritha | to inherit | 13 | 19:80 | was "to inherit, to receive what someone leaves behind". Shorter. |
 | 697 | 35 | زَعَمَ | zaʿama | to claim without proof | 13 | 64:7 | was "to claim, to say something is so without proof". Shorter. |
@@ -199,7 +201,7 @@ with its reason. The Arabic is always a real Quran spelling (a test checks this)
 | 718 | 36 | إِسْمَٰعِيلَ | ismāʿīla | Ishmael, the prophet Ismail | 12 | 38:48 | was "Ishmael, a prophet, son of Abraham"; was إِسْمَاعِيل. Quran spelling. |
 | 719 | 36 | زَكَّىٰ | zakkā | to purify | 12 | 91:9 | was "to make pure and clean, to help someone grow better". Shorter. |
 | 720 | 36 | ٱصْطَفَىٰٓ | iṣṭafā | to choose | 12 | 37:153 | was "to choose, to pick someone out as special". Shorter. |
-| 721 | 37 | حَنِيف | ḥanīf | one who worships God alone | 12 | 10:105 | was "someone who turns away from false gods to worship God alone". Shorter. |
+| 721 | 37 | حَنِيف | ḥanīf | one who inclines to the truth, upright | 12 | 10:105 | Sahih International: "inclining toward truth" (6:79). Before that: was "someone who turns away from false gods to worship God alone". Shorter. |
 | 722 | 37 | يُنظَرُونَ | yunẓarūna | to be given more time (they are) | 12 | 2:162 | was "to be given more time, to be spared for now"; was يُنْظَرُ. Nearly always this passive form. |
 | 725 | 37 | أَرْحَامُ | arḥāmu | wombs; family ties | 12 | 3:6 | was "wombs, family ties through the mother". Two senses. |
 | 728 | 37 | ٱلْإِنجِيلَ | al-injīla | the Gospel, the book given to Isa | 12 | 5:47 | was "the Gospel, the book given to Jesus"; was *al-ʾinjīla*. Stray hamza sign. |
@@ -221,11 +223,11 @@ with its reason. The Arabic is always a real Quran spelling (a test checks this)
 | 766 | 39 | ٱلْبَغْىُ | al-baghyu | injustice, going too far | 11 | 42:39 | was "going too far against others, treating them unfairly". Shorter. |
 | 767 | 39 | عَٰهَدَ | ʿāhada | to make a promise, an agreement | 11 | 9:75 | was "to make a firm agreement, to promise with a pledge". Shorter. |
 | 770 | 39 | وَصَّىٰ | waṣṣā | to instruct, to urge | 11 | 42:13 | was "to tell someone firmly what to do, to give a charge". Shorter. |
-| 772 | 39 | مُخْلِص | mukhliṣ | sincere, giving faith to God alone | 11 | 39:14 | was "someone who is sincere, pure in faith for God alone". Shorter. |
+| 772 | 39 | مُخْلِص | mukhliṣ | sincere, giving faith to Allah alone | 11 | 39:14 | was "someone who is sincere, pure in faith for God alone". Shorter. |
 | 774 | 39 | ٱلْعِدَّةَ | al-ʿiddata | a number of days; a waiting time | 11 | 33:49 | was "a counted period, such as the waiting time after divorce". Also the number of months (9:36). |
 | 776 | 39 | أَعْجَبَ | aʿjaba | to please, to amaze | 11 | 57:20 | was "to please, or to impress you so much that you are amazed". Shorter. |
 | 778 | 39 | ٱلْعِزَّةُ | al-ʿizzatu | might, honour | 11 | 37:180 | was "honor and strength, a proud and mighty standing". Shorter. |
-| 783 | 40 | قَدَرٍ | qadarin | a set measure, what God has decided | 11 | 77:22 | was "a set measure, what God has fixed for something". Shorter. |
+| 783 | 40 | قَدَرٍ | qadarin | a set measure, what Allah has decided | 11 | 77:22 | was "a set measure, what God has fixed for something". Shorter. |
 | 785 | 40 | كَثِيرَةٌ | kathīratun | many, a lot of (feminine) | 11 | 56:32 | was "many, a lot of". Tells it apart from kathīr. |
 | 789 | 40 | إِحْدَى | iḥdā | one of (feminine) | 11 | 35:42 | was "one of them (for a female or feminine thing)". Shorter. |
 | 791 | 40 | ٱلْمَسِيحُ | al-masīḥu | the Messiah, a title of Isa | 11 | 4:172 | was "the Messiah, a title of Jesus". Shorter. |
@@ -237,9 +239,9 @@ with its reason. The Arabic is always a real Quran spelling (a test checks this)
 | 799 | 40 | ٱلنَّخْلِ | an-nakhli | date palms | 11 | 54:20 | was "a palm tree, a date palm". Shorter. |
 | 800 | 40 | شُعَيْبٌ | shuʿaybun | Shuayb, the prophet sent to Madyan | 11 | 26:177 | was "Shuayb, a prophet sent to the people of Midian". Shorter. |
 | 802 | 41 | عَدْنٍ | ʿadnin | Eden (the gardens of Eden) | 11 | 38:50 | was "Eden, the gardens of paradise". Shorter. |
-| 804 | 41 | أَنَابَ | anāba | to turn back to God | 11 | 38:34 | was "to turn back to God, to return to Him in sorrow". Shorter. |
+| 804 | 41 | أَنَابَ | anāba | to turn back to Allah | 11 | 38:34 | was "to turn back to God, to return to Him in sorrow". Shorter. |
 | 807 | 41 | مَجْنُونٌ | majnūnun | mad, out of his mind | 11 | 37:36 | was "someone called mad, a person thought to be out of their mind". Shorter. |
-| 816 | 41 | فَسَقَ | fasaqa | to disobey God openly | 10 | 6:49 | was "to do wrong, to step outside God's rules". Shorter. |
+| 816 | 41 | فَسَقَ | fasaqa | to disobey Allah openly | 10 | 6:49 | was "to do wrong, to step outside God's rules". Shorter. |
 | 818 | 41 | ٱلطُّورِ | aṭ-ṭūri | the Mount (Sinai), a mountain | 10 | 19:52 | was "a mountain, especially Mount Sinai". Shorter. |
 | 819 | 41 | أَعُوذُ | aʿūdhu | to seek safety with (I seek) | 10 | 113:1 | was "to seek shelter, to run to someone for safety". Matches the form shown. |
 | 820 | 41 | ٱلْجَاهِلُ | al-jāhilu | ignorant, foolish | 10 | 2:273 | was "a person who does not know, or who acts foolishly". Shorter. |
@@ -283,22 +285,22 @@ with its reason. The Arabic is always a real Quran spelling (a test checks this)
 | 929 | 47 | تَبَارَكَ | tabāraka | blessed is He! | 9 | 25:1 | was "to be blessed and lifted high above everything". Only used of God. |
 | 930 | 47 | صَٰلِحٌ | ṣāliḥun | Salih, the prophet sent to Thamud | 9 | 26:142 | was "Salih, a prophet sent to the people of Thamud". Shorter. |
 | 935 | 47 | وَلَدَ | walada | to give birth, to have a child | 9 | 90:3 | was "to give birth, to bring a child into the world". Shorter. |
-| 937 | 47 | ٱلْمُخْلَصِينَ | al-mukhlaṣīna | those God has chosen and made pure | 9 | 15:40 | was "sincere and chosen, made pure for God"; was مُخْلَص. The dictionary form had no ending. |
+| 937 | 47 | ٱلْمُخْلَصِينَ | al-mukhlaṣīna | those Allah has chosen and made pure | 9 | 15:40 | was "sincere and chosen, made pure for God"; was مُخْلَص. The dictionary form had no ending. |
 | 940 | 47 | ظَلَّ | ẓalla | to stay, to remain, to become | 9 | 16:58 | was "to stay, to keep on being a certain way". 16:58 means "became". |
 | 941 | 48 | ٱلْأَعْلَىٰ | al-aʿlā | the highest, the Most High | 9 | 53:7 | was "the highest"; was *al-ʾaʿlā*. Also a name of God (87:1). |
 | 949 | 48 | ٱلصَّٰعِقَةُ | aṣ-ṣāʿiqatu | a thunderbolt | 8 | 51:44 | was "a thunderbolt, a sudden strike from the sky"; was صَاعِقَة. Quran spelling. |
-| 952 | 48 | ٱلْبِرُّ | al-birru | goodness, real kindness | 8 | 3:92 | was "goodness, real kindness and good character". Shorter. |
+| 952 | 48 | ٱلْبِرُّ | al-birru | righteousness, real goodness | 8 | 3:92 | Quran.com: "righteousness" in all 8 places. Before that: was "goodness, real kindness and good character". Shorter. |
 | 954 | 48 | خَطِيٓـَٔةً | khaṭīʾatan | a sin, a mistake | 8 | 4:112 | was "a sin, a wrong act, a mistake"; was *khaṭīatan*. Hamza missing. |
 | 955 | 48 | ٱلْـَٰٔنَ | al-āna | now | 8 | 2:71 | was "now, at this moment"; was *alāna*. Stray letter. |
 | 960 | 48 | هَوَىٰ | hawā | to fall down; to desire | 8 | 53:1 | was "to fall down; also to follow one's own wants". Two senses: 53:1 and 53:23. |
-| 962 | 49 | قَانِت | qānit | one who obeys God humbly | 8 | 3:17 | was "someone who obeys God humbly and sincerely". Shorter. |
+| 962 | 49 | قَانِت | qānit | one who obeys Allah humbly | 8 | 3:17 | was "someone who obeys God humbly and sincerely". Shorter. |
 | 964 | 49 | عَقِب | ʿaqib | heel; those who come after | 8 | 43:28 | was "heel, the back of the foot; also what is left behind". 43:28 means "his descendants". |
 | 965 | 49 | ٱلْوَصِيَّةُ | al-waṣiyyatu | a will (left for after death) | 8 | 2:180 | was "a will, instructions left for after one's death". Shorter. |
 | 967 | 49 | ٱلْأَبْيَضُ | al-abyaḍu | white | 8 | 2:187 | was "white, or very bright"; was *al-ʾabyaḍu*. Stray hamza sign. |
 | 973 | 49 | ٱلطَّٰغُوتُ | aṭ-ṭāghūtu | false gods, a tyrant | 8 | 39:17 | was "a false god, a tyrant, anyone worshipped besides God". Shorter. |
-| 977 | 49 | ٱلْإِسْلَٰمُ | al-islāmu | Islam, giving oneself to God | 8 | 3:85 | was "Islam, giving oneself in peace to God"; was *al-ʾislāmu*. Stray hamza sign. |
+| 977 | 49 | ٱلْإِسْلَٰمُ | al-islāmu | Islam, giving oneself to Allah | 8 | 3:85 | was "Islam, giving oneself in peace to God"; was *al-ʾislāmu*. Stray hamza sign. |
 | 979 | 49 | يَخْتَصِمُونَ | yakhtaṣimūna | to argue with each other (they argue) | 8 | 26:96 | was "to argue with each other, to quarrel"; was اخْتَصَمُ. Only occurs with an ending. |
-| 980 | 49 | ٱلْمُقَرَّبُونَ | al-muqarrabūna | those brought close to God | 8 | 56:11 | was "people brought close to God". Shorter. |
+| 980 | 49 | ٱلْمُقَرَّبُونَ | al-muqarrabūna | those brought close to Allah | 8 | 56:11 | was "people brought close to God". Shorter. |
 | 984 | 50 | هَمَّ | hamma | to plan, to be about to do | 8 | 5:11 | was "to plan to do something, to make up one's mind". Shorter. |
 | 986 | 50 | نُزُل | nuzul | a welcome ready for guests | 8 | 56:93 | was "a welcome gift, a place and food ready for guests". Shorter. |
 | 987 | 50 | كَبُرَ | kabura | to be great, to be hard to bear | 8 | 61:3 | was "to be great, to feel heavy and hard to bear". Shorter. |
@@ -322,7 +324,7 @@ with its reason. The Arabic is always a real Quran spelling (a test checks this)
 | 214 | 11 | مَسَّ | massa | to touch, to reach someone | 56 | 7:95 |  |
 | 215 | 11 | وَلَدٌ | waladun | child, children, son | 56 | 43:81 |  |
 | 216 | 11 | شَدِيدُ | shadīdu | strong, hard, severe | 56 | 53:5 |  |
-| 217 | 11 | رِزْقٌ | rizqun | provision, what God gives to live on | 55 | 37:41 |  |
+| 217 | 11 | رِزْقٌ | rizqun | provision, what Allah gives to live on | 55 | 37:41 |  |
 | 219 | 11 | أَمَّا | ammā | as for | 55 | 80:5 |  |
 | 221 | 12 | نَهَر | nahar | river, stream | 54 | 54:54 |  |
 | 222 | 12 | قَٰتَلَ | qātala | to fight, to wage war | 54 | 3:146 |  |
@@ -330,7 +332,7 @@ with its reason. The Arabic is always a real Quran spelling (a test checks this)
 | 224 | 12 | خَرَجَ | kharaja | to go out, to come out | 53 | 55:22 |  |
 | 225 | 12 | ضَلَّ | ḍalla | to go astray, to lose the way | 53 | 37:71 |  |
 | 226 | 12 | بَعَثَ | baʿatha | to raise up, to send out | 52 | 25:41 |  |
-| 227 | 12 | خَلْقُ | khalqu | creation, what God has made | 52 | 36:68 |  |
+| 227 | 12 | خَلْقُ | khalqu | creation, what Allah has made | 52 | 36:68 |  |
 | 228 | 12 | أَجَلٌ | ajalun | appointed time, set term, deadline | 52 | 7:34 |  |
 | 230 | 12 | تَحْتِ | taḥti | under, below, beneath | 51 | 20:6 |  |
 | 231 | 12 | أَحْيَا | aḥyā | to give life, to bring back to life | 51 | 5:32 |  |
@@ -340,7 +342,7 @@ with its reason. The Arabic is always a real Quran spelling (a test checks this)
 | 235 | 12 | ٱفْتَرَىٰ | iftarā | to make up lies, to invent something false | 51 | 3:94 |  |
 | 236 | 12 | ٱلْمَوْتُ | al-mawtu | death, dying | 50 | 29:57 |  |
 | 237 | 12 | عَدُوٌّ | ʿaduwwun | enemy, someone who is against you | 50 | 26:77 |  |
-| 238 | 12 | نِعْمَةٌ | niʿmatun | blessing, a good thing God gives | 50 | 37:57 |  |
+| 238 | 12 | نِعْمَةٌ | niʿmatun | blessing, a good thing Allah gives | 50 | 37:57 |  |
 | 239 | 12 | سُوٓءُ | sūʾu | evil, harm, something bad | 50 | 27:5 |  |
 | 241 | 13 | غَيْبُ | ghaybu | the unseen | 49 | 13:9 |  |
 | 242 | 13 | زَادَ | zāda | to increase, to add more | 49 | 74:15 |  |
@@ -367,7 +369,7 @@ with its reason. The Arabic is always a real Quran spelling (a test checks this)
 | 274 | 14 | نُوحٌ | nūḥun | Nuh, Noah | 43 | 26:105 |  |
 | 276 | 14 | جَزَآءُ | jazāʾu | reward or punishment | 42 | 78:26 |  |
 | 278 | 14 | يُدْخِلُ | yudkhilu | to make someone enter, to let in | 42 | 70:38 |  |
-| 279 | 14 | سَوْفَ | sawfa | will, shall | 42 | 102:3 |  |
+| 279 | 14 | سَوْفَ | sawfa | will, soon | 42 | 102:3 | Quran.com word by word: "soon". |
 | 280 | 14 | سَلَٰمٌ | salāmun | peace, safety, greeting of peace | 42 | 37:109 |  |
 | 281 | 15 | فَوْقَ | fawqa | above, over, on top | 41 | 6:18 |  |
 | 282 | 15 | عَلَّمَ | ʿallama | to teach, to show someone how | 41 | 55:2 |  |
@@ -381,7 +383,7 @@ with its reason. The Arabic is always a real Quran spelling (a test checks this)
 | 294 | 15 | بَلَغَ | balagha | to reach, to arrive at | 40 | 12:22 |  |
 | 295 | 15 | اسْتَغْفَرَ | istaghfara | to ask forgiveness, to seek pardon | 40 | 12:97 |  |
 | 296 | 15 | كَبِيرٌ | kabīrun | big, great, large, serious | 40 | 13:9 |  |
-| 297 | 15 | يَتَوَكَّلُ | yatawakkalu | to trust, to rely on God | 40 | 8:49 |  |
+| 297 | 15 | يَتَوَكَّلُ | yatawakkalu | to trust, to rely on Allah | 40 | 8:49 |  |
 | 298 | 15 | شَرِيكٌ | sharīkun | partner, someone who shares with you | 40 | 6:163 |  |
 | 299 | 15 | ٱسْمُ | ismu | name | 39 | 87:1 |  |
 | 301 | 16 | إِذْن | idhn | permission, leave to do something | 39 | 33:46 |  |
@@ -404,7 +406,7 @@ with its reason. The Arabic is always a real Quran spelling (a test checks this)
 | 325 | 17 | أَحْسَنُ | aḥsanu | best, finest, most beautiful | 36 | 37:125 |  |
 | 328 | 17 | ذَهَبَ | dhahaba | to go, to leave | 35 | 75:33 |  |
 | 331 | 17 | مَتَٰعُ | matāʿu | goods, things to enjoy for a short time | 35 | 16:117 |  |
-| 332 | 17 | حِينٌ | ḥīnun | a time, a while, a set period | 35 | 26:218 |  |
+| 332 | 17 | حِينٌ | ḥīnun | a time, a while; when | 35 | 26:218 | Often simply "when" (26:218). |
 | 333 | 17 | نَسِىَ | nasiya | to forget, to not remember | 35 | 39:8 |  |
 | 335 | 17 | يُبَيِّنُ | yubayyinu | to make clear, to explain | 35 | 2:242 |  |
 | 336 | 17 | إِثْمٌ | ithmun | sin, a wrong act | 35 | 42:37 |  |
@@ -414,7 +416,7 @@ with its reason. The Arabic is always a real Quran spelling (a test checks this)
 | 341 | 18 | مَرْيَمَ | maryama | Maryam, Mary | 34 | 4:156 |  |
 | 342 | 18 | فِتْنَةٌ | fitnatun | trial, a test, also trouble or persecution | 34 | 37:63 |  |
 | 343 | 18 | ٱبْتَغَىٰ | ibtaghā | to seek, to look for and aim at | 34 | 23:7 |  |
-| 344 | 18 | ءَالَآءِ | ālāʾi | blessings, favors, gifts from God | 34 | 53:55 |  |
+| 344 | 18 | ءَالَآءِ | ālāʾi | blessings, favors, gifts from Allah | 34 | 53:55 |  |
 | 345 | 18 | قَامَ | qāma | to stand, to rise up | 33 | 72:19 |  |
 | 346 | 18 | فَرِيقٌ | farīqun | group, party, one side of people | 33 | 2:100 |  |
 | 348 | 18 | ٱلشَّمْسُ | ash-shamsu | sun | 33 | 55:5 |  |
@@ -446,7 +448,7 @@ with its reason. The Arabic is always a real Quran spelling (a test checks this)
 | 380 | 19 | نَبَأُ | nabaʾu | news, an important report | 29 | 78:2 |  |
 | 381 | 20 | أَبَدًا | abadan | forever, never ending | 28 | 18:3 |  |
 | 386 | 20 | أَصْلَحَ | aṣlaḥa | to put right, to fix and make things good | 28 | 47:5 |  |
-| 387 | 20 | مَغْفِرَةٍ | maghfiratin | forgiveness, God wiping away your sins | 28 | 22:50 |  |
+| 387 | 20 | مَغْفِرَةٍ | maghfiratin | forgiveness, Allah wiping away your sins | 28 | 22:50 |  |
 | 388 | 20 | اسْتَجَابَ | istajāba | to answer a call, to say yes to it | 28 | 21:88 |  |
 | 389 | 20 | حَسَنَةٌ | ḥasanatun | a good deed, something good | 28 | 16:122 |  |
 | 390 | 20 | أَنَّىٰ | annā | how, from where | 28 | 44:13 |  |
@@ -500,9 +502,9 @@ with its reason. The Arabic is always a real Quran spelling (a test checks this)
 | 464 | 24 | ٱلسَّمْعَ | as-samʿa | hearing, the ability to hear | 22 | 26:212 |  |
 | 465 | 24 | رَفَعَ | rafaʿa | to raise, to lift up | 22 | 79:28 |  |
 | 468 | 24 | سَيِّئَةٌ | sayyiʾatun | a bad deed, a wrong act | 22 | 23:96 |  |
-| 469 | 24 | أَسْلَمَ | aslama | to give yourself over to God, to submit | 22 | 2:131 |  |
-| 470 | 24 | دُعَآءُ | duʿāʾu | a prayer asking God for something, a call | 22 | 14:40 |  |
-| 471 | 24 | نَصْرُ | naṣru | victory, help from God | 22 | 110:1 |  |
+| 469 | 24 | أَسْلَمَ | aslama | to give yourself over to Allah, to submit | 22 | 2:131 |  |
+| 470 | 24 | دُعَآءُ | duʿāʾu | a prayer asking Allah for something, a call | 22 | 14:40 |  |
+| 471 | 24 | نَصْرُ | naṣru | victory, help from Allah | 22 | 110:1 |  |
 | 473 | 24 | وَهَبَ | wahaba | to give as a gift, to grant freely | 22 | 14:39 |  |
 | 474 | 24 | جَمَعَ | jamaʿa | to gather, to bring together | 22 | 104:2 |  |
 | 475 | 24 | مَكَرَ | makara | to plot, to make a secret plan | 22 | 13:42 |  |
@@ -516,7 +518,7 @@ with its reason. The Arabic is always a real Quran spelling (a test checks this)
 | 484 | 25 | ٱشْتَرَىٰ | ishtarā | to buy, to trade one thing for another | 21 | 9:111 |  |
 | 488 | 25 | أَمَاتَ | amāta | to make someone die, to bring death | 21 | 53:44 |  |
 | 489 | 25 | كَتَمَ | katama | to hide, to keep something secret | 21 | 2:140 |  |
-| 491 | 25 | ٱلرُّوحُ | ar-rūḥu | spirit, the life-giving breath from God | 21 | 26:193 |  |
+| 491 | 25 | ٱلرُّوحُ | ar-rūḥu | spirit, the life-giving breath from Allah | 21 | 26:193 |  |
 | 492 | 25 | شَهْرٌ | shahrun | a month | 21 | 97:3 |  |
 | 494 | 25 | نَصِيبٌ | naṣībun | a share, a part that belongs to you | 21 | 2:202 |  |
 | 495 | 25 | كَمْ | kam | how many, how much | 21 | 44:25 |  |
@@ -582,7 +584,7 @@ with its reason. The Arabic is always a real Quran spelling (a test checks this)
 | 596 | 30 | ٱلطَّيِّبُ | aṭ-ṭayyibu | good, clean, wholesome | 16 | 22:24 |  |
 | 598 | 30 | انْتَهَىٰ | intahā | to stop, to give up and refrain | 16 | 2:192 |  |
 | 599 | 30 | وَقَىٰ | waqā | to protect, to keep safe from harm | 16 | 52:27 |  |
-| 600 | 30 | هَاجَرَ | hājara | to leave your home and move for God's sake | 16 | 59:9 |  |
+| 600 | 30 | هَاجَرَ | hājara | to leave your home and move for Allah's sake | 16 | 59:9 |  |
 | 603 | 31 | مَرْجِع | marjiʿ | a return, the place you go back to | 16 | 37:68 |  |
 | 604 | 31 | فَرِحَ | fariḥa | to be glad, to be happy and pleased | 16 | 9:81 |  |
 | 605 | 31 | سُنَّةُ | sunnatu | a way or custom that is set and followed | 16 | 15:13 |  |
@@ -614,11 +616,11 @@ with its reason. The Arabic is always a real Quran spelling (a test checks this)
 | 650 | 33 | خَاشِع | khāshiʿ | humble, bowing in quiet respect | 14 | 79:9 |  |
 | 652 | 33 | غَضَبٌ | ghaḍabun | anger, strong displeasure | 14 | 24:9 |  |
 | 654 | 33 | وَالِدٌ | wālidun | a parent, a father or mother | 14 | 31:33 |  |
-| 656 | 33 | ٱلْمُهِينِ | al-muhīni | shameful, bringing disgrace on someone | 14 | 44:30 |  |
+| 656 | 33 | ٱلْمُهِينِ | al-muhīni | humiliating, bringing disgrace | 14 | 44:30 | Quran.com: "humiliating" in all 14 places. |
 | 657 | 33 | أَلْفٌ | alfun | a thousand | 14 | 37:147 |  |
 | 658 | 33 | مَقَامٌ | maqāmun | a standing place, a position or rank | 14 | 44:51 |  |
 | 660 | 33 | شَاكِرٌ | shākirun | someone who is thankful | 14 | 2:158 |  |
-| 661 | 34 | حُدُودُ | ḥudūdu | limits, the lines God has set | 14 | 9:97 |  |
+| 661 | 34 | حُدُودُ | ḥudūdu | limits, the lines Allah has set | 14 | 9:97 |  |
 | 662 | 34 | ٱبْتِغَآءَ | ibtighāʾa | seeking, trying to gain something | 14 | 92:20 |  |
 | 663 | 34 | نَكَحَ | nakaḥa | to marry | 14 | 4:22 |  |
 | 664 | 34 | يَحِلُّ | yaḥillu | to be allowed, to be lawful | 14 | 33:52 |  |
@@ -774,11 +776,11 @@ with its reason. The Arabic is always a real Quran spelling (a test checks this)
 | 910 | 46 | هُنَالِكَ | hunālika | there, in that place, at that moment | 9 | 7:119 |  |
 | 911 | 46 | طَيِّبَةٌ | ṭayyibatun | good, pure, pleasant | 9 | 3:38 |  |
 | 913 | 46 | يُسَٰرِعُ | yusāriʿu | to hurry, to race to get ahead | 9 | 23:56 |  |
-| 914 | 46 | غَلِيظٌ | ghalīẓun | harsh, hard, heavy | 9 | 31:24 |  |
+| 914 | 46 | غَلِيظٌ | ghalīẓun | harsh, severe; solemn (a promise) | 9 | 31:24 | Quran.com: "severe" (31:24), "solemn" (4:154). |
 | 917 | 46 | يَتَسَآءَلُ | yatasāʾalu | to ask each other questions | 9 | 78:1 |  |
 | 920 | 46 | رَمَىٰ | ramā | to throw, to hurl something at a target | 9 | 8:17 |  |
 | 923 | 47 | أَضَلُّ | aḍallu | more lost, further off the right path | 9 | 25:44 |  |
-| 928 | 47 | غِلٍّ | ghillin | a grudge, hidden bad feeling toward someone | 9 | 15:47 |  |
+| 928 | 47 | غِلٍّ | ghillin | a grudge; aghlāl: chains, shackles | 9 | 15:47 | 6 of its 9 places are aghlāl, "shackles, chains" (40:71). |
 | 931 | 47 | عُنُق | ʿunuq | neck, necks | 9 | 38:33 |  |
 | 932 | 47 | ءَاوَىٰٓ | āwā | to give shelter, to take someone in | 9 | 12:99 |  |
 | 933 | 47 | ٱلسَّوْءِ | as-sawʾi | evil, harm, something bad | 9 | 19:28 |  |
@@ -823,5 +825,5 @@ with its reason. The Arabic is always a real Quran spelling (a test checks this)
 | 994 | 50 | ٱلْيَقِينُ | al-yaqīnu | certainty, being sure | 8 | 69:51 |  |
 | 995 | 50 | يَئِسَ | yaʾisa | to lose hope, to give up | 8 | 60:13 |  |
 | 996 | 50 | لَعِبٌ | laʿibun | play, a game, fun without a serious purpose | 8 | 6:32 |  |
-| 998 | 50 | ظَٰهِرَ | ẓāhira | outer, outward, what can be seen | 8 | 6:120 |  |
+| 998 | 50 | ظَٰهِرَ | ẓāhira | outer, what can be seen; dominant | 8 | 6:120 | "Dominant" in 40:29 and 61:14 (Sahih International). |
 | 1000 | 50 | يَنْتَظِرُ | yantaẓiru | to wait, to look forward to what comes | 8 | 33:23 |  |

@@ -68,6 +68,11 @@ test('faces are clean: no first letter doubled by the word before, no joining ma
   assert.deepEqual(bad.map(c => `${c.k} ${c.ar} ${c.tr}`), []);
 });
 
+test('meanings say Allah, as Sahih International does', () => {
+  const bad = cards.flat().filter(c => /\bGod\b/.test(c.gloss + ' ' + (c.more ?? ''))).map(c => c.k);
+  assert.deepEqual(bad, ['الْلَّه|PN']);
+});
+
 test('Sets 11-50: short meanings, and the transliteration keeps every hamza', () => {
   const late = cards.slice(10).flat();
   assert.deepEqual(late.filter(c => c.gloss.length > 45).map(c => c.k), []);

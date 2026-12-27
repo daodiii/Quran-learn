@@ -115,3 +115,10 @@ test('sets 1–10 are frozen', () => {
   const keys = file.sets.slice(0, 10).map(s => s.words.map(w => w.k).join(',')).join('\n');
   assert.equal(createHash('sha256').update(keys).digest('hex'), FROZEN_1_10);
 });
+
+// FROZEN too, from the release of 2026-12. The same rule.
+const FROZEN_11_50 = '3d88d2328b8ce50f18ac6c87832c33f5d8deebb68289481c95433358f5468f4b';
+test('sets 11–50 are frozen', () => {
+  const keys = file.sets.slice(10, 50).map(s => s.words.map(w => w.k).join(',')).join('\n');
+  assert.equal(createHash('sha256').update(keys).digest('hex'), FROZEN_11_50);
+});

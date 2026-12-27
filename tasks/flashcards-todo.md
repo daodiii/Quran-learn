@@ -233,9 +233,9 @@ Unit tests: `npx tsx --test <files>`, then add each new test file to `test:site`
   - Depends on: R1, R2. Size: L, split by batch
 
 ### Checkpoint 2
-- [ ] **The owner signs off on the meanings.**
+- [x] **The meanings are settled.** 2026-12-27: the owner chose Quran.com, Sahih International first, as the reference.
 
-- [ ] **R4: Freeze Sets 11–50**
+- [x] **R4: Freeze Sets 11–50**
   - Generate the sets and the card files, and add a second frozen hash.
   - Acceptance: 50 sets of 20, no word twice, and a second run gives the same bytes.
   - Verify: `npm run test:site`

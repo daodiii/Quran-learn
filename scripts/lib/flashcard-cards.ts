@@ -83,6 +83,10 @@ function keyOf(a: Packed): string | null {
   return pgn ? `PRON:${pgn}|PRON` : null;
 }
 
+// The cards say "Allah", as Sahih International does. The finder's own text keeps "God", and so does the card for the
+// name itself ("Allah, God").
+export const sayAllah = (k: string, text: string) => k === 'الْلَّه|PN' ? text : text.replace(/\bGod\b/g, 'Allah');
+
 export function buildCards(
   sets: SetsFile, words: WordOccurrence[],
   lookup: Record<string, Packed[]>, layer: Record<string, LayerEntry>, lessons: Lessons, overrides: Overrides = {},
@@ -166,7 +170,7 @@ export function buildCards(
     const aw = ayahWords[pick.ref];
     const en = aw && pick.from >= aw.from && pick.to <= aw.from + aw.en.length ? aw.en.slice(pick.from - aw.from, pick.to - aw.from) : null;
     return {
-      k, ar: face.ar, tr: face.tr, gloss, more, kind: lay?.kind ?? null,
+      k, ar: face.ar, tr: face.tr, gloss: sayAllah(k, gloss), more: more && sayAllah(k, more), kind: lay?.kind ?? null,
       check: lay ? lay.check : true, root: rootOf, count, lessons: inLessons,
       ayah: { ...pick, words: ayahText(words, pick.ref).slice(pick.from, pick.to), en }, twin: false,
     };

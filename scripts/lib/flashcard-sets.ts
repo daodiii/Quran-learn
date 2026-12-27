@@ -29,7 +29,7 @@ import { MERGES, mergedKey } from '../../src/lib/flashcards-keys.ts';
 export { MERGES, mergedKey };
 
 // Sets 1 to SHIPPED are live. Their words and order never change.
-export const SHIPPED = 10;
+export const SHIPPED = 50;
 
 // Entries that share a spelling with another card but mean something else, so they stay separate cards (owner, 2026-12-26).
 export const KEPT_APART = [
