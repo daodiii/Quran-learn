@@ -43,6 +43,15 @@ test('13 active words the corpus calls passive are counted as active', () => {
     '39:73:18', '3:159:5', '50:3:2', '56:47:4'].sort());
 });
 
+test('when and who, as in the tables of the spec', () => {
+  const count = (f: (u: (typeof uses)[number]) => string) => uses.reduce<Record<string, number>>((t, u) => ({ ...t, [f(u)]: (t[f(u)] ?? 0) + 1 }), {});
+  assert.deepEqual(count(u => u.k.split('|')[2]), { PERF: 8529, 'PERF.PASS': 621, IMPF: 7824, 'IMPF.PASS': 506, IMPV: 1876 });
+  const names: Record<string, string> = { '3MS': 'he', '3FS': 'she', '3MP': 'they', '3FP': 'they (women)', '3MD': 'they two', '3FD': 'they two', '2MS': 'you',
+    '2FS': 'you (one woman)', '2MP': 'you all', '2FP': 'you (women)', '2D': 'you two', '1S': 'I', '1P': 'we' };
+  assert.deepEqual(count(u => names[u.who] ?? u.who), { he: 6660, they: 4398, 'you all': 2800, we: 1860, you: 1685, she: 1080, I: 573, 'they (women)': 87,
+    'they two': 84, 'you two': 73, 'you (one woman)': 38, 'you (women)': 18 });
+});
+
 test('verbs whose past does not mean the past are left out: 262 words', () => {
   assert.equal(uses.filter(leftOut).length, 262);
   assert.equal(ranked.length, 4635);

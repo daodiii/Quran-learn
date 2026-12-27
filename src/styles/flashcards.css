@@ -181,7 +181,7 @@ mark.fc-hit{background:var(--amber-tint);color:inherit;border-radius:6px;padding
 /* Verb home: who and when */
 .fc-lead{margin:14px 0 0;color:var(--muted)}
 .fc-lead b{font-weight:600;color:var(--ink)}
-.fc-lead a{color:var(--accent)}
+.fc-lead a{padding-block:12px;color:var(--accent)}
 .fc-sec{margin-top:44px}
 .fc-sec h2{margin:0;font-size:1.25rem;font-weight:500}
 .fc-sec>p{margin:.2rem 0 0;max-width:64ch;color:var(--muted)}
@@ -209,6 +209,8 @@ mark.fc-hit{background:var(--amber-tint);color:inherit;border-radius:6px;padding
   .fc-map small{font-size:.8rem}
 }
 /* In a form: front letter with a solid line, ending with a dotted line, joined word in grey with a dashed line. Never colour alone. */
+/* The font merges some letter pairs into one shape, and one colour would cover both (apart() in flashcards-verb-text.ts). */
+.fc .fc-apart{font-feature-settings:"liga" 0}
 .fc .p-front{color:var(--accent);border-bottom:3px solid var(--accent)}
 .fc .p-end{color:var(--accent-2-text);border-bottom:3px dotted var(--accent-2-text)}
 .fc .p-attached{color:var(--muted);border-bottom:2px dashed var(--muted)}

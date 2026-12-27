@@ -4,7 +4,7 @@
 
 import * as store from '../lib/flashcards-verb-store';
 import { cardType, startAt } from '../lib/flashcards-schedule';
-import { verbChoices, whenWho, wordHtml, type Choice, type Part } from '../lib/flashcards-verb-text';
+import { apart, verbChoices, whenWho, wordHtml, type Choice, type Part } from '../lib/flashcards-verb-text';
 import { h, ar, setsData, pct, plural } from './flashcards-common';
 import { ayahLine, facts, keeper, review, run, seedOf, type Ayah, type Face, type Tally } from './flashcards-review-shell';
 
@@ -50,7 +50,7 @@ function family(c: Card): HTMLElement {
     const rows = c.family.filter(r => { const w = whenWho(r.k)[0]; return (w.endsWith('.PASS') ? 'PASS' : w) === when; });
     if (!rows.length) continue;
     table.append(h('tbody', {}, h('tr', {}, h('th', { colspan: '3', scope: 'rowgroup' }, title)), ...rows.map(r => {
-      const form = ar('');
+      const form = ar('', apart(r.ar) ? 'fc-apart' : '');
       if (r.parts) r.parts.forEach(p => form.append(p.role === 'attached' ? h('span', { class: 'p-attached' }, p.ar) : p.ar));
       else form.append(r.ar);
       return h('tr', r.k === c.k ? { class: 'me' } : {},

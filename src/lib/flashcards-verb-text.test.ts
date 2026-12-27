@@ -5,7 +5,7 @@ import { readFileSync } from 'node:fs';
 import { parseCorpusRows, groupWords } from '../../scripts/lib/group-words.ts';
 import { verbUses } from '../../scripts/lib/verb-cards.ts';
 import { bwToArabicSurface } from '../../scripts/lib/bw-surface.ts';
-import { builtWords, phrase, verbChoices, whenWho, wordHtml, type Meanings, type Part } from './flashcards-verb-text.ts';
+import { apart, builtWords, phrase, verbChoices, whenWho, wordHtml, type Meanings, type Part } from './flashcards-verb-text.ts';
 
 const m: Meanings = {
   verbs: {
@@ -47,11 +47,16 @@ test('how a form is built, in a few words for each part', () => {
   assert.throws(() => builtWords('say|V|PERF|3MS', [part('verb'), part('attached', 'PRON:9X')], m), /no words/);
 });
 
-test('front letter, ending and joined word are marked; the joiner goes only where the font would melt two letters', () => {
-  const html = (...p: [Part['role'], string][]) => wordHtml(p.map(([role, ar]) => ({ role, ar })));
+test('front letter, ending and joined word are marked', () => {
+  const html = (...p: [Part['role'], string][]) => wordHtml(p.map(([role, ar]) => ({ role, ar }))).replace(/^<span class="fc-apart">(.*)<\/span>$/, '$1');
   assert.equal(html(['front', 'يَ'], ['verb', 'قُولُ'], ['end', 'ونَ']), '<span class="p-front">يَ</span><span class="p-verb">قُولُ</span><span class="p-end">ونَ</span>');
-  assert.equal(html(['front', 'يَ'], ['verb', 'حْكُمُ']), '<span class="p-front">يَ</span>\u200d<span class="p-verb">حْكُمُ</span>');
-  assert.equal(html(['verb', 'أَرْسَلْ'], ['end', 'نَا']), '<span class="p-verb">أَرْسَلْ</span>\u200d<span class="p-end">نَا</span>');
+  assert.equal(html(['front', 'يَ'], ['verb', 'حْكُمُ']), '<span class="p-front">يَ</span><span class="p-verb">حْكُمُ</span>');
+  assert.equal(html(['verb', 'أَرْسَلْ'], ['end', 'نَا']), '<span class="p-verb">أَرْسَلْ</span><span class="p-end">نَا</span>');
+});
+
+test('a form with لا or a madda over a small alif keeps the font\'s own shapes; one card does, and none of its marks fall in a merged pair', () => {
+  assert.equal(apart('وَكُلَا'), false);
+  assert.deepEqual(cards.filter(c => !apart(c.ar)).map(c => c.ar), ['يُوحَىٰٓ']);
 });
 
 // ---- the real cards ----

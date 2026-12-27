@@ -403,3 +403,13 @@ two owner gates: the mockup pick after V1 and the merge in V14.
   - Acceptance: spec criteria 1–8 are met. **The owner approves the merge.** The live pages are checked after the deploy.
   - Verify: `gh pr view --json changedFiles,additions,deletions,commits` matches the branch.
   - Depends on: all. Size: S
+  - Checked 2026-12-27, one line per spec criterion:
+    1. 10 pages, 20 cards each, 44.5% and the When and Who tables recounted (`verb-cards.test.ts`).
+    2. `sets.json` and the 50 word files have no diff against main.
+    3. Spellings, meanings, splits, families and ayahs tested on all 200 cards; the card files match a fresh build.
+    4. Four different choices, none that fits the same spelling (`verb-cards.test.ts`, `flashcards-verb-text.test.ts`).
+    5. The word progress string is identical before and after; the verb deck has its own key.
+    6. **Partly.** Letters join in Chrome and in WebKit on Windows. Firefox does not start on this machine, and a real iPhone is still to be looked at.
+       An invisible joiner between letters broke words apart in WebKit, so a font setting does that job (`apart` in `flashcards-verb-text.ts`).
+    7. Keyboard, touch at 390 px, 44 px and axe (`tests/flashcards-verbs.spec.ts`).
+    8. Full Playwright run: 91 failures here, 90 on main. The extra one is an axe contrast check on a surah page, which passes alone on both.

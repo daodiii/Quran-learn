@@ -66,12 +66,13 @@ export function builtWords(k: string, parts: Part[], m: Meanings): string[] {
   return words;
 }
 
-// This font melts some letter pairs into one shape (front letter + ج ح خ, and ل + نا), which would put one underline under
-// both. An invisible joiner keeps two joined letters. Only for those pairs: elsewhere it stretches the word in some browsers.
-const melts = (a: Part, b?: Part) => !!b && ((a.role === 'front' && /^[جحخ]/.test(b.ar)) || (b.role === 'end' && /ل\u0652?$/.test(a.ar) && /^ن/.test(b.ar)));
+// The font merges some letter pairs into one shape (front letter + ج ح خ), and one colour would then cover both letters, so
+// marked forms turn that off (.fc-apart in flashcards.css). Not a form with لا or with a madda over a small alif: those
+// are merged shapes too, and drawn wrong without.
+export const apart = (ar: string) => !/ل[\u064B-\u065F\u0670\u06D6-\u06ED]*[اأإآٱ]|\u0670\u0653/.test(ar);
 /** A form as html, its front letter, ending and joined words marked. The text is the site's own card data. */
 export const wordHtml = (parts: Part[]) =>
-  parts.map((p, i) => `<span class="p-${p.role}">${p.ar}</span>${melts(p, parts[i + 1]) ? '\u200d' : ''}`).join('');
+  `<span${apart(parts.map(p => p.ar).join('')) ? ' class="fc-apart"' : ''}>${parts.map(p => `<span class="p-${p.role}">${p.ar}</span>`).join('')}</span>`;
 
 // "You are (one person)" and "she is" are spelled the same in the present.
 const twins = (a: string, b: string) => {

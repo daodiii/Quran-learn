@@ -74,7 +74,7 @@ const ogImageURL = new URL('/images/og-default.jpg', Astro.site);
 
   <section class="fc-today" id="today" aria-labelledby="today-h">
     <h2 id="today-h">Start with Set 1</h2>
-    <p>{NEW_VERBS_PER_DAY} new forms a day, from {setOneVerbs} verbs you know from the word sets, such as “say” and “be”. About 3 minutes.</p>
+    <p>{NEW_VERBS_PER_DAY} new forms a day, from {setOneVerbs} verbs you know from the word sets, such as “say” and “be”. About {Math.round((NEW_VERBS_PER_DAY * 30) / 60)} minutes.</p>
     <a class="fc-btn" href="/flashcards/verbs/review/">Start Set 1</a>
     <form class="fc-start js-only" id="start-at">
       <label for="start-set">Start at</label>

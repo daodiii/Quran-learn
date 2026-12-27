@@ -16,8 +16,7 @@ const seed = (page: Page, key: string, state: unknown) =>
 const verbs = (c: Record<string, { box: number; due: number; seen?: number }>) => ({ v: 1, startedAt: 1, cards: c });
 const saved = (page: Page) => page.evaluate(k => JSON.parse(localStorage.getItem(k) ?? 'null'), KEY);
 const option = (page: Page, text: string) => page.locator('.fc-opt', { has: page.getByText(text, { exact: true }) });
-// The page puts an invisible joiner between two letters the font would melt together.
-const formOn = async (page: Page) => (await page.locator('.fc-face.front .fc-word').textContent())!.replace(/\u200d/g, '').normalize('NFC');
+const formOn = async (page: Page) => (await page.locator('.fc-face.front .fc-word').textContent())!.normalize('NFC');
 const scan = async (page: Page) => {
   const { default: AxeBuilder } = await import('@axe-core/playwright');
   const r = await new AxeBuilder({ page }).include('main').withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
@@ -25,7 +24,7 @@ const scan = async (page: Page) => {
 };
 const noSideways = (page: Page) => page.evaluate(() => { scrollTo(999, scrollY); return scrollX; });
 const small = (page: Page) => page.locator('main a:visible, main button:visible, main select:visible').evaluateAll(els => els
-  .filter(e => !e.closest('dl, .fc-lead') && e.getBoundingClientRect().height < 44).map(e => e.textContent));
+  .filter(e => !e.closest('dl') && e.getBoundingClientRect().height < 44).map(e => e.textContent));
 
 test.describe('Verb review', () => {
   test('a first review: 5 new forms, only the files it needs, and the ayah without its meaning', async ({ page }) => {
@@ -205,7 +204,7 @@ test.describe('Verb home', () => {
     await expect(page.locator('.fc-start')).toBeHidden();
     await page.locator('.fc-tiles a').nth(4).click();
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Verb Set 5');
-    expect((await page.locator('.fc-words .ar').allTextContents()).map(t => t.replace(/\u200d/g, ''))).toEqual(sets[4].map(k => cards.get(k)!.ar));
+    expect((await page.locator('.fc-words .ar').allTextContents())).toEqual(sets[4].map(k => cards.get(k)!.ar));
     expect(await page.locator('.fc-words b').allTextContents()).toEqual(sets[4].map(k => cards.get(k)!.en));
     await expect(page.getByRole('link', { name: 'Start this set' })).toHaveAttribute('href', '/flashcards/verbs/review/?set=5');
     await page.context().close();
@@ -329,6 +328,18 @@ test.describe('Verb progress is safe', () => {
     await page.getByLabel('Start at').selectOption('3');
     await page.getByRole('button', { name: 'Start', exact: true }).click();
     await expect(page.locator('.fc-kind')).toHaveText('Verbs · Set 3');
+  });
+
+  test('saving that stops working halfway: the review says so and goes on', async ({ page }) => {
+    await page.goto('/flashcards/verbs/review/');
+    await page.locator('.fc-opt').first().click();
+    await page.getByRole('button', { name: /Next card/ }).click();
+    await page.evaluate(() => { Storage.prototype.setItem = () => { throw new DOMException('full', 'QuotaExceededError'); }; });
+    await page.locator('.fc-opt').first().click();
+    await expect(page.locator('.fc-status')).toContainText('will not stay');
+    await page.getByRole('button', { name: /Next card/ }).click();
+    await expect(page.locator('.fc-rv-top')).toContainText('3 of 5');
+    expect(Object.keys((await saved(page)).cards)).toHaveLength(1);
   });
 
   test('one set file does not load: the rest run, and the end says what is missing', async ({ page }) => {
