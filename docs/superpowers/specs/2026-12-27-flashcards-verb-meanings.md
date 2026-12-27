@@ -3,7 +3,7 @@
 Status: **checked on 2026-12-27** against Quran.com, Sahih International first. Every card was read next to that translation of its example ayah:
 the meaning, the word in the ayah, how the form is built, and the note. No scholar has checked it.
 
-- 200 cards, 103 with a note. 85 have a root letter that is changed or gone, and each of those has a note.
+- 200 cards, 108 with a note. 85 have a root letter that is changed or gone, and each of those has a note.
 - 20 example ayahs were picked by hand, because the first choice had the verb in another time or sense than the card.
 - 93 new ayahs (849 words) got a meaning under each word.
 - "The word in the ayah" can differ in time from the card ("believe" for *they believed*): English needs it there.
@@ -22,6 +22,8 @@ the meaning, the word in the ayah, how the form is built, and the note. No schol
 | *bashshir* | "give good news", with a note | The example, 4:138, says it of a punishment. The note explains it. |
 | *araʾaytum* | "you all saw", with a note | It is always a question, "have you seen?". Sahih International has "have you considered". |
 | *takūnū*, *akūna*, *nakun* | A note on the form | They never stand alone in the plain present. |
+| *jāʾa*, *yakūnu*, *ḍalla*, *ittabaʿa* | A note on the doer | In these ayahs a "he" verb comes before a doer that is many (the messengers, people). Arabic keeps "he" there. |
+| *yanẓurūna*, *taqtulūna*, *kafarū* | A note on the time | Sahih International has "were looking", "you killed" and "who disbelieve" there. |
 | *yakūnūna*, *raʾayta*, *ʿamila*, *akhadhati* | A note on the time | After "almost", "when" or "whoever" the English of the ayah is in another time. |
 
 ## 2. All 200 cards
@@ -33,10 +35,10 @@ the meaning, the word in the ayah, how the form is built, and the note. No schol
 | 3 | 1 | قَالُوا۟ | qālū | they said | 332 | 21:53 | they said | The middle root letter, و, is read as a long ā here. | example picked by hand |
 | 4 | 1 | قُلْ | qul | say! (to one person) | 332 | 109:1 | say | Nothing in front and no ending: a command to one person. The middle root letter, و, has dropped out. | ok |
 | 5 | 1 | كَانُوا۟ | kānū | they were | 269 | 56:45 | were | The middle root letter, و, is read as a long ā here. | ok |
-| 6 | 1 | ءَامَنُوا۟ | āmanū | they believed | 258 | 29:9 | believed | After ٱلَّذِينَ (“those who”), English often says “who believe”. | ok |
+| 6 | 1 | ءَامَنُوا۟ | āmanū | they believed | 258 | 29:9 | believed | After ٱلَّذِينَ (“those who”), English often says “who believe”. | note on the doer or time |
 | 7 | 1 | كُنتُمْ | kuntum | you all were | 199 | 51:14 | you used to | The middle root letter, و, has dropped out before the ending. | ok |
-| 8 | 1 | كَفَرُوا۟ | kafarū | they disbelieved | 194 | 52:42 | disbelieve |  | ok |
-| 9 | 1 | جَآءَ | jāʾa | he came | 172 | 15:61 | came to | The middle root letter, ي, is read as a long ā here. | ok |
+| 8 | 1 | كَفَرُوا۟ | kafarū | they disbelieved | 194 | 52:42 | disbelieve | After ٱلَّذِينَ (“those who”), English often says “who disbelieve”. | note on the doer or time |
+| 9 | 1 | جَآءَ | jāʾa | he came | 172 | 15:61 | came to | The middle root letter, ي, is read as a long ā here. When the verb comes first, Arabic keeps “he” even for many. Here it is the messengers. | note on the doer or time |
 | 10 | 1 | يَشَآءُ | yashāʾu | he wishes | 126 | 29:21 | He wills | The middle root letter, ي, is read as a long ā here. With Allah as the one who wishes, we say “He wills”. | ok |
 | 11 | 1 | يَقُولُونَ | yaqūlūna | they say | 119 | 52:30 | do they say |  | ok |
 | 12 | 1 | جَعَلْنَا | jaʿalnā | we made | 113 | 21:72 | We made |  | ok |
@@ -46,7 +48,7 @@ the meaning, the word in the ayah, how the form is built, and the note. No schol
 | 16 | 1 | يَعْلَمُونَ | yaʿlamūna | they know | 97 | 15:3 | they will know |  | ok |
 | 17 | 1 | خَلَقَ | khalaqa | he created | 94 | 55:3 | He created |  | ok |
 | 18 | 1 | يَأْتِى | yaʾtī | he comes | 93 | 12:49 | will come | The last root letter is ي. The Quran writes it without dots here. | ok |
-| 19 | 1 | يَكُونُ | yakūnu | he is | 93 | 101:4 | will be |  | ok |
+| 19 | 1 | يَكُونُ | yakūnu | he is | 93 | 101:4 | will be | When the verb comes first, Arabic keeps “he” even for many. Here it is people. | note on the doer or time |
 | 20 | 1 | تَعْمَلُونَ | taʿmalūna | you all do | 83 | 26:216 | you do |  | ok |
 | 21 | 2 | كُنَّا | kunnā | we were | 82 | 12:97 | were | The middle root letter, و, has dropped out before the ending. The ن of the root and the ن of the ending are written once, with a shadda. | ok |
 | 22 | 2 | يَهْدِى | yahdī | he guides | 81 | 22:16 | guides | The last root letter is ي. The Quran writes it without dots here. | ok |
@@ -67,10 +69,10 @@ the meaning, the word in the ayah, how the form is built, and the note. No schol
 | 37 | 2 | أُنزِلَ | unzila | it was sent down | 49 | 7:2 | sent down |  | ok |
 | 38 | 2 | قِيلَ | qīla | it was said | 49 | 36:26 | it was said | The middle root letter, و, is read as a long ī here and written ي. The ī after the first letter is a sign of “was said”. | ok |
 | 39 | 2 | ظَلَمُوا۟ | ẓalamū | they did wrong | 45 | 14:45 | wronged |  | ok |
-| 40 | 2 | جَآءَتْ | jāʾat | she came | 44 | 11:77 | came | The middle root letter, ي, is read as a long ā here. Arabic often says “she” for things and groups. Here it is the messengers. | ok |
+| 40 | 2 | جَآءَتْ | jāʾat | she came | 44 | 11:77 | came | The middle root letter, ي, is read as a long ā here. Arabic often says “she” for things and groups. Here it is the messengers. | note on the doer or time |
 | 41 | 3 | قَالَتْ | qālat | she said | 43 | 3:35 | said | The middle root letter, و, is read as a long ā here. | ok |
 | 42 | 3 | يُحِبُّ | yuḥibbu | he loves | 43 | 3:76 | loves | The last two root letters are the same. They are written once, with a shadda. | ok |
-| 43 | 3 | تَكُونُ | takūnu | she is | 42 | 70:8 | will be | Arabic often says “she” for things and groups. Here it is the sky. The same spelling can also mean “you” (one person). The ayah tells you which. | ok |
+| 43 | 3 | تَكُونُ | takūnu | she is | 42 | 70:8 | will be | Arabic often says “she” for things and groups. Here it is the sky. The same spelling can also mean “you” (one person). The ayah tells you which. | note on the doer or time |
 | 44 | 3 | خَلَقْنَا | khalaqnā | we created | 41 | 7:181 | We created |  | ok |
 | 45 | 3 | يَرَوْنَ | yarawna | they see | 39 | 25:22 | they see | The hamza and the last letter of the root have dropped out. Only ر is left. | ok |
 | 46 | 3 | كَانَتْ | kānat | she was | 37 | 27:43 | she used to | The middle root letter, و, is read as a long ā here. | example picked by hand |
@@ -101,17 +103,17 @@ the meaning, the word in the ayah, how the form is built, and the note. No schol
 | 71 | 4 | قُلْنَا | qulnā | we said | 27 | 20:68 | We said | The middle root letter, و, has dropped out before the ending. | ok |
 | 72 | 4 | تَقُولُونَ | taqūlūna | you all say | 27 | 61:2 | do you say |  | ok |
 | 73 | 4 | ٱعْلَمُوٓا۟ | iʿlamū | know! (to a group) | 27 | 5:98 | know |  | ok |
-| 74 | 4 | يَنظُرُونَ | yanẓurūna | they look | 27 | 51:44 | were looking |  | ok |
+| 74 | 4 | يَنظُرُونَ | yanẓurūna | they look | 27 | 51:44 | were looking | After وَهُمْ (“while they”), this form tells what they were doing at that time: “they were looking”. | note on the doer or time |
 | 75 | 4 | يُعَذِّبُ | yuʿadhdhibu | he punishes | 27 | 29:21 | He punishes |  | ok |
 | 76 | 4 | كَذَّبَ | kadhdhaba | he denied | 27 | 75:32 | he denied |  | ok |
 | 77 | 4 | تَكُونُوا۟ | takūnū | you all are | 26 | 4:78 | you are | After أَيْنَمَا (“wherever”) this form drops its last ن. The meaning stays the same. | example picked by hand |
 | 78 | 4 | أَخَذْنَا | akhadhnā | we took | 26 | 7:130 | We seized | It can also mean “we seized”, as in this ayah. | ok |
-| 79 | 4 | ضَلَّ | ḍalla | he went astray | 26 | 37:71 | went astray | The last two root letters are the same. They are written once, with a shadda. | ok |
+| 79 | 4 | ضَلَّ | ḍalla | he went astray | 26 | 37:71 | went astray | The last two root letters are the same. They are written once, with a shadda. When the verb comes first, Arabic keeps “he” even for many. Here it is most of the people before them. | note on the doer or time |
 | 80 | 4 | يَدْعُونَ | yadʿūna | they call | 26 | 32:16 | they call on | The last root letter, و, has dropped out before the ending. The و you see belongs to the ending. | ok |
 | 81 | 5 | نَجْزِى | najzī | we repay | 26 | 37:110 | We reward | The last root letter is ي. The Quran writes it without dots here. | ok |
-| 82 | 5 | تَأْتِى | taʾtī | she comes | 25 | 16:111 | will come | The last root letter is ي. The Quran writes it without dots here. “Soul” is “she” in Arabic. The same spelling can also mean “you” (one person). The ayah tells you which. | example picked by hand |
-| 83 | 5 | رَءَا | raʾā | he saw | 25 | 53:11 | it saw | The last root letter, ي, is read as a long ā here and written as an alif. In this ayah it is written رَأَىٰٓ, and “it” is the heart. | ok |
-| 84 | 5 | رَأَيْتَ | raʾayta | you saw (one person) | 25 | 4:61 | you see | After إِذَا (“when”), the past can mean any time: “when it is said to them, you see”. | ok |
+| 82 | 5 | تَأْتِى | taʾtī | she comes | 25 | 16:111 | will come | The last root letter is ي. The Quran writes it without dots here. “Soul” is “she” in Arabic. The same spelling can also mean “you” (one person). The ayah tells you which. | example picked by hand, note on the doer or time |
+| 83 | 5 | رَءَا | raʾā | he saw | 25 | 53:11 | it saw | The last root letter, ي, is read as a long ā here and written as an alif. In this ayah it is written رَأَىٰٓ, and “it” is the heart. | note on the doer or time |
+| 84 | 5 | رَأَيْتَ | raʾayta | you saw (one person) | 25 | 4:61 | you see | After إِذَا (“when”), the past can mean any time: “when it is said to them, you see”. | note on the doer or time |
 | 85 | 5 | تَعْقِلُونَ | taʿqilūna | you all use reason | 24 | 2:242 | understand |  | ok |
 | 86 | 5 | أَصَابَ | aṣāba | it struck | 24 | 64:11 | has struck | The middle root letter, و, is read as a long ā here. | example picked by hand |
 | 87 | 5 | أَوْحَيْنَآ | awḥaynā | we revealed | 24 | 16:123 | We revealed |  | ok |
@@ -145,7 +147,7 @@ the meaning, the word in the ayah, how the form is built, and the note. No schol
 | 115 | 6 | يَدْعُوا۟ | yadʿū | he calls | 21 | 22:13 | he calls on | The و at the end is the root’s own letter, so this is “he”, not “they”. | ok |
 | 116 | 6 | نَجْعَلُ | najʿalu | we make | 21 | 38:28 | shall We make |  | ok |
 | 117 | 6 | أَخَذَ | akhadha | he took | 21 | 7:154 | he took |  | ok |
-| 118 | 6 | ٱتَّبَعَ | ittabaʿa | he followed | 21 | 30:29 | followed |  | example picked by hand |
+| 118 | 6 | ٱتَّبَعَ | ittabaʿa | he followed | 21 | 30:29 | followed | When the verb comes first, Arabic keeps “he” even for many. Here it is those who did wrong. | example picked by hand, note on the doer or time |
 | 119 | 6 | يُدْخِلُ | yudkhilu | he admits | 21 | 76:31 | He admits |  | ok |
 | 120 | 6 | وَءَاتُوا۟ | waʾātū | give! (to a group) | 20 | 2:43 | and give | In the Quran this form always has something joined to it. Here it is وَ, “and”. The last root letter, ي, has dropped out before the ending. | ok |
 | 121 | 7 | تَشْكُرُونَ | tashkurūna | you all are thankful | 20 | 23:78 | you give thanks |  | ok |
@@ -160,7 +162,7 @@ the meaning, the word in the ayah, how the form is built, and the note. No schol
 | 130 | 7 | بَشِّرِ | bashshiri | give good news! (to one person) | 19 | 4:138 | give news | The word is used for good news. In this ayah it is said about a punishment, as a sharp warning. | ok |
 | 131 | 7 | تَكْفُرُونَ | takfurūna | you all disbelieve | 19 | 3:70 | do you disbelieve |  | ok |
 | 132 | 7 | تُرْجَعُونَ | turjaʿūna | you all are brought back | 19 | 10:56 | you will be returned | A “u” at the start and an “a” near the end: someone else brings you back. | ok |
-| 133 | 7 | عَمِلَ | ʿamila | he did | 19 | 30:44 | does | After مَنْ (“whoever”), the past can mean any time: “whoever does”. | ok |
+| 133 | 7 | عَمِلَ | ʿamila | he did | 19 | 30:44 | does | After مَنْ (“whoever”), the past can mean any time: “whoever does”. | note on the doer or time |
 | 134 | 7 | كَفَرَ | kafara | he disbelieved | 19 | 19:77 | disbelieved |  | example picked by hand |
 | 135 | 7 | ٱتَّقَوْا۟ | ittaqaw | they feared Allah | 19 | 39:73 | feared | The first root letter, و, has joined the ت (that is why it has a shadda). The last one, ي, has dropped out before the ending. | example picked by hand |
 | 136 | 7 | رَأَوْا۟ | raʾaw | they saw | 19 | 12:35 | they had seen | The last root letter, ي, has dropped out before the ending. | ok |
@@ -168,7 +170,7 @@ the meaning, the word in the ayah, how the form is built, and the note. No schol
 | 138 | 7 | يَسْـَٔلُونَ | yasʾalūna | they ask | 19 | 51:12 | they ask |  | ok |
 | 139 | 7 | قُضِىَ | quḍiya | it was decided | 19 | 14:22 | was decided | A “u” at the start is a sign of “was decided”. The last root letter is ي. The Quran writes it without dots here. | example picked by hand |
 | 140 | 7 | كُنتُ | kuntu | I was | 19 | 20:125 | I was | The middle root letter, و, has dropped out before the ending. | ok |
-| 141 | 8 | يَكُونُونَ | yakūnūna | they are | 19 | 72:19 | became | After كَادُوا۟ (“they almost”), the present speaks of the past: “they almost became”. | ok |
+| 141 | 8 | يَكُونُونَ | yakūnūna | they are | 19 | 72:19 | became | After كَادُوا۟ (“they almost”), the present speaks of the past: “they almost became”. | note on the doer or time |
 | 142 | 8 | نَادَىٰ | nādā | he called out | 19 | 19:3 | he called | The last root letter, و, is read as a long ā here and written ىٰ. | ok |
 | 143 | 8 | ٱصْبِرْ | iṣbir | be patient! (to one person) | 19 | 38:17 | be patient |  | ok |
 | 144 | 8 | ءَامِنُوا۟ | āminū | believe! (to a group) | 18 | 5:111 | believe |  | ok |
@@ -178,7 +180,7 @@ the meaning, the word in the ayah, how the form is built, and the note. No schol
 | 148 | 8 | تَتَّخِذُونَ | tattakhidhūna | you all take | 18 | 16:67 | you take | The first root letter, the hamza, has joined the ت (that is why it has a shadda). | ok |
 | 149 | 8 | يَجْزِى | yajzī | he repays | 18 | 16:31 | repays | The last root letter is ي. The Quran writes it without dots here. | ok |
 | 150 | 8 | يُرِيدُونَ | yurīdūna | they want | 18 | 52:42 | do they want | The middle root letter, و, is read as a long ī here and written ي. | ok |
-| 151 | 8 | نَكُن | nakun | we are | 18 | 74:44 | we were | After لَمْ (“did not”) the middle root letter, و, drops out and the meaning is past: “we were not”. In this ayah even the ن is gone: نَكُ. | ok |
+| 151 | 8 | نَكُن | nakun | we are | 18 | 74:44 | we were | After لَمْ (“did not”) the middle root letter, و, drops out and the meaning is past: “we were not”. In this ayah even the ن is gone: نَكُ. | note on the doer or time |
 | 152 | 8 | يَعْبُدُونَ | yaʿbudūna | they worship | 18 | 19:49 | they worship |  | ok |
 | 153 | 8 | سَخَّرَ | sakhkhara | he made (something) serve | 18 | 45:12 | made serve |  | ok |
 | 154 | 8 | يَفْعَلُونَ | yafʿalūna | they do | 17 | 39:70 | they do |  | example picked by hand |
@@ -198,14 +200,14 @@ the meaning, the word in the ayah, how the form is built, and the note. No schol
 | 168 | 9 | أَخْرَجَ | akhraja | he brought out | 16 | 87:4 | brought out |  | ok |
 | 169 | 9 | تَفْعَلُونَ | tafʿalūna | you all do | 16 | 42:25 | you do |  | ok |
 | 170 | 9 | أَقِيمُوا۟ | aqīmū | establish! (to a group) | 16 | 6:72 | establish | The middle root letter, و, is read as a long ī here and written ي. | ok |
-| 171 | 9 | كَسَبَتْ | kasabat | she earned | 16 | 40:17 | it earned | “Soul” is “she” in Arabic, so for a soul we say “it earned”. | ok |
+| 171 | 9 | كَسَبَتْ | kasabat | she earned | 16 | 40:17 | it earned | “Soul” is “she” in Arabic, so for a soul we say “it earned”. | note on the doer or time |
 | 172 | 9 | سَبِّحِ | sabbiḥi | glorify! (to one person) | 16 | 87:1 | glorify |  | ok |
-| 173 | 9 | تُتْلَىٰ | tutlā | it is recited (the “she” form) | 16 | 45:8 | recited | The last root letter, و, is read as a long ā here and written ىٰ. Arabic often says “she” for things and groups. Here it is the verses. | ok |
+| 173 | 9 | تُتْلَىٰ | tutlā | it is recited (the “she” form) | 16 | 45:8 | recited | The last root letter, و, is read as a long ā here and written ىٰ. Arabic often says “she” for things and groups. Here it is the verses. | note on the doer or time |
 | 174 | 9 | يُنَبِّئُكُمْ | yunabbiʾukum | he tells | 16 | 34:7 | who tells you | In the Quran this form always has something joined to it. Here it is كُمْ, “you”: he tells you. | ok |
 | 175 | 9 | أَقُولُ | aqūlu | I say | 15 | 38:84 | I say |  | ok |
 | 176 | 9 | نَرَىٰ | narā | we see | 15 | 25:21 | we see | The middle root letter, the hamza, has dropped out. The last root letter, ي, is read as a long ā here and written ىٰ. | ok |
-| 177 | 9 | أَخَذَتِ | akhadhati | she took | 15 | 10:24 | takes on | The earth is “she” in Arabic. The helping “i” at the end only joins it to the next word. After إِذَا (“when”), the past can mean any time. | ok |
-| 178 | 9 | خَلَتْ | khalat | it passed away (the “she” form) | 15 | 15:13 | has passed | The last root letter, و, has dropped out. Arabic often says “she” for things and groups.  | ok |
+| 177 | 9 | أَخَذَتِ | akhadhati | she took | 15 | 10:24 | takes on | The earth is “she” in Arabic. The helping “i” at the end only joins it to the next word. After إِذَا (“when”), the past can mean any time. | note on the doer or time |
+| 178 | 9 | خَلَتْ | khalat | it passed away (the “she” form) | 15 | 15:13 | has passed | The last root letter, و, has dropped out. Arabic often says “she” for things and groups.  | note on the doer or time |
 | 179 | 9 | يَتَّخِذُ | yattakhidhu | he takes | 15 | 9:98 | takes | The first root letter, the hamza, has joined the ت (that is why it has a shadda). | ok |
 | 180 | 9 | ٱتَّبِعُوا۟ | ittabiʿū | follow! (to a group) | 15 | 36:21 | follow |  | ok |
 | 181 | 10 | يُقَٰتِلُونَ | yuqātilūna | they fight | 15 | 9:111 | they fight |  | ok |
@@ -227,4 +229,4 @@ the meaning, the word in the ayah, how the form is built, and the note. No schol
 | 197 | 10 | أَنجَيْنَا | anjaynā | we saved | 14 | 7:165 | We saved | The last root letter, و, is written ي before this ending. | ok |
 | 198 | 10 | جِئْتَ | jiʾta | you came (one person) | 14 | 2:71 | you have come | The middle root letter, the ي, is only a short “i” sound here. The ي you see carries the hamza. | ok |
 | 199 | 10 | يَكْسِبُونَ | yaksibūna | they earn | 14 | 6:120 | earn |  | ok |
-| 200 | 10 | تَقْتُلُونَ | taqtulūna | you all kill | 14 | 33:26 | you kill |  | ok |
+| 200 | 10 | تَقْتُلُونَ | taqtulūna | you all kill | 14 | 33:26 | you kill | This ayah tells of a time in the past, so English says “you killed”. | note on the doer or time |
