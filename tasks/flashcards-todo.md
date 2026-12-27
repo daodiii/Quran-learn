@@ -288,7 +288,7 @@ two owner gates: the mockup pick after V1 and the merge in V14.
 
 ## Phase 1: Design and data
 
-- [ ] **V1: Mockups of every step**
+- [x] **V1: Mockups of every step** (2026-12-27; the owner picked B, who and when; Firefox not checked, blocked on this computer)
   - The Words | Verbs switch on `/flashcards/`, the verb home (first visit and returning), a set page, and the card: choice front, right answer, wrong
     answer, flip front, back, done. Include a plain card (*yaʿlamūna*), one with a missing letter (*qul*), one with an attached part (*wa-ātū*), a look-alike
     (*takūnu*) and *kāna*'s long family. Real corpus data. Two versions of the verb home.

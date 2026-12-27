@@ -71,4 +71,4 @@ Found while making them, to keep in the build:
 Checked at 1440 and 390 px in Chromium and WebKit: no sideways scroll, targets at least 44 px, letters join. The Windows WebKit build draws no vowel
 signs, so a real iPhone or Mac still needs a look. **Firefox is not checked:** Windows refuses to start the test copy on this computer.
 
-**Picked:** waiting for the owner.
+**Picked: B** (the owner, 2026-12-27).
