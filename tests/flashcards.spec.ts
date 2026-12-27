@@ -420,6 +420,34 @@ test('a word from a late set can be reviewed', async ({ page }) => {
   await expect(page.locator('.fc-opt')).toHaveCount(4);
 });
 
+test('one word from a late set does not bring late-set choices into Set 1', async ({ page }) => {
+  const now = Date.now(), asked: string[] = [];
+  page.on('request', r => { const m = r.url().match(/\/flashcards\/(set-\d+)\.json/); if (m) asked.push(m[1]); });
+  await seed(page, { v: 1, startedAt: now, cards: { [sets[46][0]]: { box: 1, due: now + 86_400_000 } }, myWords: {} });
+  await page.goto('/flashcards/review/');
+  await expect(page.locator('.fc-opt')).toHaveCount(4);
+  expect(asked.sort()).toEqual(['set-1', 'set-2', 'set-3']);
+});
+
+test('one set file that does not load does not stop the review', async ({ page }) => {
+  const now = Date.now();
+  await page.route('**/data/flashcards/set-42.json', r => r.abort());
+  await seed(page, { v: 1, startedAt: now, cards: { [sets[41][0]]: { box: 1, due: now - 1000, seen: 1 } }, myWords: {} });
+  await page.goto('/flashcards/review/');
+  await expect(page.locator('.fc-opt')).toHaveCount(4);
+  await page.goto('/flashcards/review/?set=42');
+  await expect(page.getByRole('alert')).toContainText('did not load');
+});
+
+test('Alt+Left on a stage tab is left to the browser', async ({ page }) => {
+  await page.goto('/flashcards/');
+  const tabs = page.getByRole('tab');
+  await tabs.nth(2).click();
+  const stopped = await tabs.nth(2).evaluate(t => !t.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowLeft', altKey: true, bubbles: true, cancelable: true })));
+  expect(stopped).toBe(false);
+  await expect(tabs.nth(2)).toHaveAttribute('aria-selected', 'true');
+});
+
 test('if the finder meanings fail to load, set cards still run', async ({ page }) => {
   const now = Date.now();
   await page.route('**/data/finder-layer.json', r => r.abort());

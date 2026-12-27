@@ -9,7 +9,7 @@ import { cardKeyForFinder } from '../lib/flashcards-keys';
 import { STAGES, stageOf } from '../lib/flashcards-stages';
 import { h, setsData, setProgress, canSave, pct, plural, NO_SAVE } from './flashcards-common';
 
-const { data, sets, counts, setKeys } = setsData();
+const { sets, counts, setKeys } = setsData();
 const saving = canSave();
 let state = store.read();
 
@@ -38,6 +38,7 @@ function openStage(n: number, focus = false) {
 tabs.forEach((t, i) => {
   t.addEventListener('click', () => openStage(i + 1));
   t.addEventListener('keydown', e => {
+    if (e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return; // Alt+Left is the browser's Back
     const to = { ArrowRight: i + 1, ArrowLeft: i - 1, Home: 0, End: tabs.length - 1 }[e.key];
     if (to === undefined) return;
     e.preventDefault();

@@ -90,7 +90,8 @@ let onKey: ((e: KeyboardEvent) => void) | null = null;
 
 const deckOf = (k: string) => state.myWords[k] ?? state.cards[k];
 const setOf = (k: string) => setIndex.get(k) ?? 0;
-const learnerSet = () => Math.max(1, ...Object.keys(state.cards).map(setOf));
+let current = 1; // the set new words come from: one saved word from Set 47 does not make a beginner's Set 47
+let notLoaded = 0; // words due today whose file did not load
 const seedOf = (k: string) => [...`${k}|${new Date().toDateString()}`].reduce((a, ch) => (Math.imul(a, 31) + ch.charCodeAt(0)) | 0, 7);
 
 function top(): HTMLElement {
@@ -129,7 +130,7 @@ function show() {
   const under = h('div', { class: 'fc-under' });
 
   if (type === 'choice') {
-    const opts = choiceCard({ k: c.k, ar: c.ar, gloss: c.gloss }, options, Math.max(learnerSet(), setOf(k)), seedOf(k));
+    const opts = choiceCard({ k: c.k, ar: c.ar, gloss: c.gloss }, options, Math.max(current, setOf(k)), seedOf(k));
     front.append(h('div', { class: 'fc-front' }, h('span', { class: 'fc-kind choice' }, 'Pick the meaning'), word, twinLine, h('p', { class: 'fc-q' }, 'What does it mean?')));
     const group = h('div', { class: 'fc-opts', role: 'group', 'aria-label': 'Pick the meaning' });
     let picked = false;
@@ -200,6 +201,7 @@ function done() {
     items.push(h('li', {}, `You went over ${plural(tally.seen, 'word')}. ${tally.up} moved up${tally.back ? `, ${tally.back} come back in 10 minutes` : ''}.`));
     if (tally.fresh) items.push(h('li', {}, `${plural(tally.fresh, 'new word')} started.`));
   } else items.push(h('li', {}, only ? `Nothing in Set ${only} is due right now.` : 'Nothing is due right now.'));
+  if (notLoaded) items.push(h('li', {}, `${plural(notLoaded, 'word')} did not load. Reload the page to go over ${notLoaded === 1 ? 'it' : 'them'}.`));
   const acts = h('div', { class: 'fc-acts' }, h('a', { class: 'fc-btn primary', href: '/flashcards/' }, 'Back to Flashcards'));
   if (only) acts.append(h('a', { class: 'fc-btn', href: `/flashcards/set-${only}/` }, `Back to Set ${only}`));
   root.replaceChildren(h('div', { class: 'fc-done' },
@@ -219,15 +221,16 @@ async function start() {
   if (moved.state !== before) { state = moved.state; save(); }
   if (startN > 1) { state = { ...state, cards: startAt(state.cards, sets, startN, Date.now()), startedAt: state.startedAt ?? Date.now() }; save(); }
   const now = Date.now();
-  const s = mineOnly ? { due: [], fresh: [] } : session(state.cards, sets, now, { only });
+  const all = session(state.cards, sets, now, { only });
+  const s = mineOnly ? { due: [], fresh: [] } : all;
+  current = only ?? all.set ?? sets.length;
   const mine = only ? [] : Object.entries(state.myWords).filter(([, c]) => c.due <= now);
   // Load only the sets this review needs; the others stay empty lists.
-  const load = setsToLoad([...s.due, ...s.fresh].map(setOf).filter(n => n > 0), Math.max(learnerSet(), s.set ?? 1), sets.length);
+  const load = setsToLoad([...s.due, ...s.fresh].map(setOf).filter(n => n > 0), current, sets.length);
   options = sets.map(() => []);
+  // One file that does not load leaves its words for next time; the rest still run.
   await Promise.all(load.map(async n => {
-    const r = await fetch(`/data/flashcards/set-${n}.json`);
-    if (!r.ok) throw new Error(`Set ${n} did not load`);
-    const list: Card[] = (await r.json()).cards;
+    const list: Card[] = await fetch(`/data/flashcards/set-${n}.json`).then(async r => (r.ok ? (await r.json()).cards : [])).catch(() => []);
     for (const c of list) cards.set(c.k, c);
     options[n - 1] = list.map(c => ({ k: c.k, ar: c.ar, gloss: c.gloss }));
   }));
@@ -236,17 +239,20 @@ async function start() {
   const missing = mine.map(([k]) => k).filter(k => !cards.has(k));
   if (missing.length) {
     // If the meanings do not load, those words wait for the next visit; set cards still run.
-    const layer = await fetch('/data/finder-layer.json').then(r => (r.ok ? r.json() : {})).catch(() => ({}));
+    const layer: Record<string, { easy: string; kind: string; r?: string[]; n: number }> = await fetch('/data/finder-layer.json').then(r => (r.ok ? r.json() : {})).catch(() => ({}));
     for (const k of missing) {
       const e = layer[k]; if (!e) continue;
-      const [gloss, ...more] = String(e.easy).split(': ');
-      cards.set(k, { k, ar: k.slice(0, k.lastIndexOf('|')), tr: '', gloss, more: more.join(': ') || undefined,
+      const [gloss, ...more] = e.easy.replace(/\bGod\b/g, 'Allah').split(': '); // the cards say Allah
+      cards.set(k, { k, ar: k.slice(0, k.lastIndexOf('|')).replace(/\d+$/, ''), tr: '', gloss, more: more.join(': ') || undefined,
         kind: e.kind, root: e.r?.[0] ?? null, count: e.n, lessons: [] });
     }
   }
   const due = [...s.due.map(k => [k, state.cards[k].due] as const), ...mine.map(([k, c]) => [k, c.due] as const)]
     .sort((a, b) => a[1] - b[1]).map(([k]) => k);
-  queue = [...due, ...s.fresh].filter(k => cards.has(k));
+  const wanted = [...due, ...s.fresh];
+  queue = wanted.filter(k => cards.has(k));
+  notLoaded = wanted.length - queue.length;
+  if (notLoaded && !queue.length) throw new Error('no card loaded');
   i = 0;
   show();
 }
