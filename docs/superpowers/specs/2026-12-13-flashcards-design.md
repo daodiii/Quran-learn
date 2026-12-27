@@ -351,7 +351,7 @@ every word after it.
 6. A first review loads at most 5 set files, not 50.
 7. No word of an example ayah is without a meaning (tested).
 
-## Release 3: Verb deck (draft 2026-12-27, waiting for the owner's approval)
+## Release 3: Verb deck (plan approved by the owner 2026-12-27)
 
 **Goal:** a second deck of 200 cards in 10 sets that teaches learners to read who does a verb and when. It builds on the
 owner's decision of 2026-12-13 ("Next release: verb deck" above) and the mockup `verbs.html`. Plan and tasks: the Release 3
@@ -468,7 +468,8 @@ signal), the form inside a line of its ayah, and "Who is doing it, and when?"
 
 - **The ayah line is always there, in Arabic only.** The meanings under the words appear on the back, since here they would give the answer away. The line settles the look-alikes. Seven of the 200 cards are "you (one person)" or "she" in the present,
   which are spelled the same.
-- **The spelling shown is one that occurs in the Quran.** 193 of the 200 have a place with nothing attached, and the most common of those is used. The
+- **The spelling shown is one that occurs in the Quran.** 193 of the 200 have a place with nothing attached, and the most common of those
+  that the next word has not changed is used (تَرَىٰ, not تَرَىٰٓ). The
   other 7 never stand alone in the Quran, so the card shows the most common real spelling with its attached part in grey (رَزَقْنَٰهُمْ, وَءَاتُوا۟),
   and the back names that part.
 - Three *kāna* cards ("you all are", "I am", "we are") have no plain present standing alone. They show the real form (تَكُونُوا۟) and a note on what changed it.
@@ -490,7 +491,7 @@ it is how Sahih International usually puts it. "They are putting" is used only w
 
 1. The meaning, the form and its transliteration: "they say, *yaqūlūna*".
 2. **How it is built:** front letter, verb, ending, each with a few plain words. The corpus marks almost every ending as its own
-   part. Two things are cut by rule: the front letter of the present, and the *-at* of "she" in the past (7 cards). The split is clean on all 193 cards with nothing attached (93 have a front letter, 103 an ending, and 43 have neither: "he" in the past and the command to one person).
+   part. Two things are cut by rule: the front letter of the present, and the *-t* of "she" in the past (7 cards). The split is clean on all 193 cards with nothing attached (93 have a front letter, 103 an ending, and 43 have neither: "he" in the past and the command to one person).
 3. **A one-line note when a root letter is changed or gone:** on 81 of the 193, such as *qul*, where the *w* of *q-w-l* has dropped out. The other 112 show all their
    root letters. The 81 are 71 with *w* or *y*, 5 with a hamza, 4 doubled and 1 where two *n*s join. The 7 attached cards are read by hand.
 4. **The verb's family:** up to 8 forms with their counts, most common first, grouped past, present, command, passive, with this card's row

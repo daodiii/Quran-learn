@@ -157,7 +157,7 @@ R7 layout mockup ── [owner picks] ── R8 build the pages ─────�
 
 ---
 
-# Release 3: Verb deck (draft 2026-12-27, waiting for the owner's approval)
+# Release 3: Verb deck (plan approved by the owner 2026-12-27)
 
 Spec: "Release 3" in `docs/superpowers/specs/2026-12-13-flashcards-design.md`. Tasks V1–V14 in `tasks/flashcards-todo.md`.
 Branch: `feat/flashcards-verbs`, made after approval from the commit that holds this plan (branch
@@ -173,7 +173,7 @@ real form in its ayah and picks who does it and when. The back shows how the for
 - **A separate deck in every layer:** its own set file, card files, storage key, pages and review. The word deck's data and progress stay as they are. The two
   share the schedule, the page styles and the outer part of the review screen.
 - **The corpus does the cutting.** It already marks object pronouns, front words and almost every subject ending as parts of their own, so the split is read from
-  it. Two things are cut by rule: the front letter of the present, and the *-at* of "she" in the past (7 cards). That was clean on all 193 cards with nothing attached.
+  it. Two things are cut by rule: the front letter of the present, and the *-t* of "she" in the past (7 cards). That was clean on all 193 cards with nothing attached.
 - **English is made from parts.** 92 verbs times a few parts, plus one rule table for who and when. Exceptions are written by hand and win over the rule.
 - **The shared review shell is split out first, with no change in behaviour.** The word deck's Playwright tests prove it before any verb code uses it.
 - **Freeze last,** after every meaning has been read, as in Release 2.

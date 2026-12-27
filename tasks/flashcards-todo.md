@@ -281,7 +281,7 @@ Unit tests: `npx tsx --test <files>`, then add each new test file to `test:site`
 
 ---
 
-# Release 3: Verb deck (draft 2026-12-27, waiting for the owner's approval)
+# Release 3: Verb deck (plan approved by the owner 2026-12-27)
 
 Spec: "Release 3" in `docs/superpowers/specs/2026-12-13-flashcards-design.md`. Do the tasks in order, one commit each. Stop only at the
 two owner gates: the mockup pick after V1 and the merge in V14.
@@ -297,7 +297,7 @@ two owner gates: the mockup pick after V1 and the merge in V14.
   - Verify: headless screenshots of all steps in the three browsers.
   - Files: `docs/redesign/mockups/flashcards/` (new files and `notes.md`). Depends on: none. Size: M
 
-- [ ] **V2: Count and rank the verb cards**
+- [x] **V2: Count and rank the verb cards** (2026-12-27)
   - Group verb words by verb, when and who. Apply the left-out list. Rank, and cut into sets of 20. Take the verb's key from the verb part of the word, not
     its last part (four words such as *biʾsamā* end in *mā*).
   - Acceptance: a test recounts the spec's numbers: 19,356 verb words, 4,653 cards, 247 left out, 19.9 / 35.3 / 44.5% for 1 / 5 / 10 sets, 92 verbs. Every one of
@@ -305,7 +305,7 @@ two owner gates: the mockup pick after V1 and the merge in V14.
   - Verify: `npx tsx --test scripts/lib/verb-cards.test.ts`
   - Files: `scripts/lib/verb-cards.ts`, its test, `scripts/build-verb-sets.ts`, `package.json` (add the test to `test:site`). Depends on: none. Size: M
 
-- [ ] **V3: Spelling, split and family**
+- [x] **V3: Spelling, split and family** (2026-12-27)
   - For each card: the spelling shown, its front letter, verb and ending, any attached part, whether a root letter is hidden, and up to 8 family rows plus this
     card's own row (8 cards rank below their verb's top 8).
   - Acceptance: the parts put back together give the spelling exactly. Every spelling occurs in the corpus. 193 cards have nothing attached, 7 name
