@@ -131,12 +131,13 @@ export function review(deck: Deck, queue: string[]) {
     const front = h('div', { class: 'fc-face front' });
     const back = h('div', { class: 'fc-face back' }, face.back);
     const card = h('div', { class: 'fc-card' }, front, back);
+    const under = h('div', { class: 'fc-under' });
     const flip = () => {
       card.classList.add('flipped');
+      if (deck.longBack) under.classList.add('fc-reach');
       // The top of a long back may be above the screen after a tap on the last choice.
       if (deck.longBack && root.getBoundingClientRect().top < 0) root.scrollIntoView({ block: 'start' });
     };
-    const under = h('div', { class: deck.longBack ? 'fc-under fc-reach' : 'fc-under' });
 
     if (face.type === 'choice') {
       front.append(h('div', { class: 'fc-front' }, ...face.front));

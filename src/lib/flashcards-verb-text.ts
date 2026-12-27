@@ -19,9 +19,11 @@ const WHO: Record<string, [string, string, string]> = {
   '1S': ['I', '', ''], '1P': ['we', '', ''],
 };
 
+const verbOf = (k: string, m: Meanings) => m.verbs[k.split('|').slice(0, 2).join('|')];
+
 export function phrase(k: string, m: Meanings): string {
   if (m.phrases[k]) return m.phrases[k];
-  const [when, who] = whenWho(k), verb = m.verbs[k.split('|').slice(0, 2).join('|')];
+  const [when, who] = whenWho(k), verb = verbOf(k, m);
   if (!verb || !WHO[who]) throw new Error(`no English for ${k}`);
   const [subject, tail, order] = WHO[who], passive = when.endsWith('.PASS'), past = when.startsWith('PERF');
   const thing = (verb.it === 'always' || (verb.it === 'passive' && passive)) && /^3[MF]S$/.test(who);
@@ -37,6 +39,39 @@ export function phrase(k: string, m: Meanings): string {
   if (state) return `${s} ${be}${state[1] ? ' ' + state[1] : ''}${end}`;
   return `${s} ${past ? did : he ? does : base}${end}`;
 }
+
+// ---- how a form is built ----
+export interface Part { ar: string; role: 'attached' | 'front' | 'verb' | 'end'; is?: string }   // is: the corpus tag of an attached part
+const FRONT: Record<string, string> = { '3MP': '', '2MS': 'you, ', '2MP': 'you, ', '2D': 'you, ', '1S': 'I, ', '1P': 'we, ' };
+const END: Record<string, string> = { '3MP': 'they', '3FS': 'she', '2MS': 'you (one person)', '2MP': 'you all', '2D': 'you two', '1S': 'I', '1P': 'we' };
+const JOINED: Record<string, string> = {
+  'w:CONJ+': 'a joined word: and', 'A:INTG+': 'a joined letter: asks a question',
+  'PRON:1P': 'a joined word: us', 'PRON:2MP': 'a joined word: you', 'PRON:3MP': 'a joined word: them',
+};
+
+/** A few plain words for each part of a card's form: "at the front: he, present", "the verb: say", "at the end: they". */
+export function builtWords(k: string, parts: Part[], m: Meanings): string[] {
+  const [when, who] = whenWho(k), verb = verbOf(k, m), [base, , , done] = verb.en, passive = when.endsWith('.PASS');
+  const he = verb.it === 'always' || (verb.it === 'passive' && passive) ? 'it' : 'he';
+  const be = when.startsWith('PERF') ? (/^3[MF]S$/.test(who) ? 'was' : 'were') : /^3[MF]S$/.test(who) ? 'is' : 'are';
+  const bare = !parts.some(p => p.role === 'front' || p.role === 'end'), joined = parts.at(-1)!.role === 'attached';
+  const words = parts.map(p => {
+    if (p.role === 'verb') return `the verb: ${passive ? `${be} ${done}` : base}` + (!bare ? '' :
+      `. No ending${joined ? ' of its own' : ''}: ${when === 'IMPV' ? 'a command to one person' : `“${he}”, past`}`);
+    if (p.role === 'front') return `at the front: ${{ '3MS': `${he}, `, '3FS': 'she, ' }[who] ?? FRONT[who]}present`;
+    if (p.role === 'end') return END[who] && `at the end: ${END[who]}`;
+    return JOINED[p.is!];
+  });
+  if (words.some(w => !w || /undefined/.test(w))) throw new Error(`${k}: no words for a part (${words.join(', ')})`);
+  return words;
+}
+
+// This font melts some letter pairs into one shape (front letter + ج ح خ, and ل + نا), which would put one underline under
+// both. An invisible joiner keeps two joined letters. Only for those pairs: elsewhere it stretches the word in some browsers.
+const melts = (a: Part, b?: Part) => !!b && ((a.role === 'front' && /^[جحخ]/.test(b.ar)) || (b.role === 'end' && /ل\u0652?$/.test(a.ar) && /^ن/.test(b.ar)));
+/** A form as html, its front letter, ending and joined words marked. The text is the site's own card data. */
+export const wordHtml = (parts: Part[]) =>
+  parts.map((p, i) => `<span class="p-${p.role}">${p.ar}</span>${melts(p, parts[i + 1]) ? '\u200d' : ''}`).join('');
 
 // "You are (one person)" and "she is" are spelled the same in the present.
 const twins = (a: string, b: string) => {

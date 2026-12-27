@@ -370,7 +370,7 @@ two owner gates: the mockup pick after V1 and the merge in V14.
   - Verify: `npx playwright test tests/flashcards.spec.ts --reporter=line` on both commits, on a free `PLAYWRIGHT_PORT`
   - Files: `src/scripts/flashcards-review.ts`, `src/scripts/flashcards-review-shell.ts`. Depends on: none. Size: M
 
-- [ ] **V11: Verb review**
+- [x] **V11: Verb review** (2026-12-27)
   - `/flashcards/verbs/review/`: the front with its ayah line, four choices or a flip, the back from the picked mockup, and "Done for today".
   - Acceptance: a learner can finish a set by keyboard alone and by touch at 390 px, and a reload keeps progress. It loads only the set files of today's cards. The
     axe check passes.

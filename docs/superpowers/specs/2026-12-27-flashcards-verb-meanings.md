@@ -33,7 +33,7 @@ the meaning, the word in the ayah, how the form is built, and the note. No schol
 | 1 | 1 | قَالَ | qāla | he said | 530 | 20:19 | He said | The middle root letter, و, is read as a long ā here. | ok |
 | 2 | 1 | كَانَ | kāna | he was | 422 | 54:16 | was | The middle root letter, و, is read as a long ā here. With Allah it means He is and always was. | ok |
 | 3 | 1 | قَالُوا۟ | qālū | they said | 332 | 21:53 | they said | The middle root letter, و, is read as a long ā here. | example picked by hand |
-| 4 | 1 | قُلْ | qul | say! (to one person) | 332 | 109:1 | say | Nothing in front and no ending: a command to one person. The middle root letter, و, has dropped out. | ok |
+| 4 | 1 | قُلْ | qul | say! (to one person) | 332 | 109:1 | say | The middle root letter, و, has dropped out. | ok |
 | 5 | 1 | كَانُوا۟ | kānū | they were | 269 | 56:45 | were | The middle root letter, و, is read as a long ā here. | ok |
 | 6 | 1 | ءَامَنُوا۟ | āmanū | they believed | 258 | 29:9 | believed | After ٱلَّذِينَ (“those who”), English often says “who believe”. | note on the doer or time |
 | 7 | 1 | كُنتُمْ | kuntum | you all were | 199 | 51:14 | you used to | The middle root letter, و, has dropped out before the ending. | ok |

@@ -5,7 +5,7 @@ import { readFileSync } from 'node:fs';
 import { parseCorpusRows, groupWords } from '../../scripts/lib/group-words.ts';
 import { verbUses } from '../../scripts/lib/verb-cards.ts';
 import { bwToArabicSurface } from '../../scripts/lib/bw-surface.ts';
-import { phrase, verbChoices, whenWho, type Meanings } from './flashcards-verb-text.ts';
+import { builtWords, phrase, verbChoices, whenWho, wordHtml, type Meanings, type Part } from './flashcards-verb-text.ts';
 
 const m: Meanings = {
   verbs: {
@@ -37,9 +37,26 @@ test('"to be" words and verbs that are said of things', () => {
   assert.match(says('help|V|IMPF|3FS'), /^it helps \(the “she” form\)$/);
 });
 
+test('how a form is built, in a few words for each part', () => {
+  const part = (role: Part['role'], is?: string): Part => ({ ar: 'x', role, is });
+  assert.deepEqual(builtWords('say|V|IMPF|3MP', [part('front'), part('verb'), part('end')], m), ['at the front: present', 'the verb: say', 'at the end: they']);
+  assert.deepEqual(builtWords('say|V|PERF|3MS', [part('verb')], m), ['the verb: say. No ending: “he”, past']);
+  assert.deepEqual(builtWords('say|V|IMPV|2MS', [part('verb')], m), ['the verb: say. No ending: a command to one person']);
+  assert.deepEqual(builtWords('help|V|IMPF|3MS', [part('front'), part('verb'), part('attached', 'PRON:1P')], m), ['at the front: it, present', 'the verb: help', 'a joined word: us']);
+  assert.deepEqual(builtWords('say|V|PERF.PASS|3MP', [part('verb'), part('end')], m), ['the verb: were said', 'at the end: they']);
+  assert.throws(() => builtWords('say|V|PERF|3MS', [part('verb'), part('attached', 'PRON:9X')], m), /no words/);
+});
+
+test('front letter, ending and joined word are marked; the joiner goes only where the font would melt two letters', () => {
+  const html = (...p: [Part['role'], string][]) => wordHtml(p.map(([role, ar]) => ({ role, ar })));
+  assert.equal(html(['front', 'يَ'], ['verb', 'قُولُ'], ['end', 'ونَ']), '<span class="p-front">يَ</span><span class="p-verb">قُولُ</span><span class="p-end">ونَ</span>');
+  assert.equal(html(['front', 'يَ'], ['verb', 'حْكُمُ']), '<span class="p-front">يَ</span>\u200d<span class="p-verb">حْكُمُ</span>');
+  assert.equal(html(['verb', 'أَرْسَلْ'], ['end', 'نَا']), '<span class="p-verb">أَرْسَلْ</span>\u200d<span class="p-end">نَا</span>');
+});
+
 // ---- the real cards ----
 interface Row { k: string; en: string }
-interface Card extends Row { ar: string; hidden: boolean; plain: boolean; note: string; parts: { role: string }[]; family: Row[]; pool: Row[];
+interface Card extends Row { ar: string; hidden: boolean; plain: boolean; note: string; parts: { role: string }[]; family: Row[]; pool: Row[]; built: string[];
   ayah: { ref: string; at: number; from: number; to: number; words: string[]; en: string[] } }
 const cards: Card[] = Array.from({ length: 10 }, (_, i) =>
   JSON.parse(readFileSync(`public/data/flashcards/verbs/set-${i + 1}.json`, 'utf8')).cards).flat();
@@ -60,6 +77,10 @@ test('every example ayah has a meaning under each word, and holds the card’s o
     assert.ok(a.en.every(Boolean), `${c.k} ${a.ref}`);
     assert.ok(a.at >= a.from && a.at < a.to, `${c.k} ${a.ref}`);
   }
+});
+
+test('every part of every card has its few words', () => {
+  for (const c of cards) assert.equal(c.built.length, c.parts.length, c.k);
 });
 
 test('a hidden root letter, a joined word and a form with no plain spelling each have a note', () => {

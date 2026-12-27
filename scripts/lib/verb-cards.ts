@@ -9,7 +9,8 @@ import type { Ranked, SetsFile } from './flashcard-sets.ts';
 import { analysisFieldsForStem } from './word-index.ts';
 import { bwToArabicSurface, bwToTranslitSurface } from './bw-surface.ts';
 import { ayahText, pickAyah, type AyahWords, type CardAyah } from './flashcard-cards.ts';
-import { choicePool, phrase, type Choice, type Meanings } from '../../src/lib/flashcards-verb-text.ts';
+import { builtWords, choicePool, phrase, type Choice, type Meanings, type Part } from '../../src/lib/flashcards-verb-text.ts';
+export type { Part };
 
 export interface VerbUse {
   key: string; location: string;     // "2:79:7", "2:79"
@@ -88,12 +89,11 @@ export function rankVerbs(uses: VerbUse[]): Ranked[] {
 }
 
 // ---------- the cards ----------
-export type Role = 'attached' | 'front' | 'verb' | 'end';
-export interface Part { ar: string; role: Role; is?: string }   // is: the corpus tag of an attached part
 export interface FamilyRow { k: string; ar: string; en: string; count: number; parts?: Part[] }   // parts: only when something is attached
 export interface VerbCard {
   k: string; verb: string; ar: string; tr: string; en: string; count: number; root: string | null; lessons: string[];
   parts: Part[];          // joined together they give `ar`
+  built: string[];        // a few plain words for each part
   hidden: boolean;        // a root letter is changed or gone, so the back needs a note
   plain: boolean;         // false when the only free-standing spelling is one used after a small word (تَكُونُوا۟)
   family: FamilyRow[];    // up to 8 most used forms of the verb, and this card's own form
@@ -102,7 +102,7 @@ export interface VerbCard {
   note: string | null;    // one line on a changed letter, a joined word, or a meaning to watch
   ayah: CardAyah;
 }
-export interface VerbContent extends Meanings { ayahs?: Record<string, string>; built?: Record<string, string[]> }
+export interface VerbContent extends Meanings { ayahs?: Record<string, string> }
 
 const FAMILY = 8;
 const doubledStart = (bw: string) => /^.[aiuo]?~/.test(bw);
@@ -231,7 +231,7 @@ export function buildVerbCards(file: SetsFile, words: WordOccurrence[], content:
     const clash = (o: string) => [...(spellings.get(o) ?? [])].some(x => spellings.get(k)!.has(x));
     return {
       k, verb: u.verb, ar: bwToArabicSurface(u.word.surfaceBw), tr: translit(u.word.surfaceBw), en: phrase(k, content), count,
-      root: analysisFieldsForStem(u.stem, NO_GLOSSES).root, lessons: lessonsOf(u.verb), parts: split(u), hidden: hidesRootLetter(u),
+      root: analysisFieldsForStem(u.stem, NO_GLOSSES).root, lessons: lessonsOf(u.verb), parts: split(u), built: builtWords(k, split(u), content), hidden: hidesRootLetter(u),
       plain: !(u.when === 'IMPF' && u.mood), family: shown.map(row),
       forms: all.length, verbCount: all.reduce((n, o) => n + byCard.get(o)!.length, 0),
       pool: choicePool(k, all.slice(0, 14), content, clash), note: content.notes[k] ?? null, ayah: example(k, mine, u),
