@@ -1,0 +1,82 @@
+---
+/**
+ * /flashcards/verbs/set-<n>/: one frozen set of 20 verb forms (src/data/flashcards/verb-sets.json), with what each means
+ * and how often it is used. "Start this set" opens the verb review limited to this set (/flashcards/verbs/review/?set=<n>).
+ */
+import { metaTitle, metaDescription } from '../../../lib/seo';
+import SiteNav from '../../../components/SiteNav.astro';
+import SiteFoot from '../../../components/SiteFoot.astro';
+import CookieBanner from '../../../components/CookieBanner.astro';
+import '../../../styles/fonts.css';
+import '../../../styles/learn.css';
+import '../../../styles/flashcards.css';
+import setsFile from '../../../data/flashcards/verb-sets.json';
+import { wordHtml, type Part } from '../../../lib/flashcards-verb-text';
+import { readFileSync } from 'node:fs';
+
+export function getStaticPaths() {
+  return setsFile.sets.map((s) => ({ params: { n: String(s.n) } }));
+}
+
+const n = Number(Astro.params.n);
+const set = setsFile.sets[n - 1];
+const cards: { k: string; parts: Part[]; tr: string; en: string; count: number }[] =
+  JSON.parse(readFileSync(`public/data/flashcards/verbs/set-${n}.json`, 'utf8')).cards;
+const last = setsFile.sets.length;
+const fmt = (x: number) => x.toLocaleString('en-US');
+const total = cards.reduce((t, c) => t + c.count, 0);
+
+const title = `Verb Set ${n}: ${cards.length} Common Quran Verb Forms | Quranic Grammar`;
+const description = `Flashcards for verb Set ${n}: ${cards.slice(0, 4).map((c) => `“${c.en}”`).join(', ')} and ${cards.length - 4} more. Together they are ${set.share}% of the verbs in the Quran.`;
+const canonicalURL = new URL(`/flashcards/verbs/set-${n}/`, Astro.site);
+const ogImageURL = new URL('/images/og-default.jpg', Astro.site);
+---
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <script is:inline>document.documentElement.classList.add('js')</script>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="description" content={metaDescription(description)} />
+  <meta name="theme-color" content="#fbfcfd" />
+  <title>{metaTitle(title)}</title>
+  <link rel="canonical" href={canonicalURL.href} />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content={canonicalURL.href} />
+  <meta property="og:title" content={title} />
+  <meta property="og:description" content={metaDescription(description)} />
+  <meta property="og:image" content={ogImageURL.href} />
+  <meta property="og:site_name" content="Quranic Grammar" />
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=3" />
+  <link rel="icon" href="/favicon.ico?v=3" sizes="48x48" />
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=3" />
+  <link rel="manifest" href="/manifest.webmanifest" />
+  <link rel="preload" href="/fonts/geist-500.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="preload" href="/fonts/geist-400.woff2" as="font" type="font/woff2" crossorigin />
+</head>
+<body>
+<a href="#main-content" class="skip">Skip to main content</a>
+<SiteNav current="flashcards" />
+
+<main id="main-content" class="wrap fc">
+  <p class="crumb"><a href="/flashcards/">Flashcards</a><span aria-hidden="true">/</span><a href="/flashcards/verbs/">Verbs</a></p>
+  <h1 class="h1">Verb Set {n}</h1>
+  <p class="dek">{cards.length} forms that appear {fmt(total)} times in the Quran: {set.share}% of all its verbs.</p>
+  <p class="fc-go"><a class="fc-btn primary" href={`/flashcards/verbs/review/?set=${n}`}>Start this set</a></p>
+
+  <ul class="fc-words">
+    {cards.map((c) => (
+      <li><span class="ar" lang="ar" dir="rtl" set:html={wordHtml(c.parts)} /><b>{c.en}</b><small><i>{c.tr}</i> · {fmt(c.count)} times</small></li>
+    ))}
+  </ul>
+
+  <nav class="fc-setnav" aria-label="Other sets">
+    {n > 1 ? <a class="fc-btn" href={`/flashcards/verbs/set-${n - 1}/`}>← Set {n - 1}</a> : <a class="fc-btn" href="/flashcards/verbs/">All sets</a>}
+    {n < last ? <a class="fc-btn" href={`/flashcards/verbs/set-${n + 1}/`}>Set {n + 1} →</a> : <a class="fc-btn" href="/flashcards/verbs/">All sets</a>}
+  </nav>
+</main>
+
+<SiteFoot />
+<CookieBanner />
+</body>
+</html>

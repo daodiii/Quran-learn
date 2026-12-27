@@ -173,6 +173,41 @@ mark.fc-hit{background:var(--amber-tint);color:inherit;border-radius:6px;padding
 .fc-setnav{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;margin-top:28px}
 
 /* ---------- Verbs (/flashcards/verbs/): docs/redesign/mockups/flashcards/verb-deck.html, home B ---------- */
+/* Words | Verbs */
+.fc-switch{display:inline-flex;gap:4px;margin:0 0 18px;padding:4px;border:1.5px solid var(--line);border-radius:14px;background:var(--soft)}
+.fc-switch a{display:grid;place-items:center;min-width:104px;min-height:44px;padding:0 1.1rem;border-radius:10px;font-weight:500;text-decoration:none;color:var(--muted)}
+.fc-switch a:hover{color:var(--ink)}
+.fc-switch a[aria-current]{background:var(--surface);color:var(--ink);box-shadow:0 0 0 1.5px var(--ink)}
+/* Verb home: who and when */
+.fc-lead{margin:14px 0 0;color:var(--muted)}
+.fc-lead b{font-weight:600;color:var(--ink)}
+.fc-lead a{color:var(--accent)}
+.fc-sec{margin-top:44px}
+.fc-sec h2{margin:0;font-size:1.25rem;font-weight:500}
+.fc-sec>p{margin:.2rem 0 0;max-width:64ch;color:var(--muted)}
+.fc-map{width:calc(100% + 16px);margin:12px -8px 0;border-collapse:separate;border-spacing:8px;table-layout:fixed}
+.fc-map thead th{padding:0 6px;font-size:.95rem;font-weight:500;text-align:left}
+.fc-map thead th:first-child{width:9.5rem}
+.fc-map tbody th{padding:6px;font-weight:500;text-align:left}
+.fc-map td{padding:8px 12px;border:1.5px solid var(--line);border-radius:12px;background:linear-gradient(90deg,var(--teal-tint) var(--k,0%),var(--surface) var(--k,0%))}
+.fc-map td.none{border-style:dashed;background:none;color:var(--muted);text-align:center}
+.fc-map td div{display:flex;flex-direction:row-reverse;justify-content:space-between;align-items:center;gap:8px}
+.fc-map .ar{font-size:1.6rem;line-height:1.7;white-space:nowrap}
+.fc-map small{color:var(--muted);font-variant-numeric:tabular-nums}
+.fc-map .full small{color:var(--good);font-weight:500}
+@media (max-width:620px){
+  .fc-switch{display:flex}
+  .fc-switch a{flex:1}
+  .fc-map{width:calc(100% + 8px);margin-inline:-4px;border-spacing:4px}
+  .fc-map thead th{padding:0 2px;font-size:.85rem}
+  .fc-map thead th:first-child{width:3.9rem}
+  .fc-map tbody th{padding:2px;font-size:.88rem;line-height:1.25}
+  .fc-map td{padding:4px}
+  .fc-map td div{flex-direction:column;gap:7px}
+  .fc-map .ar{font-size:1.2rem;line-height:1.6}
+  .fc-map .ar span{border-bottom-width:2px}
+  .fc-map small{font-size:.8rem}
+}
 /* In a form: front letter with a solid line, ending with a dotted line, joined word in grey. Never colour alone. */
 .fc .p-front{color:var(--accent);border-bottom:3px solid var(--accent)}
 .fc .p-end{color:var(--accent-2-text);border-bottom:3px dotted var(--accent-2-text)}

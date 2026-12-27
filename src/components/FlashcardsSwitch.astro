@@ -1,0 +1,7 @@
+---
+/** Words | Verbs: the two flashcard decks, as plain links at the top of their home pages. */
+interface Props { current: 'words' | 'verbs' }
+const { current } = Astro.props;
+const on = (deck: Props['current']) => (current === deck ? 'page' : undefined);
+---
+<nav class="fc-switch" aria-label="Flashcard decks"><a href="/flashcards/" aria-current={on('words')}>Words</a><a href="/flashcards/verbs/" aria-current={on('verbs')}>Verbs</a></nav>

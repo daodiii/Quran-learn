@@ -2,7 +2,7 @@
 // Small helpers the flashcard pages share: building elements, the set data each page embeds, and per-set
 // progress. The pages embed src/data/flashcards/sets.json as <script type="application/json" id="fc-sets">.
 
-import { KNOWN_BOX, type Cards } from '../lib/flashcards-schedule';
+import { KNOWN_BOX, dayStart, type Cards } from '../lib/flashcards-schedule';
 
 export type Kid = Node | string | null | undefined | false;
 export function h(tag: string, attrs: Record<string, string> = {}, ...kids: Kid[]): HTMLElement {
@@ -38,4 +38,10 @@ export function canSave(): boolean {
 
 export const pct = (share: number) => `${(Math.round(share * 1000) / 10).toFixed(1)}%`;
 export const plural = (n: number, one: string, many = `${one}s`) => `${n.toLocaleString('en-US')} ${n === 1 ? one : many}`;
+/** When the next card is due: "later today, at 4:30 PM", "tomorrow", "in 3 days". */
+export function whenText(due: number, now: number): string {
+  const days = Math.round((dayStart(due) - dayStart(now)) / 86_400_000);
+  if (days <= 0) return `later today, at ${new Date(due).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })}`;
+  return days === 1 ? 'tomorrow' : `in ${days} days`;
+}
 export const NO_SAVE = 'Your browser did not let us save. You can still review, but your progress will not stay after you leave.';
