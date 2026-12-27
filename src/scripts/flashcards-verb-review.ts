@@ -59,9 +59,9 @@ function family(c: Card): HTMLElement {
   }
   const shown = c.family.reduce((t, r) => t + r.count, 0);
   const all = c.family.length === c.forms;
-  return h('section', {}, h('h3', {}, 'Other forms of this verb'), table, h('p', { class: 'fc-note' },
-    (all ? '' : `These ${c.family.length} make up ${fmt(shown)} of its ${fmt(c.verbCount)} uses. It has ${c.forms} forms in all.`)
-    + (c.family.some(r => r.parts) ? `${all ? '' : ' '}Grey letters are a joined word, such as “and” or “you”.` : '')));
+  const about = [!all && `These ${c.family.length} make up ${fmt(shown)} of its ${fmt(c.verbCount)} uses. It has ${c.forms} forms in all.`,
+    c.family.some(r => r.parts) && 'Underlined letters are a joined word, such as “and” or “you”.'].filter(Boolean).join(' ');
+  return h('section', {}, h('h3', {}, 'Other forms of this verb'), table, about ? h('p', { class: 'fc-note' }, about) : null);
 }
 
 function details(c: Card): HTMLElement {
@@ -71,7 +71,7 @@ function details(c: Card): HTMLElement {
       word(c.parts)),
     h('section', {}, h('h3', {}, 'How it is built'),
       h('ul', { class: 'fc-built', dir: 'rtl' }, ...c.parts.map((p, i) => h('li', {},
-        ar('', `p-${p.role}`).appendChild(document.createTextNode(boxed(c.parts, i))).parentElement,
+        ar(boxed(c.parts, i), `p-${p.role}`),
         h('small', { lang: 'en', dir: 'ltr' }, c.built[i])))),
       c.note && note(c.note)),
     ayahLine(c.ayah),
@@ -105,7 +105,7 @@ function done(tally: Tally): HTMLElement {
   return h('div', { class: 'fc-done' },
     h('h1', { class: 'h1' }, 'Done for today'),
     h('ul', {}, ...items),
-    k.forms ? h('p', {}, `You know ${plural(k.forms, 'verb form')}. They make up about ${pct(k.share)} of the verbs in the Quran.`) : null,
+    k.forms ? h('p', {}, `You know ${plural(k.forms, 'verb form')}. ${k.forms === 1 ? 'It makes' : 'They make'} up about ${pct(k.share)} of the verbs in the Quran.`) : null,
     h('div', { class: 'fc-acts' }, h('a', { class: 'fc-btn primary', href: '/flashcards/verbs/' }, 'Back to Verbs'),
       only ? h('a', { class: 'fc-btn', href: `/flashcards/verbs/set-${only}/` }, `Back to Set ${only}`) : h('a', { class: 'fc-btn', href: '/flashcards/' }, 'Go to Words')));
 }

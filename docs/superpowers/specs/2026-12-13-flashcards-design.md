@@ -541,7 +541,7 @@ No scholar has checked the meanings, as with the word deck.
 ### Where it lives
 
 - `/flashcards/` and `/flashcards/verbs/` share a two-part switch at the top, **Words | Verbs**, made of plain links. The word page stays layout E.
-- `/flashcards/verbs/`: today's verbs, one bar for the 19,356 verb words, and 10 set tiles. `/flashcards/verbs/set-<n>/` lists the 20 forms and starts the set.
+- `/flashcards/verbs/`: today's verbs, the who-and-when table (home B, picked by the owner), and 10 set tiles. `/flashcards/verbs/set-<n>/` lists the 20 forms and starts the set.
 - The page says "Good to start after word Set 4". Nothing is locked.
 - The home page line counts both: "12 words and 4 verb forms are due today". The main menu does not change.
 - The mockup covers only the card. The new screens are shown as mockups before they are built (V1).

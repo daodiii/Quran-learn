@@ -18,7 +18,7 @@ const today = document.getElementById('today')!;
 function paint() {
   const k = store.knownForms(state.cards, counts, data.total), known = document.getElementById('known')!;
   if (k.forms) {
-    known.replaceChildren('You know ', h('b', {}, plural(k.forms, 'verb form')), '. They make up about ', h('b', {}, pct(k.share)), ' of the verbs in the Quran.');
+    known.replaceChildren('You know ', h('b', {}, plural(k.forms, 'verb form')), `. ${k.forms === 1 ? 'It makes' : 'They make'} up about `, h('b', {}, pct(k.share)), ' of the verbs in the Quran.');
     known.hidden = false;
   }
   document.querySelectorAll<HTMLElement>('.fc-map [data-form]').forEach(td => {
@@ -44,7 +44,7 @@ function renderToday() {
   const met = words.read().cards;
   hint.hidden = started || sets[0].every(k => met[k.split('|').slice(0, 2).join('|')]);
   if (!started) return; // first visit: the built page is already right
-  const due = ses.due.length, fresh = ses.fresh.length;
+  const due = ses.due.filter(k => k in counts).length, fresh = ses.fresh.length;
   if (due || fresh) {
     const parts = [due ? `${due} to go over` : '', fresh ? `${fresh} new from Set ${ses.set}` : ''].filter(Boolean);
     today.replaceChildren(

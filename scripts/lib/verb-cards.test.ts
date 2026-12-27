@@ -87,6 +87,15 @@ test('verb sets 1–10 are frozen, and a fresh count gives the same file', () =>
 // ---- the cards ----
 const read = (f: string) => JSON.parse(readFileSync(f, 'utf8'));
 const cards = buildVerbCards(file, words, read('src/data/flashcards/verb-meanings.json'), read('src/data/flashcards/ayah-words.json')).flat();
+
+test('the card files on disk are what the generator writes now', () => {
+  const lessons = new Map<string, string[]>(read('src/data/flashcards/sets.json').sets.flatMap((s: { n: number }) =>
+    read(`public/data/flashcards/set-${s.n}.json`).cards.map((c: { k: string; lessons: string[] }) => [c.k, c.lessons])));
+  const now = buildVerbCards(file, words, read('src/data/flashcards/verb-meanings.json'), read('src/data/flashcards/ayah-words.json'), v => lessons.get(v) ?? []);
+  now.forEach((list, i) => assert.deepEqual(read(`public/data/flashcards/verbs/set-${i + 1}.json`),
+    JSON.parse(JSON.stringify({ n: i + 1, share: file.sets[i].share, cards: list })), `set ${i + 1}: run npm run flashcards:verbs`));
+});
+
 const card = (k: string) => cards.find(c => c.k === k)!;
 const parts = (k: string) => card(k).parts.map(p => `${p.role}:${p.ar}`);
 

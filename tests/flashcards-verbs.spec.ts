@@ -288,3 +288,65 @@ test('end to end: start on the home page, finish, and come back the next day', a
   await expect(page.locator('.fc-rv-top')).toContainText('1 of 10');
   expect(await page.evaluate(k => localStorage.getItem(k), WORDS)).toBe(raw);
 });
+
+test.describe('Verb progress is safe', () => {
+  test('an answer in one tab keeps what another tab saved', async ({ page, context }) => {
+    await page.goto('/flashcards/verbs/review/?set=1');
+    await expect(page.locator('.fc-opt')).toHaveCount(4);
+    const other = await context.newPage();
+    await other.goto('/flashcards/verbs/review/?set=2');
+    await other.locator('.fc-opt').first().click();
+    await page.locator('.fc-opt').first().click();
+    const c = (await saved(page)).cards;
+    expect(Object.keys(c).sort()).toEqual([sets[0][0], sets[1][0]].sort());
+  });
+
+  for (const [name, value] of [['not JSON', '{oops'], ['a foreign shape', '[1,2]'], ['broken cards', '{"v":1,"cards":{"x":{"box":99},"y":null}}']] as const)
+    test(`${name} in storage: every page still opens`, async ({ page }) => {
+      const errors: string[] = [];
+      page.on('pageerror', e => errors.push(e.message));
+      await seed(page, KEY, value);
+      await page.goto('/');
+      await page.goto('/flashcards/verbs/');
+      await expect(page.getByRole('heading', { name: 'Start with Set 1' })).toBeVisible();
+      await page.goto('/flashcards/verbs/review/');
+      await expect(page.locator('.fc-rv-top')).toContainText('1 of 5');
+      expect(errors).toEqual([]);
+    });
+
+  test('a due card that is in no set is not counted on the verb home', async ({ page }) => {
+    await seed(page, KEY, verbs({ 'x|V|PERF|3MS': { box: 2, due: 1, seen: 1 }, [sets[0][0]]: { box: 2, due: 1, seen: 1 } }));
+    await page.goto('/flashcards/verbs/');
+    await expect(page.getByRole('heading', { name: '1 verb form due today' })).toBeVisible();
+    await page.goto('/flashcards/verbs/review/');
+    await expect(page.locator('.fc-rv-top')).toContainText('1 of 6'); // 1 due, 5 new
+  });
+
+  test('storage that throws on every use: the home says so, Start at still opens the right set', async ({ page }) => {
+    await page.addInitScript(() => Object.defineProperty(window, 'localStorage', { get() { throw new DOMException('blocked', 'SecurityError'); } }));
+    await page.goto('/flashcards/verbs/');
+    await expect(page.locator('#today')).toContainText('will not stay');
+    await page.getByLabel('Start at').selectOption('3');
+    await page.getByRole('button', { name: 'Start', exact: true }).click();
+    await expect(page.locator('.fc-kind')).toHaveText('Verbs · Set 3');
+  });
+
+  test('one set file does not load: the rest run, and the end says what is missing', async ({ page }) => {
+    await seed(page, KEY, verbs({ ...known(200), [sets[0][0]]: { box: 1, due: 1, seen: 1 }, [sets[4][0]]: { box: 1, due: 1, seen: 1 } }));
+    await page.route('**/verbs/set-5.json', r => r.abort());
+    await page.goto('/flashcards/verbs/review/');
+    await expect(page.locator('.fc-rv-top')).toContainText('1 of 1');
+    await page.locator('.fc-opt').first().click();
+    await page.getByRole('button', { name: /Next card/ }).click();
+    await expect(page.locator('.fc-done')).toContainText('1 verb form did not load');
+    expect((await saved(page)).cards[sets[4][0]].box).toBe(1);
+  });
+
+  test('set pages: total uses and share are those of their 20 cards', async ({ page }) => {
+    for (const n of [1, 6, 10]) {
+      const uses = sets[n - 1].reduce((t, k) => t + cards.get(k)!.count, 0);
+      await page.goto(`/flashcards/verbs/set-${n}/`);
+      await expect(page.locator('main')).toContainText(`20 forms that appear ${uses.toLocaleString('en-US')} times in the Quran: ${((100 * uses) / 19356).toFixed(1)}%`);
+    }
+  });
+});
