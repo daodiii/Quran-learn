@@ -357,7 +357,7 @@ two owner gates: the mockup pick after V1 and the merge in V14.
 
 ## Phase 3: Progress and pages
 
-- [ ] **V9: Saved progress for verbs**
+- [x] **V9: Saved progress for verbs** (2026-12-27)
   - `qg-flashcards-verbs`, version 1, using the shared schedule, with 5 new cards a day.
   - Acceptance: tests for a broken value, blocked storage and "Start at Set N". A read and a save by the word store leaves verb progress untouched, and the other way round.
     Verb answers never change `known()` for words.
