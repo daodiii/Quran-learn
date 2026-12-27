@@ -2,10 +2,11 @@
 // Expected numbers come from the spec, "Release 3: Verb deck" (measured 2026-12-27).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { parseCorpusRows, groupWords } from './group-words.ts';
-import { verbUses, rankVerbs, leftOut, buildVerbCards } from './verb-cards.ts';
-import { makeSets } from './flashcard-sets.ts';
+import { verbUses, rankVerbs, leftOut, buildVerbCards, SHIPPED_VERB_SETS } from './verb-cards.ts';
+import { extendSets, makeSets, shippedFirst } from './flashcard-sets.ts';
 import { bwToArabicSurface } from './bw-surface.ts';
 
 const words = groupWords(parseCorpusRows(readFileSync('src/data/morphology/quranic-corpus-morphology-0.4.txt', 'utf8')));
@@ -14,10 +15,10 @@ const ranked = rankVerbs(uses);
 const verbOf = (k: string) => k.split('|').slice(0, 2).join('|');
 const sum = (n: number) => ranked.slice(0, n).reduce((t, r) => t + r.count, 0);
 
-test('every verb of the Quran is counted once: 19,356 words, 1,464 verbs, 4,653 cards', () => {
+test('every verb of the Quran is counted once: 19,356 words, 1,464 verbs, 4,651 cards', () => {
   assert.equal(uses.length, 19356);
   assert.equal(new Set(uses.map(u => u.verb)).size, 1464);
-  assert.equal(new Set(uses.map(u => u.k)).size, 4653);
+  assert.equal(new Set(uses.map(u => u.k)).size, 4651);
 });
 
 test('a word that ends in another word still counts under its verb (biʾsamā)', () => {
@@ -36,13 +37,19 @@ test('"you two" is one person, however the corpus tags it', () => {
   assert.equal(uses.filter(u => /^2[MF]D$/.test(u.who)).length, 0);
 });
 
-test('verbs whose past does not mean the past are left out: 247 words', () => {
-  assert.equal(uses.filter(leftOut).length, 247);
-  assert.equal(ranked.length, 4638);
+test('13 active words the corpus calls passive are counted as active', () => {
+  const fixed = uses.filter(u => !u.passive && u.stem.featureTokens.includes('PASS')).map(u => u.key);
+  assert.deepEqual(fixed.sort(), ['16:88:7', '17:35:4', '17:97:26', '18:13:10', '23:35:4', '23:82:3', '26:21:4', '37:16:2', '37:53:2',
+    '39:73:18', '3:159:5', '50:3:2', '56:47:4'].sort());
+});
+
+test('verbs whose past does not mean the past are left out: 262 words', () => {
+  assert.equal(uses.filter(leftOut).length, 262);
+  assert.equal(ranked.length, 4635);
 });
 
 test('coverage as the spec states, most used first', () => {
-  for (const [sets, share] of [[1, 19.9], [2, 26.4], [5, 35.3], [10, 44.5], [15, 50.7], [20, 55.4], [50, 72.0]]) {
+  for (const [sets, share] of [[1, 19.9], [2, 26.4], [5, 35.3], [10, 44.5], [15, 50.7], [20, 55.3], [50, 71.9]]) {
     assert.equal(Math.round(1000 * sum(sets * 20) / 19356) / 10, share, `Sets 1–${sets}`);
   }
   assert.equal(new Set(ranked.slice(0, 200).map(r => verbOf(r.k))).size, 92);
@@ -63,8 +70,23 @@ test('10 sets of 20, no card twice', () => {
   assert.equal(file.sets[0].share, 19.9);
 });
 
+// FROZEN. Verb Sets 1–10 ship with these cards in this order. If this fails, a shipped set changed:
+// put it back. Never update this hash to make the test pass.
+const FROZEN_VERBS_1_10 = '890a7ed7297ca1d9ab4a1a26779bd3ef02361195517482ae8f7a71ab69fe0949';
+test('verb sets 1–10 are frozen, and a fresh count gives the same file', () => {
+  const saved = JSON.parse(readFileSync('src/data/flashcards/verb-sets.json', 'utf8')) as typeof file;
+  const keys = saved.sets.slice(0, 10).map(s => s.words.map(w => w.k).join(',')).join('\n');
+  assert.equal(createHash('sha256').update(keys).digest('hex'), FROZEN_VERBS_1_10);
+  assert.deepEqual(file, saved);
+  const live = saved.sets.slice(0, SHIPPED_VERB_SETS).flatMap(s => s.words.map(w => w.k));
+  const longer = extendSets(saved, makeSets(shippedFirst(ranked, live), uses.length, 12), SHIPPED_VERB_SETS);
+  assert.equal(longer.sets.length, 12);
+  assert.deepEqual(longer.sets.slice(0, 10), saved.sets);
+});
+
 // ---- the cards ----
-const cards = buildVerbCards(file, uses).flat();
+const read = (f: string) => JSON.parse(readFileSync(f, 'utf8'));
+const cards = buildVerbCards(file, words, read('src/data/flashcards/verb-meanings.json'), read('src/data/flashcards/ayah-words.json')).flat();
 const card = (k: string) => cards.find(c => c.k === k)!;
 const parts = (k: string) => card(k).parts.map(p => `${p.role}:${p.ar}`);
 

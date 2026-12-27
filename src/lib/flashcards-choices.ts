@@ -24,7 +24,7 @@ const KIND: Record<string, string> = {
 const kindOf = (k: string) => KIND[posOf(k)] ?? 'small word';
 
 /** mulberry32: a small seeded random number generator, so the same seed gives the same choices. */
-function random(seed: number) {
+export function random(seed: number) {
   let a = seed >>> 0;
   return () => {
     a = (a + 0x6d2b79f5) >>> 0;
@@ -34,7 +34,7 @@ function random(seed: number) {
     return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
   };
 }
-function shuffle<T>(list: T[], rnd: () => number): T[] {
+export function shuffle<T>(list: T[], rnd: () => number): T[] {
   const out = [...list];
   for (let i = out.length - 1; i > 0; i--) {
     const j = Math.floor(rnd() * (i + 1));

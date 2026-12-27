@@ -1,7 +1,7 @@
 // scripts/build-verb-sets.ts
 // Writes src/data/flashcards/verb-sets.json: the numbered sets of the verb deck. Run on purpose only:
 //   npx tsx scripts/build-verb-sets.ts [number of sets, default 10]
-// Not released yet, so SHIPPED is 0. After the release, shipped sets are frozen and new ones only go at the end.
+// Verb Sets 1 to 10 are frozen (SHIPPED_VERB_SETS). New sets only go at the end.
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { parseCorpusRows, groupWords } from './lib/group-words.ts';
 import { extendSets, makeSets, shippedFirst, type SetsFile } from './lib/flashcard-sets.ts';
