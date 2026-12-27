@@ -369,11 +369,11 @@ Counted from `src/data/morphology/quranic-corpus-morphology-0.4.txt`. One verb w
 | Verb words | 19,356 (25.0% of the Quran's 77,429 words) |
 | Verbs | 1,464 (the corpus has 1,475 entries; 11 verbs are entered twice) |
 | Different written words | 8,266 (5,771 of them occur once) |
-| Verb + when + who ("a card", below) | 4,653 |
+| Verb + when + who ("a card", below) | 4,651 |
 
 | When | Active | Passive | Together |
 |---|---|---|---|
-| Past | 8,516 | 634 | 9,150 |
+| Past | 8,529 | 621 | 9,150 |
 | Present | 7,824 | 506 | 8,330 |
 | Command | 1,876 | none | 1,876 |
 
@@ -408,7 +408,7 @@ who or when, and 29 of those are "you (one person)" against "she" (تَكُون�
 | doubled (*ḍ-l-l*) | 945 |
 | four letters | 15 |
 
-**Splitting a form.** Of the 4,638 cards left after the list below, 3,087 occur with nothing attached, and all of them cut cleanly into front letter, verb
+**Splitting a form.** Of the 4,638 cards in the first count, 3,087 occur with nothing attached, and all of them cut cleanly into front letter, verb
 and ending. The verb part shows every root letter in 2,115 of them. In 972 a root letter is changed or gone, which needs a note. The other 1,551 occur only
 with something attached. In the 200 cards of this release the numbers are 112, 81 and 7.
 
@@ -425,11 +425,11 @@ Passive is its own card. The corpus tags "you two" in three ways (man, woman, ei
 
 - the verbs *laysa* (is not), *biʾsa* (how bad), *niʿma* (how good), *ʿasā* (perhaps) and *tabāraka* (blessed is)
 - three single forms: *kafā* (enough is), *sāʾa* (how evil is) and *taʿālā* (high above is). Their other forms stay.
+- *malakat* (15 uses): nearly always "what your right hands possess", which is about now (settled in V7). *taqtulūna* took its place at the end of Set 10.
 
-One more to settle in V7: *malakat* (15 uses, mostly "what your right hands possess") may belong here too. If a card leaves, the next one in rank takes its
-place, so the last cards of Set 10 can still change until the freeze.
+The list is 262 verb words. 19,094 are left, in 4,635 cards. Shares below are still of all 19,356, so they are not flattered.
 
-The list so far is 247 verb words. 19,109 are left, in 4,638 cards. Shares below are still of all 19,356, so they are not flattered.
+**Corrected:** the corpus tags 13 active words such as *zidnā* ("We increased") and *mittum* ("you died") as passive. They are counted as active here.
 
 **Correction to the mockup.** It gives *yaqūlūna* 102 uses and *yaqūlu* 67. Those are the plain forms only. With the forms after *an* and *lam* the
 cards have 119 and 74. It also says *qāla* has 113 written forms; this count finds 109. The build uses the numbers here.
@@ -444,14 +444,14 @@ Ranked by how often the card's form is used, ties by first place in the Quran, 2
 | 1–2 | 26.4% | 21 | 44 |
 | 1–5 | 35.3% | 49 | 22 |
 | **1–10** | **44.5%** | **92** | **14** |
-| 1–15 | 50.7% | 132 | 10 |
-| 1–20 | 55.4% | 163 | 8 |
-| 1–50 | 72.0% | 375 | 3 |
+| 1–15 | 50.7% | 131 | 10 |
+| 1–20 | 55.3% | 164 | 8 |
+| 1–50 | 71.9% | 376 | 3 |
 
 **Ship 10 sets, 200 cards.** The next five sets together would add 6.2 points. More sets can be added at the end later.
 
-The 200 cards hold 78 past, 92 present, 22 command, 4 past passive and 4 present passive. They use 23 of the 49 "who and when" patterns in the
-Quran, and those 23 patterns cover 18,914 verb words (97.7%). A learner who knows the 200 has met nearly every ending and front
+The 200 cards hold 77 past, 93 present, 22 command, 4 past passive and 4 present passive. They use 23 of the 49 "who and when" patterns in the
+Quran, and those 23 patterns cover 18,927 verb words (97.8%). A learner who knows the 200 has met nearly every ending and front
 letter they will see, on verbs outside the deck too.
 
 **Order by form, not by verb.** The other choice is to teach *qāla* with all its forms, then *kāna*, and so on. With the same 200 cards, Set 1 would then hold
@@ -491,7 +491,7 @@ it is how Sahih International usually puts it. "They are putting" is used only w
 
 1. The meaning, the form and its transliteration: "they say, *yaqūlūna*".
 2. **How it is built:** front letter, verb, ending, each with a few plain words. The corpus marks almost every ending as its own
-   part. Two things are cut by rule: the front letter of the present, and the *-t* of "she" in the past (7 cards). The split is clean on all 193 cards with nothing attached (93 have a front letter, 103 an ending, and 43 have neither: "he" in the past and the command to one person).
+   part. Two things are cut by rule: the front letter of the present, and the *-t* of "she" in the past (6 cards). The split is clean on all 193 cards with nothing attached (94 have a front letter, 103 an ending, and 43 have neither: "he" in the past and the command to one person).
 3. **A one-line note when a root letter is changed or gone:** on 81 of the 193, such as *qul*, where the *w* of *q-w-l* has dropped out. The other 112 show all their
    root letters. The 81 are 71 with *w* or *y*, 5 with a hamza, 4 doubled and 1 where two *n*s join. The 7 attached cards are read by hand.
 4. **The verb's family:** up to 8 forms with their counts, most common first, grouped past, present, command, passive, with this card's row
@@ -503,6 +503,7 @@ it is how Sahih International usually puts it. "They are putting" is used only w
 Choose in this order: a place where the form means what the card says (not after *lam*, *lan*, "if" or *kāna*); then a place after plain *lā* or *mā* ("they do
 **not** perceive"); then any place, with a note. 190 cards have the first kind, 6 the second and 4 the third. Among equals, an ayah that already has word
 meanings comes first, then the shortest.
+20 cards have an ayah picked by hand in V7.
 
 ### Meanings to write and check
 
@@ -511,7 +512,7 @@ meanings comes first, then the shortest.
 | English parts of each verb (say, says, said, was said) | 92 verbs |
 | Phrases made from those parts by rule, all read once | 693 rows (685 in the families, 8 added) |
 | Notes on changed root letters | 81, plus 7 cards with an attached part |
-| Word meanings for new example ayahs | 84 ayahs, 722 words (116 cards can use an ayah that has them already) |
+| Word meanings for new example ayahs | 93 ayahs, 849 words (the other cards can use an ayah that has them already) |
 
 Quran.com is the reference, Sahih International first. Doubts are settled there, and the translation is not copied. Cards say "Allah".
 No scholar has checked the meanings, as with the word deck.

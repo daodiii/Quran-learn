@@ -300,7 +300,7 @@ two owner gates: the mockup pick after V1 and the merge in V14.
 - [x] **V2: Count and rank the verb cards** (2026-12-27)
   - Group verb words by verb, when and who. Apply the left-out list. Rank, and cut into sets of 20. Take the verb's key from the verb part of the word, not
     its last part (four words such as *biʾsamā* end in *mā*).
-  - Acceptance: a test recounts the spec's numbers: 19,356 verb words, 4,653 cards, 247 left out, 19.9 / 35.3 / 44.5% for 1 / 5 / 10 sets, 92 verbs. Every one of
+  - Acceptance: a test recounts the spec's numbers: 19,356 verb words, 4,651 cards, 262 left out (after V7), 19.9 / 35.3 / 44.5% for 1 / 5 / 10 sets, 92 verbs. Every one of
     the 92 is in word Sets 1–50. The generator only adds at the end.
   - Verify: `npx tsx --test scripts/lib/verb-cards.test.ts`
   - Files: `scripts/lib/verb-cards.ts`, its test, `scripts/build-verb-sets.ts`, `package.json` (add the test to `test:site`). Depends on: none. Size: M
@@ -314,46 +314,46 @@ two owner gates: the mockup pick after V1 and the merge in V14.
   - Files: `scripts/lib/verb-cards.ts`, its test, `scripts/build-verb-cards.ts`. Depends on: V2. Size: M
 
 ### Checkpoint 1: counts
-- [ ] `npm run test:site` passes. `git diff origin/main -- src/data/flashcards/sets.json public/data/flashcards/set-*.json` is empty.
+- [x] `npm run test:site` passes. `git diff origin/main -- src/data/flashcards/sets.json public/data/flashcards/set-*.json` is empty.
 
 ## Phase 2: Meanings
 
-- [ ] **V4: English from parts**
+- [x] **V4: English from parts** (2026-12-27)
   - Write the English parts of the 92 verbs and one rule table for who and when. Exceptions, such as "it flows" for rivers and the forms of "to be", are
     written by hand.
   - Acceptance: all 200 cards and all family rows have a phrase. Within a verb, no past and present read the same.
   - Verify: `npx tsx --test src/lib/flashcards-verb-text.test.ts`
   - Files: `src/lib/flashcards-verb-text.ts`, its test, `src/data/flashcards/verb-meanings.json`. Depends on: V3. Size: M
 
-- [ ] **V5: Example ayahs with a meaning under each word**
-  - Pick by the order in the spec. Write the missing word meanings as new entries (measured: 84 ayahs, 722 words). Extending an entry must not change what a word card shows.
+- [x] **V5: Example ayahs with a meaning under each word** (2026-12-27)
+  - Pick by the order in the spec. Write the missing word meanings as new entries (93 ayahs, 849 words). Extending an entry must not change what a word card shows.
   - Acceptance: every example has a meaning for each word. The 4 cards with no better place have a note. The 50 word card files rebuild with no change.
   - Verify: the verb card tests; `npm run flashcards:data`, then `git diff --stat -- public/data/flashcards/set-*.json` is empty (`git status` still
     lists them on Windows, for line endings only).
   - Files: `scripts/lib/verb-cards.ts`, its test, `src/data/flashcards/ayah-words.json`. Depends on: V3. Size: M
 
-- [ ] **V6: The four choices**
+- [x] **V6: The four choices** (2026-12-27)
   - One wrong choice with another "who", one with another "when", one free, all of the same verb.
   - Acceptance: tested for all 200 cards with 50 seeds each: four different texts, never two that fit the same spelling, and the same seed gives the same choices.
   - Verify: `npx tsx --test src/lib/flashcards-verb-text.test.ts`
   - Files: `src/lib/flashcards-verb-text.ts`, its test. Depends on: V4. Size: S
 
-- [ ] **V7: Read all 200 cards** (two batches of 5 sets)
+- [x] **V7: Read all 200 cards** (2026-12-27) (two batches of 5 sets)
   - Read each card against its ayah on Quran.com, Sahih International first: meaning, split, note and family. Write the notes for changed letters.
     Write a sheet with changed and doubtful cards first.
-  - Decide on *malakat* (see the left-out list in the spec).
+  - Decide on *malakat*: left out.
   - Acceptance: 200 rows with a status. All 81 flagged cards have a note of one line. Anything that should leave the deck is listed with its reason, and the
     spec's numbers are updated.
   - Verify: the sheet's row count is 200; the verb card tests pass.
   - Files: `src/data/flashcards/verb-meanings.json`, `docs/superpowers/specs/2026-12-27-flashcards-verb-meanings.md`. Depends on: V4, V5, V6. Size: L, split by batch
 
-- [ ] **V8: Freeze verb Sets 1–10**
+- [x] **V8: Freeze verb Sets 1–10** (2026-12-27)
   - Acceptance: 10 sets of 20, no card twice, a frozen hash, and a second run gives the same bytes. The frozen hashes of word Sets 1–50 still pass.
   - Verify: `npm run test:site`
   - Files: `src/data/flashcards/verb-sets.json`, `public/data/flashcards/verbs/set-*.json`, `scripts/lib/verb-cards.test.ts`. Depends on: V7. Size: S
 
 ### Checkpoint 2: data
-- [ ] Spec criteria 1–4 are met. The sheet is in the repo.
+- [x] Spec criteria 1–4 are met, except the set pages (V12). The sheet is in the repo.
 
 ## Phase 3: Progress and pages
 
