@@ -154,3 +154,62 @@ R7 layout mockup ── [owner picks] ── R8 build the pages ─────�
 | A wrong meaning ships | High | Every card is read against its ayahs. The owner sees changed and doubtful ones first |
 | Saved progress is lost when keys join | High | R5 tests every old key type, and the stronger box always wins |
 | 50 sets make the page heavy or hard to scan | Medium | R6 loads less, and R7 is agreed as a mockup first |
+
+---
+
+# Release 3: Verb deck (draft 2026-12-27, waiting for the owner's approval)
+
+Spec: "Release 3" in `docs/superpowers/specs/2026-12-13-flashcards-design.md`. Tasks V1–V14 in `tasks/flashcards-todo.md`.
+Branch: a new one from `origin/main` after approval, `feat/flashcards-verbs`.
+
+## Overview
+
+A second deck of 200 verb cards in 10 sets, 44.5% of the Quran's verb words. A card is one verb, one "when" and one "who". The learner reads a
+real form in its ayah and picks who does it and when. The back shows how the form is built and the verb's family.
+
+## Decisions
+
+- **A separate deck in every layer:** its own set file, card files, storage key, pages and review. The word deck's data and progress stay as they are. The two
+  share the schedule, the page styles and the outer part of the review screen.
+- **The corpus does the cutting.** It already marks subject endings, object pronouns and front words as parts of their own, so the split is read from it. Only
+  the front letter of the present is cut by rule. That was clean on all 193 cards with nothing attached.
+- **English is made from parts.** 92 verbs times a few parts, plus one rule table for who and when. Exceptions are written by hand and win over the rule.
+- **The shared review shell is split out first, with no change in behaviour.** The word deck's Playwright tests prove it before any verb code uses it.
+- **Freeze last,** after every meaning has been read, as in Release 2.
+- **One release,** one pull request, merged on the owner's yes.
+
+## Order
+
+```
+V1 mockups ── [owner picks] ────────────────────────────────┐
+V2 count and rank ── V3 spelling, split, family             │
+                       ├─ V4 English from parts ─┐          │
+                       └─ V5 example ayahs ──────┼─ V7 read all 200 ── V8 freeze
+                          V6 four choices ───────┘                        │
+V9 saved progress ─────────────────────────────────────────┐              │
+V10 split the review shell ── V11 verb review ─────────────┴──────────────┤
+                                  └─ V12 verb home and set pages ── V13 switch, home line, privacy ── V14 release
+```
+
+V1, V2, V9 and V10 depend on nothing and can start at once. V6 needs V4. Pages are built on draft card files from V3–V5, so they do not wait for V8. V12 waits for
+the owner's pick.
+
+## Risks
+
+| Risk | Impact | What we do |
+|---|---|---|
+| A saved field is lost through a tab left open from Release 2 | High | A separate storage key. V9 tests it with the Release 2 code's behaviour |
+| The word deck breaks while the review is split up | High | V10 changes no behaviour and is its own commit, with the existing tests run before and after |
+| A meaning is wrong for the ayah ("he was" after *lam*, "she" for rivers) | High | The example order in the spec, and V7 reads each card in its ayah |
+| A form should not have been in the deck, found after release | High: sets cannot be re-ranked | V7 reads every card before V8 freezes. The left-out list is in the spec and in a test |
+| Coloured letters break the joined script in Safari | Medium | V1 tries the real markup in WebKit first. If it fails, mark the parts with an underline drawn behind the whole word |
+| The back is too long on a phone | Medium | V1 shows it at 390 px with the longest family, *kāna* |
+| Learners take on too many cards a day | Medium | Own review, 5 new a day, nothing starts by itself |
+| Tests hit another checkout's server | Medium | Set `PLAYWRIGHT_PORT` and check that the port is free first |
+
+## Not in this release
+
+- Verb Sets 11 and up (Sets 11–15 would bring 50.7%).
+- Audio for single words. It needs a source and the owner's yes.
+- Cards for nouns made from verbs (doer, done-to, verbal noun).
+- Teaching the patterns I–X. The finder and the verb forms page cover them.

@@ -220,7 +220,7 @@ Unit tests: `npx tsx --test <files>`, then add each new test file to `test:site`
   - Depends on: R1. Size: M
 
 ### Checkpoint 1
-- [ ] `npm run test:site` passes. The live 200 are unchanged except for counts and the approved joins.
+- [x] `npm run test:site` passes (139 of 139 on 32c54fb, 2026-12-27). The live 200 are unchanged except for counts and the approved joins.
 
 ## Phase 2: Meanings
 
@@ -274,7 +274,131 @@ Unit tests: `npx tsx --test <files>`, then add each new test file to `test:site`
     `src/styles/flashcards.css`, `tests/flashcards.spec.ts`
   - Depends on: R4, R7. Size: M
 
-- [ ] **R9: Release**
+- [x] **R9: Release** (merged 2026-12-27 as PR 59, 32c54fb; checked live the same day: 1,000 words, 89.2%, Set 50 opens)
   - Full tests against the known failures on main, a review of the diff, a list of anything held, then the pull request.
   - Acceptance: spec "Release 2" criteria 1–6 are met. **The owner approves the merge.**
+  - Depends on: all. Size: S
+
+---
+
+# Release 3: Verb deck (draft 2026-12-27, waiting for the owner's approval)
+
+Spec: "Release 3" in `docs/superpowers/specs/2026-12-13-flashcards-design.md`. Do the tasks in order, one commit each. Stop only at the
+two owner gates: the mockup pick after V1 and the merge in V14.
+
+## Phase 1: Design and data
+
+- [ ] **V1: Mockups of every step**
+  - The Words | Verbs switch on `/flashcards/`, the verb home (first visit and returning), a set page, and the card: choice front, right answer, wrong
+    answer, flip front, back, done. Include a plain card (*yaʿlamūna*), one with a missing letter (*qul*), one with an attached part (*wa-ātū*), a look-alike
+    (*takūnu*) and *kāna*'s long family. Real corpus data. Two versions of the verb home.
+  - Acceptance: every step is side by side at 1440 and 390 px with nothing scrolling sideways. The coloured forms join up in Chromium, Firefox and WebKit.
+    **The owner picks.**
+  - Verify: headless screenshots of all steps in the three browsers.
+  - Files: `docs/redesign/mockups/flashcards/` (new files and `notes.md`). Depends on: none. Size: M
+
+- [ ] **V2: Count and rank the verb cards**
+  - Group verb words by verb, when and who. Apply the left-out list. Rank, and cut into sets of 20. Take the verb's key from the verb part of the word, not
+    its last part (four words such as *biʾsamā* end in *mā*).
+  - Acceptance: a test recounts the spec's numbers: 19,356 verb words, 4,653 cards, 247 left out, 19.9 / 35.3 / 44.5% for 1 / 5 / 10 sets, 92 verbs. Every one of
+    the 92 is in word Sets 1–50. The generator only adds at the end.
+  - Verify: `npx tsx --test scripts/lib/verb-cards.test.ts`
+  - Files: `scripts/lib/verb-cards.ts`, its test, `scripts/build-verb-sets.ts`, `package.json` (add the test to `test:site`). Depends on: none. Size: M
+
+- [ ] **V3: Spelling, split and family**
+  - For each card: the spelling shown, its front letter, verb and ending, any attached part, whether a root letter is hidden, and up to 8 family rows plus this
+    card's own row (8 cards rank below their verb's top 8).
+  - Acceptance: the parts put back together give the spelling exactly. Every spelling occurs in the corpus. 193 cards have nothing attached, 7 name
+    their attached part, and 81 of the 193 are flagged for a note.
+  - Verify: `npx tsx --test scripts/lib/verb-cards.test.ts`
+  - Files: `scripts/lib/verb-cards.ts`, its test, `scripts/build-verb-cards.ts`. Depends on: V2. Size: M
+
+### Checkpoint 1: counts
+- [ ] `npm run test:site` passes. `git diff origin/main -- src/data/flashcards/sets.json public/data/flashcards/set-*.json` is empty.
+
+## Phase 2: Meanings
+
+- [ ] **V4: English from parts**
+  - Write the English parts of the 92 verbs and one rule table for who and when. Exceptions, such as "it flows" for rivers and the forms of "to be", are
+    written by hand.
+  - Acceptance: all 200 cards and all family rows have a phrase. Within a verb, no past and present read the same.
+  - Verify: `npx tsx --test src/lib/flashcards-verb-text.test.ts`
+  - Files: `src/lib/flashcards-verb-text.ts`, its test, `src/data/flashcards/verb-meanings.json`. Depends on: V3. Size: M
+
+- [ ] **V5: Example ayahs with a meaning under each word**
+  - Pick by the order in the spec. Write the missing word meanings as new entries (measured: 84 ayahs, 722 words). Extending an entry must not change what a word card shows.
+  - Acceptance: every example has a meaning for each word. The 4 cards with no better place have a note. The 50 word card files rebuild with no change.
+  - Verify: the verb card tests; `npm run flashcards:data`, then `git diff --stat -- public/data/flashcards/set-*.json` is empty (`git status` still
+    lists them on Windows, for line endings only).
+  - Files: `scripts/lib/verb-cards.ts`, its test, `src/data/flashcards/ayah-words.json`. Depends on: V3. Size: M
+
+- [ ] **V6: The four choices**
+  - One wrong choice with another "who", one with another "when", one free, all of the same verb.
+  - Acceptance: tested for all 200 cards with 50 seeds each: four different texts, never two that fit the same spelling, and the same seed gives the same choices.
+  - Verify: `npx tsx --test src/lib/flashcards-verb-text.test.ts`
+  - Files: `src/lib/flashcards-verb-text.ts`, its test. Depends on: V4. Size: S
+
+- [ ] **V7: Read all 200 cards** (two batches of 5 sets)
+  - Read each card against its ayah on Quran.com, Sahih International first: meaning, split, note and family. Write the notes for changed letters.
+    Write a sheet with changed and doubtful cards first.
+  - Acceptance: 200 rows with a status. All 81 flagged cards have a note of one line. Anything that should leave the deck is listed with its reason, and the
+    spec's numbers are updated.
+  - Verify: the sheet's row count is 200; the verb card tests pass.
+  - Files: `src/data/flashcards/verb-meanings.json`, `docs/superpowers/specs/2026-12-27-flashcards-verb-meanings.md`. Depends on: V4, V5, V6. Size: L, split by batch
+
+- [ ] **V8: Freeze verb Sets 1–10**
+  - Acceptance: 10 sets of 20, no card twice, a frozen hash, and a second run gives the same bytes. The frozen hashes of word Sets 1–50 still pass.
+  - Verify: `npm run test:site`
+  - Files: `src/data/flashcards/verb-sets.json`, `public/data/flashcards/verbs/set-*.json`, `scripts/lib/verb-cards.test.ts`. Depends on: V7. Size: S
+
+### Checkpoint 2: data
+- [ ] Spec criteria 1–4 are met. The sheet is in the repo.
+
+## Phase 3: Progress and pages
+
+- [ ] **V9: Saved progress for verbs**
+  - `qg-flashcards-verbs`, version 1, using the shared schedule, with 5 new cards a day.
+  - Acceptance: tests for a broken value, blocked storage and "Start at Set N". A read and a save by the word store leaves verb progress untouched, and the other way round.
+    Verb answers never change `known()` for words.
+  - Verify: `npx tsx --test src/lib/flashcards-verb-store.test.ts src/lib/flashcards-store.test.ts`
+  - Files: `src/lib/flashcards-verb-store.ts`, its test, `package.json`. Depends on: none. Size: S
+
+- [ ] **V10: Split the review shell from the word cards**
+  - Move the queue, keys, turning, judging, focus and progress bar into a shared file. The word review gives it a front, a back and choices. No change a learner can see.
+  - Acceptance: `tests/flashcards.spec.ts` gives the same results before and after, with no edits to the tests.
+  - Verify: `npx playwright test tests/flashcards.spec.ts --reporter=line` on both commits, on a free `PLAYWRIGHT_PORT`
+  - Files: `src/scripts/flashcards-review.ts`, `src/scripts/flashcards-review-shell.ts`. Depends on: none. Size: M
+
+- [ ] **V11: Verb review**
+  - `/flashcards/verbs/review/`: the front with its ayah line, four choices or a flip, the back from the picked mockup, and "Done for today".
+  - Acceptance: a learner can finish a set by keyboard alone and by touch at 390 px, and a reload keeps progress. It loads only the set files of today's cards. The
+    axe check passes.
+  - Verify: `npx playwright test tests/flashcards-verbs.spec.ts --reporter=line`
+  - Files: `src/scripts/flashcards-verb-review.ts`, `src/pages/flashcards/verbs/review.astro`, `src/styles/flashcards.css`, `tests/flashcards-verbs.spec.ts`.
+    Depends on: V5, V6, V9, V10, the owner's pick. Size: M
+
+- [ ] **V12: Verb home and set pages**
+  - `/flashcards/verbs/` and `/flashcards/verbs/set-1/` to `set-10/`, from the picked mockup.
+  - Acceptance: the shares come from the data, not from typed text. Without JavaScript the sets and their forms can be read. Every link and button is at least 44 px on a phone.
+  - Verify: `npm run build`; Playwright at 1440 and 390 px with axe.
+  - Files: `src/pages/flashcards/verbs/index.astro`, `src/pages/flashcards/verbs/set-[n].astro`, `src/scripts/flashcards-verb-home.ts`,
+    `src/styles/flashcards.css`, `tests/flashcards-verbs.spec.ts`. Depends on: V11. Size: M
+
+- [ ] **V13: Switch, home line and privacy page**
+  - Words | Verbs on both pages. The home page line counts both decks and leads to `/flashcards/` when both have cards due. The privacy page and the key list in `progress.ts` name the new key.
+  - Acceptance: with only words due, the home line reads as it does today. With no verb progress the word page changes only by the switch.
+  - Verify: `npm run build`; Playwright with words due, verbs due, both and none.
+  - Files: `src/pages/flashcards/index.astro`, `src/scripts/home.ts`, `src/pages/privacy/index.astro`, `src/lib/progress.ts`,
+    `tests/flashcards-verbs.spec.ts`. Depends on: V12. Size: M
+
+### Checkpoint 3: works end to end
+- [ ] In the production build: start verb Set 1, answer cards, reload, finish, come back the next day. Word progress is unchanged.
+
+## Phase 4: Release
+
+- [ ] **V14: Release**
+  - All unit tests, the full Playwright run compared with the known failures on main, the coloured letters in three browsers, a review of the diff, and a list of
+    anything held. Then the pull request.
+  - Acceptance: spec criteria 1–8 are met. **The owner approves the merge.** The live pages are checked after the deploy.
+  - Verify: `gh pr view --json changedFiles,additions,deletions,commits` matches the branch.
   - Depends on: all. Size: S

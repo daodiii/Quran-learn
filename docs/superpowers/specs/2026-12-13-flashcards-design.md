@@ -350,3 +350,215 @@ every word after it.
 5. A learner with saved progress on every kind of old key loses nothing (tested).
 6. A first review loads at most 5 set files, not 50.
 7. No word of an example ayah is without a meaning (tested).
+
+## Release 3: Verb deck (draft 2026-12-27, waiting for the owner's approval)
+
+**Goal:** a second deck of 200 cards in 10 sets that teaches learners to read who does a verb and when. It builds on the
+owner's decision of 2026-12-13 ("Next release: verb deck" above) and the mockup `verbs.html`. Plan and tasks: the Release 3
+sections of `tasks/flashcards-plan.md` and `tasks/flashcards-todo.md` (V1 to V14).
+
+**Who it is for:** someone who has met the common verbs in the word deck. All 92 verbs in these 200 cards are already in word
+Sets 1–50, and the verbs of verb Set 1 are all in word Sets 1–4. So the verb deck teaches the forms, not new vocabulary.
+
+### What the corpus shows (measured 2026-12-27)
+
+Counted from `src/data/morphology/quranic-corpus-morphology-0.4.txt`. One verb word is one word of the Quran that contains a verb.
+
+| | Count |
+|---|---|
+| Verb words | 19,356 (25.0% of the Quran's 77,429 words) |
+| Verbs | 1,464 (the corpus has 1,475 entries; 11 verbs are entered twice) |
+| Different written words | 8,266 (5,771 of them occur once) |
+| Verb + when + who ("a card", below) | 4,653 |
+
+| When | Active | Passive | Together |
+|---|---|---|---|
+| Past | 8,516 | 634 | 9,150 |
+| Present | 7,824 | 506 | 8,330 |
+| Command | 1,876 | none | 1,876 |
+
+| Who | Verb words | Who | Verb words |
+|---|---|---|---|
+| he | 6,660 | I | 573 |
+| they | 4,398 | they (women) | 87 |
+| you all | 2,800 | they two | 84 |
+| we | 1,860 | you two | 73 |
+| you (one person) | 1,685 | you (one woman) | 38 |
+| she | 1,080 | you (women) | 18 |
+
+**Attached parts.** 5,190 verb words have something in front, 3,346 have an object pronoun at the end ("him", "you"), and 1,107 have both.
+11,893 have neither, and no added *-nna*. In front: *wa-* 2,921, *fa-* 1,497, *la-* "surely" 361, *li-* "in order to" 313,
+*a-* (a question) 178, *sa-* "will" 119, *li-* "let" 78. The strengthening *-nna* is on 243.
+
+**The present after small words.** 1,330 present verbs are in the form used after words like *an* and *lan*, and 1,418 in the form used after
+words like *lam*. 5,582 are plain. 1,979 present verbs come right after a "not" word. 350 of those are *lam* with its own
+verb form, which makes the meaning past.
+
+**Look-alikes.** 41 written forms stand for more than one card, 227 verb words in all. In 40 of the 41 it is the same verb with a different
+who or when, and 29 of those are "you (one person)" against "she" (تَكُونُ).
+
+**Regular and irregular.** 8,030 verb words come from roots with three plain letters. 11,326 come from roots with a weak
+letter (*w*, *y*), a hamza or a doubled letter.
+
+### One card
+
+**A card is one verb, one "when" and one "who"**: *yaqūlūna*, "they say". Everything written differently for that same verb, when and who counts
+towards it: *wa-yaqūlūna*, *yaqūlūnahu*, and *yaqūlū* after *an* or *lam*. Counting written words instead would need 1,000 cards to
+reach 53.1% of verb words, and many would differ only by *wa-*. One card per verb with all its forms would put 25 forms on the
+*qāla* card, with nothing to ask in one question.
+
+Passive is its own card. The corpus tags "you two" in three ways (man, woman, either); they are one "who". "They two" keeps its two spellings apart.
+
+**Left out,** because their past form does not mean the past, so "when?" has no fair answer:
+
+- the verbs *laysa* (is not), *biʾsa* (how bad), *niʿma* (how good), *ʿasā* (perhaps) and *tabāraka* (blessed is)
+- three single forms: *kafā* (enough is), *sāʾa* (how evil is) and *taʿālā* (high above is). Their other forms stay.
+
+That is 247 verb words. 19,109 are left, in 4,638 cards. Shares below are still of all 19,356, so they are not flattered.
+
+**Correction to the mockup.** It gives *yaqūlūna* 102 uses and *yaqūlu* 67. Those are the plain forms only. With the forms after *an* and *lam* the
+cards have 119 and 74. It also says *qāla* has 113 written forms; this count finds 109. The build uses the numbers here.
+
+### Sets
+
+Ranked by how often the card's form is used, ties by first place in the Quran, 20 to a set: the same rule as the words.
+
+| Verb sets | Share of verb words | Verbs met | Rarest card |
+|---|---|---|---|
+| 1 | 19.9% | 11 | 83 uses |
+| 1–2 | 26.4% | 21 | 44 |
+| 1–5 | 35.3% | 49 | 22 |
+| **1–10** | **44.5%** | **92** | **14** |
+| 1–15 | 50.7% | 132 | 10 |
+| 1–20 | 55.4% | 163 | 8 |
+| 1–50 | 72.0% | 375 | 3 |
+
+**Ship 10 sets, 200 cards.** The next five sets together would add 6.2 points. More sets can be added at the end later.
+
+The 200 cards hold 78 past, 92 present, 22 command, 4 past passive and 4 present passive. They use 23 of the 49 "who and when" patterns in the
+Quran, and those 23 patterns cover 18,914 verb words (97.7%). A learner who knows the 200 has met nearly every ending and front
+letter they will see, on verbs outside the deck too.
+
+**Order by form, not by verb.** The other choice is to teach *qāla* with all its forms, then *kāna*, and so on. With the same 200 cards, Set 1 would then hold
+2 verbs and cover 14.4% instead of 19.9%. It would also block growth: a new form of *qāla* would belong in a set that is already
+frozen. The cost of ordering by form is that 50 of the 92 verbs have only one card. The family table on the back shows their other forms.
+
+**Frozen** like the words: `src/data/flashcards/verb-sets.json`, a hash test, and a generator that only adds at the end. Nothing in this
+release may change `sets.json`, `set-<n>.json` or `ayah-words.json` entries that word cards use.
+
+### Front
+
+As in the mockup: "Verbs · Set 1", the form in large letters with its front and end letters coloured **and** underlined (colour is never the only
+signal), the form inside a line of its ayah, and "Who is doing it, and when?"
+
+- **The ayah line is always there.** It settles the look-alikes. Seven of the 200 cards are "you (one person)" or "she" in the present,
+  which are spelled the same.
+- **The spelling shown is one that occurs in the Quran.** 193 of the 200 have a place with nothing attached, and the most common of those is used. The
+  other 7 never stand alone in the Quran, so the card shows the most common real spelling with its attached part in grey (رَزَقْنَٰهُمْ, وَءَاتُوا۟),
+  and the back names that part.
+- Three *kāna* cards ("you all are", "I am", "we are") have no plain present standing alone. They show the real form (تَكُونُوا۟) and a note on what changed it.
+
+### The four choices
+
+All four are the same verb in English, so the learner has to read the form: "they say", "he says", "they said", "say! (to a group)".
+
+- One wrong choice has the same "when" and another "who". One has the same "who" and another "when". The third is any other form of the verb.
+- They come from the forms the verb has in the Quran. Three cards (*yashʿurūna*, *sakhkhara*, *yafqahūna*) have fewer than three other forms; there
+  the English of another "who" fills the gap. No Arabic is made up for it.
+- "You (one person)" and "she" in the present are never offered together, nor any two meanings that one spelling can have.
+- No two choices read the same in English ("they put" is both past and present).
+
+**English wording.** Present is "they say", not "they are saying" as in the mockup. It fits every verb ("he knows", never "he is knowing") and
+it is how Sahih International usually puts it. "They are putting" is used only where the past reads the same.
+
+### Back
+
+1. The meaning, the form and its transliteration: "they say, *yaqūlūna*".
+2. **How it is built:** front letter, verb, ending, each with a few plain words. The split comes from the corpus, which marks the ending as its own
+   part, and it is clean on all 193 cards with nothing attached (93 have a front letter, 103 an ending, and 43 have neither: "he" in the past and the command to one person).
+3. **A one-line note when a root letter is changed or gone:** on 81 of the 193, such as *qul*, where the *w* of *q-w-l* has dropped out. The other 112 show all their
+   root letters. The 81 are 71 with *w* or *y*, 5 with a hamza, 4 doubled and 1 where two *n*s join. The 7 attached cards are read by hand.
+4. **The verb's family:** up to 8 forms with their counts, most common first, grouped past, present, command, passive, with this card's row
+   marked (added at the end for the 8 cards that rank lower). Eight rows cover 91.9% of the uses of these 92 verbs. A line gives how many forms there are in all.
+5. The ayah with a meaning under every word, "Listen", a link to the root in the finder, and the verb's lessons, as on the word card.
+
+### Example ayahs
+
+Choose in this order: a place where the form means what the card says (not after *lam*, *lan*, "if" or *kāna*); then a place after plain *lā* or *mā* ("they do
+**not** perceive"); then any place, with a note. 190 cards have the first kind, 6 the second and 4 the third. Among equals, an ayah that already has word
+meanings comes first, then the shortest.
+
+### Meanings to write and check
+
+| What | How much |
+|---|---|
+| English parts of each verb (say, says, said, was said) | 92 verbs |
+| Phrases made from those parts by rule, all read once | 693 rows (685 in the families, 8 added) |
+| Notes on changed root letters | 81, plus 7 cards with an attached part |
+| Word meanings for new example ayahs | 84 ayahs, 722 words (116 cards can use an ayah that has them already) |
+
+Quran.com is the reference, Sahih International first. Doubts are settled there, and the translation is not copied. Cards say "Allah".
+No scholar has checked the meanings, as with the word deck.
+
+### Review and schedule
+
+- **Its own review,** at `/flashcards/verbs/review/`. The words ask "what does it mean?" and the verbs ask "who and when?". Learners who never open the verb
+  deck see no change in their daily review.
+- **Same seven boxes and the same card types** (4 choices, then flip).
+- **Up to 5 new verb cards a day,** counted apart from the 10 new words. The backs are longer, and many learners will do both. Opening a set
+  gives all 20 at once, as with the words.
+- "Start at Set N" works as it does for words.
+
+### Saved progress
+
+- **Key of a card:** the word deck's verb key, then when and who: `قَالَ|V|IMPF|3MP`, or `IMPF.PASS` for passive.
+- **Its own storage key, `qg-flashcards-verbs`,** with the same shape and version rule as `qg-flashcards`. A new field inside `qg-flashcards` would be lost: the
+  live code drops fields it does not know when it saves (tested), so a tab left open from before the release would erase it. Raising the version
+  would make that old tab treat the word progress as empty and write over it. Putting verb keys among the word cards would show them as due words
+  there and raise the "words you know" number.
+- The verb pages read the word progress only to suggest when to start. They never write it.
+- **Verbs have their own number:** "You know 40 verb forms. They make up 26% of the verbs in the Quran." It is never added to the word share, because verbs are
+  already counted there: 16,798 of the 19,356 verb words belong to the 1,000 words.
+- The privacy page and the key list in `src/lib/progress.ts` name the new key.
+
+### Where it lives
+
+- `/flashcards/` and `/flashcards/verbs/` share a two-part switch at the top, **Words | Verbs**, made of plain links. The word page stays layout E.
+- `/flashcards/verbs/`: today's verbs, one bar for the 19,356 verb words, and 10 set tiles. `/flashcards/verbs/set-<n>/` lists the 20 forms and starts the set.
+- The page says "Good to start after word Set 4". Nothing is locked.
+- The home page line counts both: "12 words and 4 verb forms are due today". The main menu does not change.
+- The mockup covers only the card. The new screens are shown as mockups before they are built (V1).
+
+### Commands, structure, style and tests
+
+As in the sections above. New files:
+
+```
+scripts/lib/verb-cards.ts(+test)            counting, ranking, spelling shown, split, family, example ayah
+scripts/build-verb-sets.ts                  writes src/data/flashcards/verb-sets.json (frozen, run on purpose)
+scripts/build-verb-cards.ts                 writes public/data/flashcards/verbs/set-<n>.json
+src/data/flashcards/verb-meanings.json      English parts, notes and exceptions
+src/lib/flashcards-verb-text.ts(+test)      "they say" from parts + who + when; the four choices
+src/lib/flashcards-verb-store.ts(+test)     qg-flashcards-verbs
+src/pages/flashcards/verbs/                 index, review, set-[n]
+tests/flashcards-verbs.spec.ts              Playwright
+```
+
+New word meanings go into `ayah-words.json` as new entries. Existing entries keep their text.
+
+### Boundaries
+
+- **Always:** take Arabic from the corpus; keep the word deck's files and progress as they are; show new screens as mockups first.
+- **Ask first:** audio for single words, new dependencies, changes to the finder's review, the merge to main.
+- **Never:** change a shipped set, count verbs into the word share, add streaks or points, or make up an Arabic form for a table or a choice.
+
+### Success criteria
+
+1. 10 verb set pages build with 20 cards each and no card twice, and a test recounts 44.5% and the tables above from the corpus.
+2. `sets.json` and all 50 `set-<n>.json` files are the same as on main (`git diff` is empty).
+3. Every Arabic form shown occurs in the corpus (tested), and every card has a meaning, a split, a family and an example ayah with a meaning under each word.
+4. Four different choices on all 200 cards, and never two that fit the same spelling (tested).
+5. Word progress is the same before and after a verb review, and verb progress survives a save by the Release 2 code (both tested).
+6. The coloured letters still join up in Chromium, Firefox and WebKit.
+7. All steps work by keyboard and touch at 390 px with 44 px targets, and the axe checks pass.
+8. No new failures in the existing tests.
