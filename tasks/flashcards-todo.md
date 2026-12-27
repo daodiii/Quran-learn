@@ -341,6 +341,7 @@ two owner gates: the mockup pick after V1 and the merge in V14.
 - [ ] **V7: Read all 200 cards** (two batches of 5 sets)
   - Read each card against its ayah on Quran.com, Sahih International first: meaning, split, note and family. Write the notes for changed letters.
     Write a sheet with changed and doubtful cards first.
+  - Decide on *malakat* (see the left-out list in the spec).
   - Acceptance: 200 rows with a status. All 81 flagged cards have a note of one line. Anything that should leave the deck is listed with its reason, and the
     spec's numbers are updated.
   - Verify: the sheet's row count is 200; the verb card tests pass.

@@ -397,8 +397,20 @@ verb form, which makes the meaning past.
 **Look-alikes.** 41 written forms stand for more than one card, 227 verb words in all. In 40 of the 41 it is the same verb with a different
 who or when, and 29 of those are "you (one person)" against "she" (تَكُونُ).
 
-**Regular and irregular.** 8,030 verb words come from roots with three plain letters. 11,326 come from roots with a weak
-letter (*w*, *y*), a hamza or a doubled letter.
+**Regular and irregular.** 8,030 verb words come from roots with three plain letters. The other 11,326 are irregular in at least one way (some in two):
+
+| Root | Verb words |
+|---|---|
+| weak middle letter (*q-w-l*) | 5,162 |
+| weak last letter (*h-d-y*) | 3,481 |
+| hamza (*ʾ-m-n*) | 2,955 |
+| weak first letter (*w-ʿ-d*) | 1,003 |
+| doubled (*ḍ-l-l*) | 945 |
+| four letters | 15 |
+
+**Splitting a form.** Of the 4,638 cards left after the list below, 3,087 occur with nothing attached, and all of them cut cleanly into front letter, verb
+and ending. The verb part shows every root letter in 2,115 of them. In 972 a root letter is changed or gone, which needs a note. The other 1,551 occur only
+with something attached. In the 200 cards of this release the numbers are 112, 81 and 7.
 
 ### One card
 
@@ -414,7 +426,10 @@ Passive is its own card. The corpus tags "you two" in three ways (man, woman, ei
 - the verbs *laysa* (is not), *biʾsa* (how bad), *niʿma* (how good), *ʿasā* (perhaps) and *tabāraka* (blessed is)
 - three single forms: *kafā* (enough is), *sāʾa* (how evil is) and *taʿālā* (high above is). Their other forms stay.
 
-That is 247 verb words. 19,109 are left, in 4,638 cards. Shares below are still of all 19,356, so they are not flattered.
+One more to settle in V7: *malakat* (15 uses, mostly "what your right hands possess") may belong here too. If a card leaves, the next one in rank takes its
+place, so the last cards of Set 10 can still change until the freeze.
+
+The list so far is 247 verb words. 19,109 are left, in 4,638 cards. Shares below are still of all 19,356, so they are not flattered.
 
 **Correction to the mockup.** It gives *yaqūlūna* 102 uses and *yaqūlu* 67. Those are the plain forms only. With the forms after *an* and *lam* the
 cards have 119 and 74. It also says *qāla* has 113 written forms; this count finds 109. The build uses the numbers here.
@@ -451,7 +466,7 @@ release may change `sets.json`, `set-<n>.json` or `ayah-words.json` entries that
 As in the mockup: "Verbs · Set 1", the form in large letters with its front and end letters coloured **and** underlined (colour is never the only
 signal), the form inside a line of its ayah, and "Who is doing it, and when?"
 
-- **The ayah line is always there.** It settles the look-alikes. Seven of the 200 cards are "you (one person)" or "she" in the present,
+- **The ayah line is always there, in Arabic only.** The meanings under the words appear on the back, since here they would give the answer away. The line settles the look-alikes. Seven of the 200 cards are "you (one person)" or "she" in the present,
   which are spelled the same.
 - **The spelling shown is one that occurs in the Quran.** 193 of the 200 have a place with nothing attached, and the most common of those is used. The
   other 7 never stand alone in the Quran, so the card shows the most common real spelling with its attached part in grey (رَزَقْنَٰهُمْ, وَءَاتُوا۟),
@@ -474,8 +489,8 @@ it is how Sahih International usually puts it. "They are putting" is used only w
 ### Back
 
 1. The meaning, the form and its transliteration: "they say, *yaqūlūna*".
-2. **How it is built:** front letter, verb, ending, each with a few plain words. The split comes from the corpus, which marks the ending as its own
-   part, and it is clean on all 193 cards with nothing attached (93 have a front letter, 103 an ending, and 43 have neither: "he" in the past and the command to one person).
+2. **How it is built:** front letter, verb, ending, each with a few plain words. The corpus marks almost every ending as its own
+   part. Two things are cut by rule: the front letter of the present, and the *-at* of "she" in the past (7 cards). The split is clean on all 193 cards with nothing attached (93 have a front letter, 103 an ending, and 43 have neither: "he" in the past and the command to one person).
 3. **A one-line note when a root letter is changed or gone:** on 81 of the 193, such as *qul*, where the *w* of *q-w-l* has dropped out. The other 112 show all their
    root letters. The 81 are 71 with *w* or *y*, 5 with a hamza, 4 doubled and 1 where two *n*s join. The 7 attached cards are read by hand.
 4. **The verb's family:** up to 8 forms with their counts, most common first, grouped past, present, command, passive, with this card's row
