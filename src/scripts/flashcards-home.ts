@@ -3,11 +3,11 @@
 // progress saved on this device. A first visit keeps the page as built (Start Set 1, and "Start at" for learners from another device).
 
 import * as store from '../lib/flashcards-store';
-import { session, startAt, known, dayStart } from '../lib/flashcards-schedule';
+import { session, startAt, known } from '../lib/flashcards-schedule';
 import { readList as readFinderWords } from '../lib/finder-saved';
 import { cardKeyForFinder } from '../lib/flashcards-keys';
 import { STAGES, stageOf } from '../lib/flashcards-stages';
-import { h, setsData, setProgress, canSave, pct, plural, NO_SAVE } from './flashcards-common';
+import { h, setsData, setProgress, canSave, pct, plural, whenText, NO_SAVE } from './flashcards-common';
 
 const { sets, counts, setKeys } = setsData();
 const saving = canSave();
@@ -79,12 +79,6 @@ function paint() {
     'You know ', h('b', {}, plural(k.words, 'word')), ', about ', h('b', {}, pct(k.share)), ' of the Quran’s words.');
 }
 
-function whenText(due: number): string {
-  const days = Math.round((dayStart(due) - dayStart(now)) / 86_400_000);
-  if (days <= 0) return `later today, at ${new Date(due).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })}`;
-  return days === 1 ? 'tomorrow' : `in ${days} days`;
-}
-
 function renderToday() {
   if (!started) return; // first visit: the built page is already right
   const s = ses;
@@ -105,7 +99,7 @@ function renderToday() {
     const next = [...Object.values(state.cards), ...Object.values(state.myWords)].reduce((m, c) => Math.min(m, c.due), Infinity);
     kids.push(
       h('h2', { id: 'today-h' }, 'Done for today'),
-      h('p', {}, Number.isFinite(next) ? `Nothing is due. Your next review is ${whenText(next)}.` : 'Nothing is due.'),
+      h('p', {}, Number.isFinite(next) ? `Nothing is due. Your next review is ${whenText(next, now)}.` : 'Nothing is due.'),
       s.set ? h('a', { class: 'fc-btn quiet', href: `/flashcards/set-${s.set}/` }, `Look at Set ${s.set}`) : '');
   }
   today.replaceChildren(...kids);

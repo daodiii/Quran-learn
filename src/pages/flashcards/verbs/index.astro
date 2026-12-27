@@ -1,0 +1,122 @@
+---
+/**
+ * /flashcards/verbs/: the verb deck, home B "who and when" (docs/redesign/mockups/flashcards/verb-deck.html). A table of the
+ * 200 forms by who does it and when, then the 10 sets. Built from verb-sets.json and the card files; a client script
+ * (flashcards-verb-home.ts) fills today's review and what the learner knows. Without JavaScript the forms can still be read.
+ */
+import { metaTitle, metaDescription } from '../../../lib/seo';
+import SiteNav from '../../../components/SiteNav.astro';
+import SiteFoot from '../../../components/SiteFoot.astro';
+import CookieBanner from '../../../components/CookieBanner.astro';
+import FlashcardsSwitch from '../../../components/FlashcardsSwitch.astro';
+import '../../../styles/fonts.css';
+import '../../../styles/learn.css';
+import '../../../styles/flashcards.css';
+import setsFile from '../../../data/flashcards/verb-sets.json';
+import { whenWho, wordHtml, type Part } from '../../../lib/flashcards-verb-text';
+import { NEW_VERBS_PER_DAY } from '../../../lib/flashcards-verb-store';
+import { readFileSync } from 'node:fs';
+
+interface Card { k: string; verb: string; parts: Part[]; count: number }
+const { total, sets } = setsFile;
+const cards: Card[] = sets.flatMap((s) => JSON.parse(readFileSync(`public/data/flashcards/verbs/set-${s.n}.json`, 'utf8')).cards);
+const share = ((100 * cards.reduce((t, c) => t + c.count, 0)) / total).toFixed(1);
+const setOneVerbs = new Set(cards.slice(0, sets[0].words.length).map((c) => c.verb)).size;
+
+const ROWS: [string, string, string?][] = [['3MS', 'he'], ['3FS', 'she'], ['3MP', 'they'], ['2MS', 'you', 'one person'], ['2MP', 'you all'], ['1P', 'we'], ['1S', 'I']];
+const COLS: [string, string][] = [['PERF', 'Past'], ['IMPF', 'Present'], ['IMPV', 'Command']];
+const cell = (when: string, who: string) => {
+  const list = cards.filter((c) => c.k.endsWith(`|${when}|${who}`));
+  const show = list.find((c) => !c.parts.some((p) => p.role === 'attached')) ?? list[0]; // most common first
+  return show && { n: list.length, html: wordHtml(show.parts) };
+};
+const passive = cards.filter((c) => whenWho(c.k)[0].endsWith('.PASS')).length;
+const inTable = cards.filter((c) => COLS.some(([w]) => w === whenWho(c.k)[0]) && ROWS.some(([w]) => w === whenWho(c.k)[1])).length;
+if (inTable + passive + 1 !== cards.length) throw new Error('the note under the table no longer covers every form'); // the 1 is "you two"
+
+const title = 'Quran Verb Flashcards | Quranic Grammar';
+const description = `Learn to read who does a verb, and when. The ${cards.length} most common verb forms make up ${share}% of the verbs in the Quran. Free, no account.`;
+const canonicalURL = new URL('/flashcards/verbs/', Astro.site);
+const ogImageURL = new URL('/images/og-default.jpg', Astro.site);
+---
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <script is:inline>document.documentElement.classList.add('js')</script>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="description" content={metaDescription(description)} />
+  <meta name="theme-color" content="#fbfcfd" />
+  <title>{metaTitle(title)}</title>
+  <link rel="canonical" href={canonicalURL.href} />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content={canonicalURL.href} />
+  <meta property="og:title" content={title} />
+  <meta property="og:description" content={metaDescription(description)} />
+  <meta property="og:image" content={ogImageURL.href} />
+  <meta property="og:site_name" content="Quranic Grammar" />
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=3" />
+  <link rel="icon" href="/favicon.ico?v=3" sizes="48x48" />
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=3" />
+  <link rel="manifest" href="/manifest.webmanifest" />
+  <link rel="preload" href="/fonts/geist-500.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="preload" href="/fonts/geist-400.woff2" as="font" type="font/woff2" crossorigin />
+</head>
+<body>
+<a href="#main-content" class="skip">Skip to main content</a>
+<SiteNav current="flashcards" />
+
+<main id="main-content" class="wrap fc">
+  <FlashcardsSwitch current="verbs" />
+  <h1 class="h1">Verbs</h1>
+  <p class="dek">Who is doing it, and when? One verb has many forms in the Quran. Learn to read the {cards.length} most common, {setsFile.setSize} at a time.</p>
+  <p class="fc-lead" id="known" hidden></p>
+
+  <section class="fc-today" id="today" aria-labelledby="today-h">
+    <h2 id="today-h">Start with Set 1</h2>
+    <p>{NEW_VERBS_PER_DAY} new forms a day, from {setOneVerbs} verbs you know from the word sets, such as “say” and “be”. About {Math.round((NEW_VERBS_PER_DAY * 30) / 60)} minutes.</p>
+    <a class="fc-btn" href="/flashcards/verbs/review/">Start Set 1</a>
+    <form class="fc-start js-only" id="start-at">
+      <label for="start-set">Start at</label>
+      <select id="start-set">{sets.map((s) => <option value={s.n}>Set {s.n}</option>)}</select>
+      <button class="fc-btn" type="submit">Start</button>
+      <p class="fc-start-help">Used the verb cards on another device? Pick the set you were on. The sets before it go into light review.</p>
+    </form>
+    <noscript><p class="fc-nosave">Flashcards need JavaScript. You can read the forms of each set below without it.</p></noscript>
+  </section>
+  <p class="fc-lead" id="when-to-start">Good to start after <a href="/flashcards/set-4/">word Set 4</a>. By then you have met every verb in verb Set 1.</p>
+
+  <section class="fc-sec" aria-labelledby="map-h">
+    <h2 id="map-h">Who and when</h2>
+    <p>The front letter and the ending tell you. Each box shows the most common form of its kind, and how many of the {cards.length} you know.</p>
+    <table class="fc-map">
+      <thead><tr><th scope="col"><span class="vh">Who</span></th>{COLS.map(([, name]) => <th scope="col">{name}</th>)}</tr></thead>
+      <tbody>
+        {ROWS.map(([who, name, more]) => (
+          <tr><th scope="row">{name}{more && <small>{` ${more}`}</small>}</th>{COLS.map(([when]) => {
+            const c = cell(when, who);
+            return c
+              ? <td data-form={`${when}|${who}`}><div><span class="ar" lang="ar" dir="rtl" set:html={c.html} /><small>0 of {c.n}</small></div></td>
+              : <td class="none"><span class="vh">None in the sets</span><span aria-hidden="true">·</span></td>;
+          })}</tr>
+        ))}
+      </tbody>
+    </table>
+    <p class="fc-note">Also in the sets: {passive} forms for things done to someone, such as “it was said”, and one for “you two”.</p>
+  </section>
+
+  <section class="fc-sec" aria-labelledby="sets-h">
+    <h2 id="sets-h">Sets</h2>
+    <p>Most common forms first. All {sets.length} sets make up {share}% of the verbs in the Quran.</p>
+    <ul class="fc-tiles">
+      {sets.map((s) => <li><a href={`/flashcards/verbs/set-${s.n}/`} class="next" data-set={s.n}><b>Set {s.n}</b><i></i><small>Not started</small></a></li>)}
+    </ul>
+  </section>
+</main>
+
+<script type="application/json" id="fc-sets" set:html={JSON.stringify(setsFile).replace(/</g, '\\u003c')} />
+<SiteFoot />
+<CookieBanner />
+<script>import '../../../scripts/flashcards-verb-home';</script>
+</body>
+</html>

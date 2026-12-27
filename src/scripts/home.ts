@@ -7,6 +7,7 @@ import { LESSON_STEPS, LESSON_FEEDBACK, ROOTS, LOOKUP, LOOKUP_KEYS, ROOT_KEYS, D
 import { parseResume } from '../lib/lesson-steps';
 import { getCompletedLessons } from '../lib/progress';
 import { read as readFlashcards } from '../lib/flashcards-store';
+import { read as readVerbs } from '../lib/flashcards-verb-store';
 
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const $ = <T extends Element = HTMLElement>(sel: string, root: ParentNode = document) => root.querySelector(sel) as T;
@@ -426,13 +427,23 @@ try {
   });
 }
 
-// Flashcards: a quiet "N words due" line, only when something is due (nothing on a first visit).
+// Flashcards: a quiet "N words due" line, only when something is due (nothing on a first visit). Words and verbs each
+// have their own review; when both are due the line leads to the flashcards page.
 (() => {
   const line = document.getElementById('fc-due');
   if (!line) return;
   const s = readFlashcards(), now = Date.now();
   const due = [...Object.values(s.cards), ...Object.values(s.myWords)].filter(c => c.due <= now).length;
-  if (!due) return;
-  line.querySelector('a')!.textContent = `${due} flashcard ${due === 1 ? 'word is' : 'words are'} due today`;
+  const verbs = Object.values(readVerbs().cards).filter(c => c.due <= now).length;
+  if (!due && !verbs) return;
+  const link = line.querySelector('a')!;
+  const forms = verbs === 1 ? 'verb form' : 'verb forms';
+  if (due && verbs) {
+    link.textContent = `${due} ${due === 1 ? 'word' : 'words'} and ${verbs} ${forms} are due today`;
+    link.href = '/flashcards/';
+  } else if (verbs) {
+    link.textContent = `${verbs} ${forms} ${verbs === 1 ? 'is' : 'are'} due today`;
+    link.href = '/flashcards/verbs/review/';
+  } else link.textContent = `${due} flashcard ${due === 1 ? 'word is' : 'words are'} due today`;
   line.hidden = false;
 })();

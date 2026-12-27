@@ -1,0 +1,60 @@
+/* Verb deck mockups (V1). The site's learn.css and flashcards.css come first, then fc50.css for the mockup bar. */
+@font-face{font-family:'Vd Hafs';src:url('../../../../public/fonts/UthmanicHafs.woff2') format('woff2');unicode-range:U+0600-060B,U+060D-06DE,U+06E0-06FF}
+@font-face{font-family:'Vd Amiri';src:url('../../../../public/fonts/amiri-quran-400.woff2') format('woff2');unicode-range:U+0600-06FF}
+.fc{--ar-font:'Vd Hafs','Vd Amiri','Amiri',serif}
+/* Words | Verbs */
+.vd-switch{display:inline-flex;margin:0 0 18px;padding:4px;gap:4px;border:1.5px solid var(--edge);border-radius:14px;background:var(--soft)}
+.vd-switch a{display:grid;place-items:center;min-height:44px;min-width:104px;padding:0 1.1rem;border-radius:10px;font-weight:500;text-decoration:none;color:var(--muted)}
+.vd-switch a:hover{color:var(--ink)}
+.vd-switch a[aria-current]{background:var(--surface,#fff);color:var(--ink);box-shadow:0 0 0 1.5px var(--ink)}
+.vd-hint{margin:14px 0 0;color:var(--muted)}.vd-hint a{color:var(--accent)}
+.vd-h{margin:44px 0 0;font-size:1.25rem;font-weight:500}.vd-sub{margin:.2rem 0 0;color:var(--muted);max-width:64ch}
+.fc-strip.vd span{display:none!important}
+/* front letter: solid line; ending: dotted line; attached word: grey */
+.p-front{color:var(--accent);border-bottom:3px solid var(--accent)}
+.p-end{color:var(--accent-2-text);border-bottom:3px dotted var(--accent-2-text)}
+.p-att{color:var(--muted)}
+.fc-word{line-height:1.7}
+/* back */
+.vd-res{display:flex;align-items:center;gap:.5rem;margin:0;padding:.6rem .8rem;border-radius:10px;font-weight:500}
+.vd-res.ok{color:var(--good);background:color-mix(in oklab,var(--good) 10%,var(--surface))}
+.vd-res.no{color:var(--bad);background:color-mix(in oklab,var(--bad) 8%,var(--surface))}
+.vd-res svg{width:1.1rem;height:1.1rem;flex:none}
+.vd-top{display:flex;justify-content:space-between;align-items:center;gap:1rem}
+.vd-top .ar{font-size:2.9rem;line-height:1.6;white-space:nowrap}
+.vd-built{display:flex;gap:8px;margin:0;padding:0;list-style:none}
+.vd-built li{flex:1 1 0;min-width:0;display:grid;align-content:start;justify-items:center;gap:2px;padding:8px 8px 10px;border-radius:12px;background:var(--soft);text-align:center}
+.vd-built .ar{font-size:1.9rem;line-height:1.6}
+.vd-built .ar span{border:0}
+.vd-built small{font-size:.92rem;line-height:1.35}
+.vd-det h3{margin:0 0 8px;font-size:.95rem;font-weight:500}
+.vd-note bdi{font-family:var(--font-ar);font-size:1.2em;white-space:nowrap}
+.vd-note{margin:8px 0 0!important;font-size:.95rem;color:var(--muted)}
+.vd-fam{width:100%;border-collapse:collapse;font-size:1rem}
+.vd-fam th{padding:10px 0 4px;text-align:left;font-size:.85rem;font-weight:500;color:var(--muted)}
+.vd-fam tr:first-child th{padding-top:0}
+.vd-fam td{padding:5px 0;border-top:1px solid var(--edge)}
+.vd-fam .ar{font-size:1.5rem;line-height:1.6;text-align:right;white-space:nowrap;padding-inline:0 .5rem;width:7rem}
+.vd-fam td:nth-child(2){text-align:right;color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap;padding-inline:.6rem}
+.vd-fam .me td{background:var(--amber-tint)}.vd-fam .me td:first-child{font-weight:500;padding-left:8px;border-radius:8px 0 0 8px}.vd-fam .me td:last-child{padding-right:8px;border-radius:0 8px 8px 0}
+.vd-next{position:sticky;bottom:0;padding:12px 0;background:linear-gradient(transparent,var(--page) 35%)}
+.vd-next .fc-btn{width:100%}
+.vd-next .fc-judge{margin:0}
+/* B: the who and when table */
+.vd-map{width:100%;border-collapse:separate;border-spacing:8px;margin:12px -8px 0;width:calc(100% + 16px);table-layout:fixed}
+.vd-map thead th{font-size:.95rem;font-weight:500;text-align:left;padding:0 6px}
+.vd-map thead th:first-child{width:9.5rem}
+.vd-map tbody th{text-align:left;font-weight:500;padding:6px}
+.vd-map td{padding:8px 12px;border:1.5px solid var(--edge);border-radius:12px;background:linear-gradient(90deg,var(--teal-tint) var(--k,0%),var(--surface,#fff) var(--k,0%))}
+.vd-map td.none{border-style:dashed;background:none;color:var(--muted);text-align:center}
+.vd-map td div{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-direction:row-reverse}
+.vd-map .ar{font-size:1.6rem;line-height:1.7;white-space:nowrap}
+.vd-map small{color:var(--muted);font-variant-numeric:tabular-nums}
+.vd-map .full small{color:var(--good);font-weight:500}
+@media (max-width:620px){
+  .vd-switch{display:flex}.vd-switch a{flex:1}
+  .fc-face{padding:20px 16px}.vd-top .ar{font-size:2.4rem}
+  .vd-map{border-spacing:4px;margin-inline:-4px;width:calc(100% + 8px)}
+  .vd-map thead th:first-child{width:3.9rem}.vd-map thead th{font-size:.85rem;padding:0 2px}.vd-map tbody th{padding:2px;font-size:.88rem;line-height:1.25}
+  .vd-map td{padding:4px}.vd-map td div{flex-direction:column;gap:0}.vd-map .ar{font-size:1.2rem}.vd-map small{font-size:.8rem}
+}

@@ -3,7 +3,7 @@
  * Tracks lesson completion status per user
  *
  * Other localStorage keys the site uses (list them on /privacy/ too): qg-finder-words (src/lib/finder-saved.ts),
- * qg-flashcards (src/lib/flashcards-store.ts), qg-cookie-consent (src/components/CookieBanner.astro) and the
+ * qg-flashcards (src/lib/flashcards-store.ts), qg-flashcards-verbs (src/lib/flashcards-verb-store.ts), qg-cookie-consent (src/components/CookieBanner.astro) and the
  * lesson-step keys in src/scripts/lesson-steps.ts.
  */
 

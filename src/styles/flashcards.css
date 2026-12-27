@@ -1,4 +1,4 @@
-/* Flashcards (/flashcards/, /flashcards/review/, /flashcards/set-<n>/). Design B "Quran meter",
+/* Flashcards (/flashcards/, /flashcards/review/, /flashcards/set-<n>/ and /flashcards/verbs/). Design B "Quran meter",
    docs/redesign/mockups/flashcards/b-meter.html, on the site's tokens from learn.css. Light only, like /learn. */
 
 /* The Hafs font draws Tanzil's small high rounded zero (U+06DF, as in يَتْلُوا۟) and the Arabic comma (U+060C)
@@ -171,6 +171,84 @@ mark.fc-hit{background:var(--amber-tint);color:inherit;border-radius:6px;padding
 .fc-words b{font-weight:500}
 .fc-words small{color:var(--muted);font-variant-numeric:tabular-nums}
 .fc-setnav{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;margin-top:28px}
+
+/* ---------- Verbs (/flashcards/verbs/): docs/redesign/mockups/flashcards/verb-deck.html, home B ---------- */
+/* Words | Verbs */
+.fc-switch{display:inline-flex;gap:4px;margin:0 0 18px;padding:4px;border:1.5px solid var(--line);border-radius:14px;background:var(--soft)}
+.fc-switch a{display:grid;place-items:center;min-width:104px;min-height:44px;padding:0 1.1rem;border-radius:10px;font-weight:500;text-decoration:none;color:var(--muted)}
+.fc-switch a:hover{color:var(--ink)}
+.fc-switch a[aria-current]{background:var(--surface);color:var(--ink);box-shadow:0 0 0 1.5px var(--ink)}
+/* Verb home: who and when */
+.fc-lead{margin:14px 0 0;color:var(--muted)}
+.fc-lead b{font-weight:600;color:var(--ink)}
+.fc-lead a{padding-block:12px;color:var(--accent)}
+.fc-sec{margin-top:44px}
+.fc-sec h2{margin:0;font-size:1.25rem;font-weight:500}
+.fc-sec>p{margin:.2rem 0 0;max-width:64ch;color:var(--muted)}
+.fc-map{width:calc(100% + 16px);margin:12px -8px 0;border-collapse:separate;border-spacing:8px;table-layout:fixed}
+.fc-map thead th{padding:0 6px;font-size:.95rem;font-weight:500;text-align:left}
+.fc-map thead th:first-child{width:9.5rem}
+.fc-map tbody th{padding:6px;font-weight:500;text-align:left}
+.fc-map td{padding:8px 12px;border:1.5px solid var(--line);border-radius:12px;background:linear-gradient(90deg,var(--teal-tint) var(--k,0%),var(--surface) var(--k,0%))}
+.fc-map td.none{border-style:dashed;background:none;color:var(--muted);text-align:center}
+.fc-map td div{display:flex;flex-direction:row-reverse;justify-content:space-between;align-items:center;gap:8px}
+.fc-map .ar{font-size:1.6rem;line-height:1.7;white-space:nowrap}
+.fc-map small{color:var(--muted);font-variant-numeric:tabular-nums}
+.fc-map .full small{color:var(--good);font-weight:500}
+@media (max-width:620px){
+  .fc-switch{display:flex}
+  .fc-switch a{flex:1}
+  .fc-map{width:calc(100% + 8px);margin-inline:-4px;border-spacing:4px}
+  .fc-map thead th{padding:0 2px;font-size:.85rem}
+  .fc-map thead th:first-child{width:3.9rem}
+  .fc-map tbody th{padding:2px;font-size:.88rem;line-height:1.25}
+  .fc-map td{padding:4px}
+  .fc-map td div{flex-direction:column;gap:7px}
+  .fc-map .ar{font-size:1.2rem;line-height:1.6}
+  .fc-map .ar span{border-bottom-width:2px}
+  .fc-map small{font-size:.8rem}
+}
+/* In a form: front letter with a solid line, ending with a dotted line, joined word in grey with a dashed line. Never colour alone. */
+/* The font merges some letter pairs into one shape, and one colour would cover both (apart() in flashcards-verb-text.ts). */
+.fc .fc-apart{font-feature-settings:"liga" 0}
+.fc .p-front{color:var(--accent);border-bottom:3px solid var(--accent)}
+.fc .p-end{color:var(--accent-2-text);border-bottom:3px dotted var(--accent-2-text)}
+.fc .p-attached{color:var(--muted);border-bottom:2px dashed var(--muted)}
+.fc-res{display:flex;align-items:center;gap:.5rem;padding:.6rem .8rem;border-radius:10px;font-weight:500}
+.fc-res.ok{color:var(--good);background:color-mix(in oklab,var(--good) 10%,var(--surface))}
+.fc-res.no{color:var(--bad);background:color-mix(in oklab,var(--bad) 8%,var(--surface))}
+.fc-res svg{width:1.1rem;height:1.1rem;flex:none}
+.fc-vtop{display:flex;justify-content:space-between;align-items:center;gap:1rem}
+.fc-vtop .ar{font-size:2.9rem;line-height:1.6;white-space:nowrap}
+.fc-vdet{gap:1.4rem}
+.fc-vdet h3{margin:0 0 8px;font-size:.95rem;font-weight:500}
+.fc-built{display:flex;gap:8px;margin:0;padding:0;list-style:none}
+.fc-built li{flex:1 1 0;min-width:0;display:grid;align-content:start;justify-items:center;gap:2px;padding:8px 8px 10px;border-radius:12px;background:var(--soft);text-align:center}
+.fc .fc-built .ar{font-size:1.9rem;line-height:1.6;border:0}
+.fc-built small{font-size:.92rem;line-height:1.35}
+.fc .fc-note{margin:8px 0 0;font-size:.95rem;color:var(--muted)}
+.fc .fc-note bdi{font-size:1.2em;line-height:1.4;color:inherit;white-space:nowrap}
+.fc-fam{width:100%;border-collapse:collapse}
+.fc-fam th{padding:10px 0 4px;text-align:left;font-size:.85rem;font-weight:500;color:var(--muted)}
+.fc-fam tbody:first-child th{padding-top:0}
+.fc-fam td{padding:5px 0;border-top:1px solid var(--line)}
+.fc-fam td:nth-child(2){padding-inline:.6rem;text-align:right;color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}
+.fc-fam td:last-child{width:7rem;padding-right:.5rem;text-align:right}
+.fc-fam .ar{font-size:1.5rem;line-height:1.6;white-space:nowrap}
+.fc-fam .me td{background:var(--amber-tint)}
+.fc-fam .me td:first-child{padding-left:8px;border-radius:8px 0 0 8px;font-weight:500}
+.fc-fam .me td:last-child{border-radius:0 8px 8px 0}
+/* Next, or the judging, stays in reach under a long back. */
+.fc-reach{position:sticky;bottom:0;z-index:1;margin-top:0;padding:18px 0 12px;background:linear-gradient(transparent,var(--page) 30%)}
+.fc-reach .fc-btn{width:100%}
+.fc-reach .fc-judge{margin:0}
+@media (max-width:620px){
+  .fc-face:has(.fc-vdet),.fc-face:has(.p-verb){padding:16px}
+  .fc-vtop .ar{font-size:2.4rem}
+  .fc-front:has(.p-verb){gap:6px;min-height:0}
+  .fc-front:has(.p-verb) .fc-word{line-height:1.7}
+  .fc-front:has(.p-verb) .fc-ayah-ar{font-size:1.4rem;line-height:1.8}
+}
 
 @media (prefers-reduced-motion:reduce){
   .fc-card,.fc-card.flipped,.fc-face.back{transform:none;transition:none}

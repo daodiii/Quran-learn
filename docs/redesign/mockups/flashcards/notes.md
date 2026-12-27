@@ -50,3 +50,25 @@ Two versions of the home page for 50 sets in 6 stages. Both cut the Quran bar by
 - **E: one stage at a time.** Today on top across the page, six stage buttons, and the sets of one stage as tiles. Shorter page.
 
 **Picked: E** (the owner, 2026-12-26). Built in `src/pages/flashcards/index.astro`.
+
+## Release 3: the verb deck (2026-12-27)
+
+Open `verb-deck.html` from disk; the top bar goes to every step. The Arabic, counts and ayahs are real (`verb-deck-data.mjs` copies them from the
+card files; the five ayahs were compared with the corpus). The learner is a sample. `verb-walk.mjs` checks every step and makes one page of pictures.
+
+- **A: like the word page.** The bar of all 19,356 verb words, today, and ten set tiles.
+- **B: who and when.** Today first, then a table of who (he, she, they, you, we, I) by when (past, present, command). Each box shows the most common
+  form of its kind and fills in as forms are learned. The set tiles are below. A longer page, but it teaches the front letters and endings.
+
+The cards, set page and end of review are the same in both.
+
+Found while making them, to keep in the build:
+
+- The Quran font melts some letter pairs into one shape: the front letter with ج ح خ, and ل with نا. The line then runs under both letters. An invisible
+  joiner (U+200D) between the two parts fixes it. Use it only for those pairs: elsewhere it stretches the word in WebKit.
+- Family rows can show a form that never stands alone (ءَاتَىٰكُمْ, he gave you). Its joined part is grey, with a line that says so.
+
+Checked at 1440 and 390 px in Chromium and WebKit: no sideways scroll, targets at least 44 px, letters join. The Windows WebKit build draws no vowel
+signs, so a real iPhone or Mac still needs a look. **Firefox is not checked:** Windows refuses to start the test copy on this computer.
+
+**Picked: B** (the owner, 2026-12-27).

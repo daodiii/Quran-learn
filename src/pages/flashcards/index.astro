@@ -10,6 +10,7 @@ import { metaTitle, metaDescription } from '../../lib/seo';
 import SiteNav from '../../components/SiteNav.astro';
 import SiteFoot from '../../components/SiteFoot.astro';
 import CookieBanner from '../../components/CookieBanner.astro';
+import FlashcardsSwitch from '../../components/FlashcardsSwitch.astro';
 import '../../styles/fonts.css';
 import '../../styles/learn.css';
 import '../../styles/flashcards.css';
@@ -61,6 +62,7 @@ const ogImageURL = new URL('/images/og-default.jpg', Astro.site);
 <SiteNav current="flashcards" />
 
 <main id="main-content" class="wrap fc">
+  <FlashcardsSwitch current="words" />
   <h1 class="h1">Flashcards</h1>
   <p class="dek">{fmt(wordCount)} words make up {allShare}% of the Quran’s words. Learn them 20 at a time, most common first.</p>
 
