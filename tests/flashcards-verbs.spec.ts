@@ -138,3 +138,153 @@ test.describe('Verb review', () => {
     expect(await scan(page)).toEqual([]);
   });
 });
+
+const all = sets.flat();
+const known = (n: number) => Object.fromEntries(all.slice(0, n).map(k => [k, { box: 4, due: Date.now() + FAR, seen: 1 }]));
+
+test.describe('Verb home', () => {
+  test('a first visit: Set 1, when to start, the table and the shares from the data', async ({ page }) => {
+    await page.goto('/flashcards/verbs/');
+    await expect(page.getByRole('heading', { name: 'Start with Set 1' })).toBeVisible();
+    await expect(page.locator('#when-to-start')).toContainText('Good to start after word Set 4');
+    await expect(page.locator('#known')).toBeHidden();
+    const used = all.reduce((t, k) => t + cards.get(k)!.count, 0);
+    await expect(page.locator('main')).toContainText(`All 10 sets make up ${((100 * used) / 19356).toFixed(1)}% of the verbs in the Quran`);
+    await expect(page.locator('.fc-tiles a')).toHaveCount(10);
+    const they = all.filter(k => k.endsWith('|PERF|3MP')).length;
+    await expect(page.locator('[data-form="PERF|3MP"] small')).toHaveText(`0 of ${they}`);
+    const boxes = await page.locator('.fc-map [data-form] small').allTextContents();
+    expect(boxes.reduce((t, s) => t + Number(s.split(' of ')[1]), 0)).toBe(200 - 8 - 1); // 8 done to someone, one "you two"
+    await page.getByRole('link', { name: 'Start Set 1' }).click();
+    await expect(page.locator('.fc-rv-top')).toContainText('1 of 5');
+  });
+
+  test('a returning learner: what is due, what they know, the table and the tiles', async ({ page }) => {
+    const c = known(47);
+    c[all[0]] = { box: 4, due: Date.now() - 5, seen: 1 };
+    await seed(page, KEY, verbs(c));
+    await page.goto('/flashcards/verbs/');
+    await expect(page.locator('#known')).toContainText('You know 47 verb forms. They make up about');
+    await expect(page.getByRole('heading', { name: '1 verb form due today' })).toBeVisible();
+    await expect(page.locator('#today')).toContainText('1 to go over, then 5 new from Set 3');
+    await expect(page.locator('#when-to-start')).toBeHidden();
+    const says = all.filter(k => k.endsWith('|IMPF|3MP')), got = all.slice(0, 47).filter(k => k.endsWith('|IMPF|3MP'));
+    await expect(page.locator('[data-form="IMPF|3MP"] small')).toHaveText(`${got.length} of ${says.length}`);
+    await expect(page.locator('.fc-tiles [data-set="1"]')).toContainText('Done');
+    await expect(page.locator('.fc-tiles [data-set="3"]')).toContainText('7 of 20 known');
+    await expect(page.locator('.fc-tiles [aria-current]')).toHaveAttribute('data-set', '3');
+  });
+
+  test('nothing due: says when the next review is', async ({ page }) => {
+    await seed(page, KEY, verbs(Object.fromEntries(all.map(k => [k, { box: 4, due: Date.now() + 86_400_000, seen: 1 }]))));
+    await page.goto('/flashcards/verbs/');
+    await expect(page.getByRole('heading', { name: 'Done for today' })).toBeVisible();
+    await expect(page.locator('#today')).toContainText('Your next review is tomorrow');
+  });
+
+  test('Start at Set 3 puts Sets 1 and 2 into light review and starts at Set 3', async ({ page }) => {
+    await page.goto('/flashcards/verbs/');
+    await page.getByLabel('Start at').selectOption('3');
+    await page.getByRole('button', { name: 'Start', exact: true }).click();
+    await expect(page).toHaveURL(/\/flashcards\/verbs\/review\/\?start=3$/);
+    await expect(page.locator('.fc-kind')).toHaveText('Verbs · Set 3');
+    expect(Object.values((await saved(page)).cards).map((c: any) => c.box)).toEqual(Array(40).fill(3));
+  });
+
+  test('the hint to start goes once the verbs of Set 1 are met as words', async ({ page }) => {
+    const met = Object.fromEntries(sets[0].map(k => [k.split('|').slice(0, 2).join('|'), { box: 2, due: Date.now() + FAR }]));
+    await seed(page, WORDS, { v: 1, cards: met, startedAt: 1, myWords: {} });
+    await page.goto('/flashcards/verbs/');
+    await expect(page.locator('#when-to-start')).toBeHidden();
+  });
+
+  test('without JavaScript the sets and their forms can be read', async ({ browser }) => {
+    const page = await (await browser.newContext({ javaScriptEnabled: false })).newPage();
+    await page.goto('/flashcards/verbs/');
+    await expect(page.locator('.fc-tiles a:visible')).toHaveCount(10);
+    await expect(page.locator('.fc-start')).toBeHidden();
+    await page.locator('.fc-tiles a').nth(4).click();
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Verb Set 5');
+    expect((await page.locator('.fc-words .ar').allTextContents()).map(t => t.replace(/\u200d/g, ''))).toEqual(sets[4].map(k => cards.get(k)!.ar));
+    expect(await page.locator('.fc-words b').allTextContents()).toEqual(sets[4].map(k => cards.get(k)!.en));
+    await expect(page.getByRole('link', { name: 'Start this set' })).toHaveAttribute('href', '/flashcards/verbs/review/?set=5');
+    await page.context().close();
+  });
+
+  test('on a phone: nothing sideways, targets 44 px; axe on the home and a set page', async ({ page }) => {
+    for (const url of ['/flashcards/verbs/', '/flashcards/verbs/set-1/', '/flashcards/verbs/set-9/']) {
+      await page.setViewportSize({ width: 390, height: 844 });
+      await page.goto(url);
+      expect(await noSideways(page), url).toBe(0);
+      expect(await small(page), url).toEqual([]);
+      expect(await scan(page), url).toEqual([]);
+      await page.setViewportSize({ width: 1440, height: 900 });
+      expect(await scan(page), url).toEqual([]);
+    }
+  });
+});
+
+test.describe('Verbs across the site', () => {
+  test('Words | Verbs goes both ways', async ({ page }) => {
+    await page.goto('/flashcards/');
+    const nav = page.getByRole('navigation', { name: 'Flashcard decks' });
+    await expect(nav.locator('[aria-current="page"]')).toHaveText('Words');
+    await nav.getByRole('link', { name: 'Verbs' }).click();
+    await expect(page).toHaveURL(/\/flashcards\/verbs\/$/);
+    await expect(nav.locator('[aria-current="page"]')).toHaveText('Verbs');
+    await expect(page.locator('nav a[href="/flashcards/"][aria-current="page"]')).toHaveCount(1); // the site menu
+  });
+
+  for (const [name, w, v, text, href] of [
+    ['words only', 2, 0, '2 flashcard words are due today', '/flashcards/review/'],
+    ['verbs only', 0, 1, '1 verb form is due today', '/flashcards/verbs/review/'],
+    ['both', 1, 4, '1 word and 4 verb forms are due today', '/flashcards/'],
+  ] as const) test(`the home line: ${name}`, async ({ page }) => {
+    const due = (keys: string[]) => Object.fromEntries(keys.map(k => [k, { box: 2, due: 1 }]));
+    if (w) await seed(page, WORDS, { v: 1, cards: due(['قَالَ|V', 'كَانَ|V'].slice(0, w)), startedAt: 1, myWords: {} });
+    if (v) await seed(page, KEY, verbs(due(sets[0].slice(0, v))));
+    await page.goto('/');
+    await expect(page.locator('#fc-due a')).toHaveText(text);
+    await expect(page.locator('#fc-due a')).toHaveAttribute('href', href);
+  });
+
+  test('nothing due, no home line; the privacy page names verb forms', async ({ page }) => {
+    await seed(page, KEY, verbs(known(3)));
+    await page.goto('/');
+    await expect(page.locator('#fc-due')).toBeHidden();
+    await page.goto('/privacy/');
+    await expect(page.locator('main')).toContainText('which words and verb forms you have started');
+  });
+});
+
+test('end to end: start on the home page, finish, and come back the next day', async ({ page }) => {
+  const raw = JSON.stringify({ v: 1, cards: { 'قَالَ|V': { box: 4, due: 4e12 } }, startedAt: 1, myWords: {} });
+  await seed(page, WORDS, raw);
+  await page.clock.setFixedTime(new Date('2027-01-05T10:00:00'));
+  const answer = async (list: string[], from: number) => {
+    for (const k of list) {
+      await expect(page.locator('.fc-rv-top')).toContainText(`${from++} of `);
+      const turn = page.getByRole('button', { name: /Turn over/ });
+      if (await turn.isVisible()) { await turn.click(); await page.getByRole('button', { name: /I knew it/ }).click(); continue; }
+      await option(page, cards.get(k)!.en).click();
+      await page.getByRole('button', { name: /Next card/ }).click();
+    }
+  };
+  await page.goto('/flashcards/verbs/');
+  await page.getByRole('link', { name: 'Start Set 1' }).click();
+  await answer(sets[0].slice(0, 2), 1);
+  await page.reload();
+  await answer(sets[0].slice(2, 5), 1);
+  await expect(page.getByRole('heading', { name: 'Done for today' })).toBeVisible();
+  await page.getByRole('link', { name: 'Back to Verbs' }).click();
+  await expect(page.getByRole('heading', { name: 'Done for today' })).toBeVisible(); // no more new forms today
+  await expect(page.locator('#today')).toContainText('Your next review is tomorrow');
+
+  await page.clock.setFixedTime(new Date('2027-01-06T10:30:00'));
+  await page.goto('/flashcards/verbs/');
+  await expect(page.getByRole('heading', { name: '5 verb forms due today' })).toBeVisible();
+  await expect(page.locator('#today')).toContainText('5 to go over, then 5 new from Set 1');
+  await page.getByRole('link', { name: 'Start review' }).click();
+  await expect(page.locator('.fc-rv-top')).toContainText('1 of 10');
+  expect(await page.evaluate(k => localStorage.getItem(k), WORDS)).toBe(raw);
+});

@@ -378,14 +378,14 @@ two owner gates: the mockup pick after V1 and the merge in V14.
   - Files: `src/scripts/flashcards-verb-review.ts`, `src/pages/flashcards/verbs/review.astro`, `src/styles/flashcards.css`, `tests/flashcards-verbs.spec.ts`.
     Depends on: V5, V6, V9, V10, the owner's pick. Size: M
 
-- [ ] **V12: Verb home and set pages**
+- [x] **V12: Verb home and set pages** (2026-12-27)
   - `/flashcards/verbs/` and `/flashcards/verbs/set-1/` to `set-10/`, from the picked mockup.
   - Acceptance: the shares come from the data, not from typed text. Without JavaScript the sets and their forms can be read. Every link and button is at least 44 px on a phone.
   - Verify: `npm run build`; Playwright at 1440 and 390 px with axe.
   - Files: `src/pages/flashcards/verbs/index.astro`, `src/pages/flashcards/verbs/set-[n].astro`, `src/scripts/flashcards-verb-home.ts`,
     `src/styles/flashcards.css`, `tests/flashcards-verbs.spec.ts`. Depends on: V11. Size: M
 
-- [ ] **V13: Switch, home line and privacy page**
+- [x] **V13: Switch, home line and privacy page** (2026-12-27)
   - Words | Verbs on both pages. The home page line counts both decks and leads to `/flashcards/` when both have cards due. The privacy page and the key list in `progress.ts` name the new key.
   - Acceptance: with only words due, the home line reads as it does today. With no verb progress the word page changes only by the switch.
   - Verify: `npm run build`; Playwright with words due, verbs due, both and none.
@@ -393,7 +393,7 @@ two owner gates: the mockup pick after V1 and the merge in V14.
     `tests/flashcards-verbs.spec.ts`. Depends on: V12. Size: M
 
 ### Checkpoint 3: works end to end
-- [ ] In the production build: start verb Set 1, answer cards, reload, finish, come back the next day. Word progress is unchanged.
+- [x] In the production build: start verb Set 1, answer cards, reload, finish, come back the next day. Word progress is unchanged.
 
 ## Phase 4: Release
 
