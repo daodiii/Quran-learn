@@ -364,7 +364,7 @@ two owner gates: the mockup pick after V1 and the merge in V14.
   - Verify: `npx tsx --test src/lib/flashcards-verb-store.test.ts src/lib/flashcards-store.test.ts`
   - Files: `src/lib/flashcards-verb-store.ts`, its test, `package.json`. Depends on: none. Size: S
 
-- [ ] **V10: Split the review shell from the word cards**
+- [x] **V10: Split the review shell from the word cards** (2026-12-27; the page HTML is byte for byte the same in 12 states)
   - Move the queue, keys, turning, judging, focus and progress bar into a shared file. The word review gives it a front, a back and choices. No change a learner can see.
   - Acceptance: `tests/flashcards.spec.ts` gives the same results before and after, with no edits to the tests.
   - Verify: `npx playwright test tests/flashcards.spec.ts --reporter=line` on both commits, on a free `PLAYWRIGHT_PORT`
