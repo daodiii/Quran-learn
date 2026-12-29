@@ -122,22 +122,28 @@ iPhone, Safari, Firefox.
 
 **Picked by the owner, 2026-12-29: Home 2 (the bar first) and Meet 1 (one word per screen).** `flow-picks.html` (not in git) puts the two
 choices side by side. The first visit is the same in both: the Start block comes first. Built on branch `feat/flashcards-flow`, tasks F1 to F8
-in `tasks/flashcards-todo.md`. Still for the owner: the cookie notice on phones, and whether the bar fills by share of the Quran.
+in `tasks/flashcards-todo.md`. Still for the owner: whether the bar fills by share of the Quran.
 
-**Measured on the built site, 2026-12-29** (`tests/flashcards-fit.spec.ts`, production build, headless Chrome, first visit, the same for
-the word home and the verb home). Start is a 48 px button at y 469 to 517 on a phone:
+**The cookie notice on phones (owner: "Yes, short strip").** At 600 px wide and below it is a strip along the bottom edge with the shorter
+sentence and 44 px buttons (`src/components/CookieBanner.astro`). On lesson pages it sits on the bottom bar (`lesson-steps.css`).
 
-| Screen | Cookie notice | Start covered |
-|---|---|---|
-| 1440×900 | y 736 to 874, bottom left | 0 of 48 px (Start is at y 428 to 476) |
-| 390×844 | y 695 to 830 | 0 of 48 px |
-| 390×660 | y 511 to 646 | 6 of 48 px |
-| 360×640 | y 491 to 626 | 26 of 48 px |
-| 375×548 | y 399 to 534 | 48 of 48 px, all of it |
+**Measured on the built site, 2026-12-29** (`tests/flashcards-fit.spec.ts`, production build, headless Chrome, first visit; the word home and
+the verb home give the same numbers). Start is 48 px high:
 
-So the shorter Start block clears the notice on tall phones only. On short screens the notice (135 px high) still covers Start until the
-learner answers it. `CookieBanner.astro` is not changed: the notice is on every page of the site, so its size and wording are the owner's
-choice (a short strip at the bottom on phones would clear Start at all five sizes).
+| Screen | Start | Cookie notice | Start covered |
+|---|---|---|---|
+| 1440×900 | y 428 to 476 | y 736 to 874, bottom left | 0 of 48 px |
+| 390×844 | y 469 to 517 | y 776 to 844 (68 px) | 0 of 48 px |
+| 390×660 | y 469 to 517 | y 592 to 660 | 0 of 48 px |
+| 360×640 | y 469 to 517 | y 572 to 640 | 0 of 48 px |
+| 375×548 | y 417 to 465 | y 480 to 548 | 0 of 48 px |
+
+At 320×568, which is not in the test, the word home is clear and the verb home has 5 px of Start under the strip.
+
+**Other pages, at 390×844, 390×660, 360×640, 375×548 and 320×568.** The strip is 61 to 85 px high and lies along the bottom edge. Like the
+old box, it covers whatever is in that part of the screen until the visitor answers. The sitting pages (`/flashcards/review/`) have no
+notice. On a lesson it sits on the bar: at 320×568 the strip and bar together take 158 of 568 px. Not checked: the home page's pop-up sheet
+with the notice still open.
 
 The same test file checks the study view at the five sizes with the three wrong answers swapped for the longest answers in all the sets:
 all four answers are on the first screen, the bar is over none of them, nothing scrolls sideways, targets are 44 px. On a card whose front
