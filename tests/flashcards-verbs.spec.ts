@@ -16,7 +16,13 @@ const seed = (page: Page, key: string, state: unknown) =>
 const verbs = (c: Record<string, { box: number; due: number; seen?: number }>) => ({ v: 1, startedAt: 1, cards: c });
 const saved = (page: Page) => page.evaluate(k => JSON.parse(localStorage.getItem(k) ?? 'null'), KEY);
 const option = (page: Page, text: string) => page.locator('.fc-opt', { has: page.getByText(text, { exact: true }) });
-const formOn = async (page: Page) => (await page.locator('.fc-face.front .fc-word').textContent())!.normalize('NFC');
+const formOn = async (page: Page) => (await page.locator('.fc-word').textContent())!.normalize('NFC');
+const arOf = (k: string) => cards.get(k)!.ar.normalize('NFC');
+/** New forms are shown first, five at a time: goes past them to the next question. */
+const pastMeets = async (page: Page) => {
+  await page.locator('.fc-face, .fc-done').first().waitFor();
+  while (await page.locator('.fc-face.meet').count()) await page.locator('#bar button').click();
+};
 const scan = async (page: Page) => {
   const { default: AxeBuilder } = await import('@axe-core/playwright');
   const r = await new AxeBuilder({ page }).include('main').withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
@@ -31,8 +37,20 @@ test.describe('Verb review', () => {
     const files: string[] = [];
     page.on('request', r => { if (r.url().includes('/data/')) files.push(new URL(r.url()).pathname); });
     await page.goto('/flashcards/verbs/review/');
-    await expect(page.locator('.fc-rv-top')).toContainText('1 of 5');
-    expect(await formOn(page)).toBe(cards.get(sets[0][0])!.ar.normalize('NFC'));
+    await expect(page.locator('.sv-top')).toContainText('5 forms to go');
+    await expect(page.locator('header, footer')).toHaveCount(0); // the study view: no site menu
+    // Each new form is shown first: what it means and how it is built.
+    for (let i = 0; i < 5; i++) {
+      const meet = page.locator('.fc-face.meet');
+      await expect(meet.locator('.fc-kind')).toHaveText(`New form · ${i + 1} of 5`);
+      expect(await formOn(page)).toBe(arOf(sets[0][i]));
+      await expect(meet.locator('.fc-det-m')).toHaveText(cards.get(sets[0][i])!.en);
+      await expect(meet.getByRole('heading', { name: 'How it is built' })).toBeVisible();
+      await expect(page.locator('.fc-opt')).toHaveCount(0);
+      await page.getByRole('button', { name: i < 4 ? /Next form/ : /Start the questions/ }).click();
+    }
+    expect(await saved(page)).toBeNull();
+    expect(await formOn(page)).toBe(arOf(sets[0][0]));
     await expect(page.locator('.fc-face.front mark.fc-hit')).toBeVisible();
     await expect(page.locator('.fc-face.front small')).toHaveCount(0);
     await expect(page.locator('.fc-opt')).toHaveCount(4);
@@ -41,9 +59,17 @@ test.describe('Verb review', () => {
 
   test('a right and a wrong pick: the back says which, and the box moves', async ({ page }) => {
     await page.goto('/flashcards/verbs/review/');
+    await pastMeets(page);
     await option(page, cards.get(sets[0][0])!.en).click();
     await expect(page.locator('.fc-res')).toHaveText('Correct');
+    await expect(page.locator('.fc-opt')).toHaveCount(0); // the back takes the place of the answers
     await expect(page.locator('.fc-face.back .fc-det-m')).toHaveText(cards.get(sets[0][0])!.en);
+    expect((await page.locator('.fc-face.back .fc-vtop .ar').textContent())!.normalize('NFC')).toBe(arOf(sets[0][0])); // the form stays in sight
+    // The other forms of the verb are one tap away.
+    const more = page.locator('.fc-face.back details.sv-more');
+    await expect(more.locator('table')).toBeHidden();
+    await more.locator('summary').click();
+    await expect(more.locator('table')).toBeVisible();
     await expect(page.locator('.fc-face.back .fc-wbw small').first()).toBeVisible();
     await expect(page.locator('.fc-face.back .ayah-play')).toHaveAttribute('data-audio-src', /everyayah\.com/);
     expect((await saved(page)).cards[sets[0][0]].box).toBe(2);
@@ -52,22 +78,58 @@ test.describe('Verb review', () => {
     const wrong = (await page.locator('.fc-ot').allTextContents()).find(t => t !== right)!;
     await option(page, wrong).click();
     await expect(page.locator('.fc-res')).toHaveText(`Not quite. You picked “${wrong}”.`);
-    await expect(page.locator('#say')).toHaveText(`Not quite. It means ${right}.`);
+    await expect(page.locator('#say')).toHaveText(`Not quite. It means ${right}. This form comes back in a moment.`);
+    await expect(page.locator('#bar')).toContainText('This form comes back in a moment.');
     expect((await saved(page)).cards[sets[0][1]].box).toBe(1);
+    await expect(page.locator('.sv-top')).toContainText('4 forms to go');
+  });
+
+  test('a missed form comes back after three others, its answers in a new order, and ends in box 2', async ({ page }) => {
+    await page.goto('/flashcards/verbs/review/');
+    await pastMeets(page);
+    const [a, ...rest] = sets[0].slice(0, 5);
+    const first = await page.locator('.fc-ot').allTextContents();
+    await option(page, first.find(t => t !== cards.get(a)!.en)!).click();
+    await page.getByRole('button', { name: /Next card/ }).click();
+    for (const k of rest.slice(0, 3)) {
+      expect(await formOn(page)).toBe(arOf(k));
+      await option(page, cards.get(k)!.en).click();
+      await page.getByRole('button', { name: /Next card/ }).click();
+    }
+    expect(await formOn(page)).toBe(arOf(a));
+    await expect(page.locator('.fc-kind')).toHaveText('Again · Verbs · Set 1');
+    const second = await page.locator('.fc-ot').allTextContents();
+    expect([...second].sort()).toEqual([...first].sort());
+    expect(second.indexOf(cards.get(a)!.en)).not.toBe(first.indexOf(cards.get(a)!.en));
+    await option(page, cards.get(a)!.en).click();
+    expect((await saved(page)).cards[a].box).toBe(2);
+    await page.getByRole('button', { name: /Next card/ }).click();
+    expect(await formOn(page)).toBe(arOf(rest[3]));
+    await option(page, cards.get(rest[3])!.en).click();
+    await page.getByRole('button', { name: /Next card/ }).click();
+    const done = page.locator('.fc-done');
+    await expect(done).toContainText('You went over 5 new verb forms. 4 moved up. 1 needed a second try and was right in the end.');
+    await expect(done.locator('.sv-list li')).toHaveCount(1);
+    await expect(done.locator('.sv-list b')).toHaveText(cards.get(a)!.en);
+    await expect(done.locator('.fc-week li')).toHaveCount(7);
+    await expect(done).toContainText('5 verb forms are being learned. A form counts as known after three right answers spread over four days.');
   });
 
   test('a whole set by keyboard alone, and a reload keeps progress', async ({ page }) => {
     await page.goto('/flashcards/verbs/review/?set=1');
-    await expect(page.locator('.fc-rv-top')).toContainText('1 of 20');
+    await expect(page.locator('.sv-top')).toContainText('20 forms to go');
     for (let i = 0; i < 20; i++) {
-      if (i === 3) { await page.reload(); await expect(page.locator('.fc-rv-top')).toContainText('1 of 17'); }
+      if (i === 3) { await page.reload(); await expect(page.locator('.sv-top')).toContainText('17 forms to go'); }
+      await page.locator('.fc-face').waitFor();
+      while (await page.locator('.fc-face.meet').count()) await page.keyboard.press('Space'); // new forms, five at a time
+      expect(await formOn(page)).toBe(arOf(sets[0][i]));
       const texts = await page.locator('.fc-ot').allTextContents();
       await page.keyboard.press(String(texts.indexOf(cards.get(sets[0][i])!.en) + 1));
       await expect(page.locator('.fc-res')).toHaveText('Correct');
       await page.keyboard.press('Space');
     }
     await expect(page.getByRole('heading', { name: 'Done for today' })).toBeFocused();
-    await expect(page.locator('.fc-done')).toContainText('You went over 17 verb forms. 17 moved up.');
+    await expect(page.locator('.fc-done')).toContainText('You went over 17 new verb forms. 17 moved up.');
     await expect(page.getByRole('link', { name: 'Back to Set 1' })).toHaveAttribute('href', '/flashcards/verbs/set-1/');
     expect(Object.keys((await saved(page)).cards)).toHaveLength(20);
   });
@@ -81,24 +143,32 @@ test.describe('Verb review', () => {
     await expect(page.locator('.fc-face.back .fc-note').first()).toHaveText(cards.get(k)!.note!);
     await page.keyboard.press('Space');
     expect((await saved(page)).cards[k].box).toBe(3);
+    await expect(page.locator('.sv-top')).toContainText('6 forms to go');
     await page.keyboard.press('k');
-    await expect(page.locator('.fc-rv-top')).toContainText('2 of 6');
+    await expect(page.locator('.sv-top')).toContainText('5 forms to go');
     expect((await saved(page)).cards[k].box).toBe(4);
   });
 
   test('by touch on a phone: choices on the screen, then the result and Next, nothing sideways', async ({ browser }) => {
     const page = await (await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true })).newPage();
     await page.goto('/flashcards/verbs/review/');
+    for (let i = 0; i < 5; i++) { // the new forms: the button stays on the screen
+      const go = page.locator('#bar button');
+      await expect(go).toBeInViewport({ ratio: 1 });
+      expect(await small(page)).toEqual([]);
+      expect(await noSideways(page)).toBe(0);
+      await go.tap();
+    }
     for (let i = 0; i < 5; i++) {
       await expect(page.locator('.fc-opt').last()).toBeInViewport({ ratio: 1 });
       expect(await small(page)).toEqual([]);
-      await page.locator('.fc-opt').last().tap();
+      await option(page, cards.get(sets[0][i])!.en).tap();
       await expect(page.locator('.fc-res')).toBeInViewport({ ratio: 1 });
       await expect(page.getByRole('button', { name: /Next card/ })).toBeInViewport({ ratio: 1 });
       expect(await noSideways(page)).toBe(0);
       await page.getByRole('button', { name: /Next card/ }).tap();
     }
-    await expect(page.locator('.fc-done')).toContainText('You went over 5 verb forms');
+    await expect(page.locator('.fc-done')).toContainText('You went over 5 new verb forms');
     await page.context().close();
   });
 
@@ -106,7 +176,9 @@ test.describe('Verb review', () => {
     const raw = JSON.stringify({ v: 1, cards: { 'قَالَ|V': { box: 4, due: 1 } }, startedAt: 1, myWords: {} });
     await seed(page, WORDS, raw);
     await page.goto('/flashcards/verbs/review/');
+    await pastMeets(page);
     await page.locator('.fc-opt').first().click();
+    expect(await saved(page)).not.toBeNull();
     expect(await page.evaluate(k => localStorage.getItem(k), WORDS)).toBe(raw);
   });
 
@@ -114,21 +186,28 @@ test.describe('Verb review', () => {
     await page.addInitScript(() => { Storage.prototype.setItem = () => { throw new DOMException('blocked', 'SecurityError'); }; });
     await page.goto('/flashcards/verbs/review/');
     await expect(page.locator('.fc-status')).toContainText('will not stay');
+    await pastMeets(page);
     await page.locator('.fc-opt').first().click();
     await expect(page.locator('.fc-res')).toBeVisible();
     const other = await browser.newPage();
     await other.route('**/data/flashcards/verbs/*.json', r => r.abort());
     await other.goto('/flashcards/verbs/review/');
     await expect(other.getByRole('alert')).toContainText('did not load');
+    await expect(other.locator('.sv-top a')).toHaveAttribute('href', '/flashcards/verbs/'); // still a way back
     await other.close();
   });
 
-  test('axe: the front, the back after a pick, and a flip back', async ({ page }) => {
+  test('axe: a new form, the front, the back after a pick, and a flip back', async ({ page }) => {
     await page.goto('/flashcards/verbs/review/');
+    await expect(page.locator('.fc-face.meet')).toBeVisible();
+    expect(await scan(page)).toEqual([]);
+    await pastMeets(page);
     await expect(page.locator('.fc-opt')).toHaveCount(4);
     expect(await scan(page)).toEqual([]);
     await page.locator('.fc-opt').first().click();
     await page.waitForTimeout(400);
+    expect(await scan(page)).toEqual([]);
+    await page.locator('details.sv-more summary').click();
     expect(await scan(page)).toEqual([]);
     await page.evaluate(([k, v]) => localStorage.setItem(k, v), [KEY, JSON.stringify(verbs({ [sets[0][3]]: { box: 3, due: 1, seen: 1 } }))]);
     await page.reload();
@@ -155,7 +234,7 @@ test.describe('Verb home', () => {
     const boxes = await page.locator('.fc-map [data-form] small').allTextContents();
     expect(boxes.reduce((t, s) => t + Number(s.split(' of ')[1]), 0)).toBe(200 - 8 - 1); // 8 done to someone, one "you two"
     await page.getByRole('link', { name: 'Start Set 1' }).click();
-    await expect(page.locator('.fc-rv-top')).toContainText('1 of 5');
+    await expect(page.locator('.sv-top')).toContainText('5 forms to go');
   });
 
   test('a returning learner: what is due, what they know, the table and the tiles', async ({ page }) => {
@@ -186,7 +265,7 @@ test.describe('Verb home', () => {
     await page.getByLabel('Start at').selectOption('3');
     await page.getByRole('button', { name: 'Start', exact: true }).click();
     await expect(page).toHaveURL(/\/flashcards\/verbs\/review\/\?start=3$/);
-    await expect(page.locator('.fc-kind')).toHaveText('Verbs · Set 3');
+    expect(await formOn(page)).toBe(arOf(sets[2][0]));
     expect(Object.values((await saved(page)).cards).map((c: any) => c.box)).toEqual(Array(40).fill(3));
   });
 
@@ -260,9 +339,11 @@ test('end to end: start on the home page, finish, and come back the next day', a
   const raw = JSON.stringify({ v: 1, cards: { 'قَالَ|V': { box: 4, due: 4e12 } }, startedAt: 1, myWords: {} });
   await seed(page, WORDS, raw);
   await page.clock.setFixedTime(new Date('2027-01-05T10:00:00'));
-  const answer = async (list: string[], from: number) => {
+  const answer = async (list: string[], left: number) => {
     for (const k of list) {
-      await expect(page.locator('.fc-rv-top')).toContainText(`${from++} of `);
+      await expect(page.locator('.sv-top')).toContainText(new RegExp(`(?<!\\d)${left--} forms? to go`));
+      await pastMeets(page);
+      expect(await formOn(page)).toBe(arOf(k));
       const turn = page.getByRole('button', { name: /Turn over/ });
       if (await turn.isVisible()) { await turn.click(); await page.getByRole('button', { name: /I knew it/ }).click(); continue; }
       await option(page, cards.get(k)!.en).click();
@@ -271,9 +352,9 @@ test('end to end: start on the home page, finish, and come back the next day', a
   };
   await page.goto('/flashcards/verbs/');
   await page.getByRole('link', { name: 'Start Set 1' }).click();
-  await answer(sets[0].slice(0, 2), 1);
+  await answer(sets[0].slice(0, 2), 5);
   await page.reload();
-  await answer(sets[0].slice(2, 5), 1);
+  await answer(sets[0].slice(2, 5), 3);
   await expect(page.getByRole('heading', { name: 'Done for today' })).toBeVisible();
   await page.getByRole('link', { name: 'Back to Verbs' }).click();
   await expect(page.getByRole('heading', { name: 'Done for today' })).toBeVisible(); // no more new forms today
@@ -284,16 +365,18 @@ test('end to end: start on the home page, finish, and come back the next day', a
   await expect(page.getByRole('heading', { name: '5 verb forms due today' })).toBeVisible();
   await expect(page.locator('#today')).toContainText('5 to go over, then 5 new from Set 1');
   await page.getByRole('link', { name: 'Start review' }).click();
-  await expect(page.locator('.fc-rv-top')).toContainText('1 of 10');
+  await expect(page.locator('.sv-top')).toContainText('10 forms to go');
   expect(await page.evaluate(k => localStorage.getItem(k), WORDS)).toBe(raw);
 });
 
 test.describe('Verb progress is safe', () => {
   test('an answer in one tab keeps what another tab saved', async ({ page, context }) => {
     await page.goto('/flashcards/verbs/review/?set=1');
+    await pastMeets(page);
     await expect(page.locator('.fc-opt')).toHaveCount(4);
     const other = await context.newPage();
     await other.goto('/flashcards/verbs/review/?set=2');
+    await pastMeets(other);
     await other.locator('.fc-opt').first().click();
     await page.locator('.fc-opt').first().click();
     const c = (await saved(page)).cards;
@@ -309,7 +392,7 @@ test.describe('Verb progress is safe', () => {
       await page.goto('/flashcards/verbs/');
       await expect(page.getByRole('heading', { name: 'Start with Set 1' })).toBeVisible();
       await page.goto('/flashcards/verbs/review/');
-      await expect(page.locator('.fc-rv-top')).toContainText('1 of 5');
+      await expect(page.locator('.sv-top')).toContainText('5 forms to go');
       expect(errors).toEqual([]);
     });
 
@@ -318,7 +401,7 @@ test.describe('Verb progress is safe', () => {
     await page.goto('/flashcards/verbs/');
     await expect(page.getByRole('heading', { name: '1 verb form due today' })).toBeVisible();
     await page.goto('/flashcards/verbs/review/');
-    await expect(page.locator('.fc-rv-top')).toContainText('1 of 6'); // 1 due, 5 new
+    await expect(page.locator('.sv-top')).toContainText('6 forms to go'); // 1 due, 5 new
   });
 
   test('storage that throws on every use: the home says so, Start at still opens the right set', async ({ page }) => {
@@ -327,18 +410,20 @@ test.describe('Verb progress is safe', () => {
     await expect(page.locator('#today')).toContainText('will not stay');
     await page.getByLabel('Start at').selectOption('3');
     await page.getByRole('button', { name: 'Start', exact: true }).click();
-    await expect(page.locator('.fc-kind')).toHaveText('Verbs · Set 3');
+    expect(await formOn(page)).toBe(arOf(sets[2][0]));
   });
 
   test('saving that stops working halfway: the review says so and goes on', async ({ page }) => {
     await page.goto('/flashcards/verbs/review/');
-    await page.locator('.fc-opt').first().click();
+    await pastMeets(page);
+    await option(page, cards.get(sets[0][0])!.en).click();
     await page.getByRole('button', { name: /Next card/ }).click();
     await page.evaluate(() => { Storage.prototype.setItem = () => { throw new DOMException('full', 'QuotaExceededError'); }; });
-    await page.locator('.fc-opt').first().click();
+    await option(page, cards.get(sets[0][1])!.en).click();
     await expect(page.locator('.fc-status')).toContainText('will not stay');
     await page.getByRole('button', { name: /Next card/ }).click();
-    await expect(page.locator('.fc-rv-top')).toContainText('3 of 5');
+    await expect(page.locator('.fc-status')).toContainText('will not stay');
+    await expect(page.locator('.sv-top')).toContainText('3 forms to go');
     expect(Object.keys((await saved(page)).cards)).toHaveLength(1);
   });
 
@@ -346,8 +431,8 @@ test.describe('Verb progress is safe', () => {
     await seed(page, KEY, verbs({ ...known(200), [sets[0][0]]: { box: 1, due: 1, seen: 1 }, [sets[4][0]]: { box: 1, due: 1, seen: 1 } }));
     await page.route('**/verbs/set-5.json', r => r.abort());
     await page.goto('/flashcards/verbs/review/');
-    await expect(page.locator('.fc-rv-top')).toContainText('1 of 1');
-    await page.locator('.fc-opt').first().click();
+    await expect(page.locator('.sv-top')).toContainText('1 form to go');
+    await option(page, cards.get(sets[0][0])!.en).click();
     await page.getByRole('button', { name: /Next card/ }).click();
     await expect(page.locator('.fc-done')).toContainText('1 verb form did not load');
     expect((await saved(page)).cards[sets[4][0]].box).toBe(1);

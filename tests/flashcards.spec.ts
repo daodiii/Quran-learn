@@ -12,6 +12,11 @@ const seed = (page: Page, state: unknown) =>
 const block = (page: Page) =>
   page.addInitScript(() => { Storage.prototype.setItem = () => { throw new DOMException('blocked', 'SecurityError'); }; });
 const saved = (page: Page) => page.evaluate(k => JSON.parse(localStorage.getItem(k) ?? 'null'), KEY);
+/** New words are shown first, five at a time: goes past them to the next question. */
+const pastMeets = async (page: Page) => {
+  await page.locator('.fc-face, .fc-done').first().waitFor();
+  while (await page.locator('.fc-face.meet').count()) await page.locator('#bar button').click();
+};
 
 test.describe('Flashcards home', () => {
   test('a first visit offers Set 1 and states the share of all 1,000 words', async ({ page }) => {
@@ -103,31 +108,99 @@ for (let n = 1; n <= sets.length; n++) for (const c of JSON.parse(readFileSync(`
 const gloss = (k: string) => cardData.get(k)!.gloss;
 
 test.describe('Flashcards review', () => {
-  test('a first review starts with 4-choice cards from Set 1; the right pick turns the card', async ({ page }) => {
+  test('the study view has no site menu: a way back, the card and one bar', async ({ page }) => {
     await page.goto('/flashcards/review/');
-    await expect(page.locator('.fc-rv-top')).toContainText('1 of 10');
-    const front = page.locator('.fc-face.front');
-    await expect(front.locator('.fc-word')).toHaveText(cardData.get(sets[0][0])!.ar);
-    await expect(front.locator('.fc-word')).toHaveAttribute('lang', 'ar');
-    await expect(front.locator('.fc-word')).toHaveAttribute('dir', 'rtl');
-    await expect(page.locator('.fc-opt')).toHaveCount(4);
-    await page.locator('.fc-opt', { hasText: gloss(sets[0][0]) }).click();
-    await expect(page.locator('.fc-opt.right')).toContainText('Correct');
-    await expect(page.locator('.fc-card')).toHaveClass(/flipped/);
-    await expect(page.locator('.fc-face.back .fc-det-m')).toHaveText(gloss(sets[0][0]));
-    await expect(page.locator('.fc-face.back .ayah-play')).toHaveAttribute('data-audio-src', /everyayah\.com/);
-    const s = await saved(page);
-    expect(s.cards[sets[0][0]].box).toBe(2);
-    await page.getByRole('button', { name: /Next card/ }).click();
-    await expect(page.locator('.fc-rv-top')).toContainText('2 of 10');
+    await expect(page.locator('.fc-face')).toBeVisible();
+    await expect(page.locator('header, footer, #cookie-banner')).toHaveCount(0);
+    await expect(page.locator('.sv-top a')).toHaveAttribute('href', '/flashcards/');
+    await expect(page.locator('#bar button')).toHaveCount(1);
   });
 
-  test('a wrong pick shows the right answer and sends the word to box 1', async ({ page }) => {
+  test('a first review shows five new words, each with its meaning and its verse, before it asks', async ({ page }) => {
     await page.goto('/flashcards/review/');
-    await page.locator('.fc-opt').filter({ hasNotText: gloss(sets[0][0]) }).first().click();
-    await expect(page.locator('.fc-opt.wrong')).toContainText('Your pick');
-    await expect(page.locator('.fc-opt.right')).toContainText(gloss(sets[0][0]));
+    await expect(page.locator('.sv-top')).toContainText('10 words to go');
+    const meet = page.locator('.fc-face.meet');
+    for (let i = 0; i < 5; i++) {
+      const c = cardData.get(sets[0][i])!;
+      await expect(meet.locator('.fc-kind')).toHaveText(`New word · ${i + 1} of 5`);
+      await expect(meet.locator('.fc-word')).toHaveText(c.ar);
+      await expect(meet.locator('.fc-word')).toHaveAttribute('lang', 'ar');
+      await expect(meet.locator('.fc-word')).toHaveAttribute('dir', 'rtl');
+      await expect(meet.locator('.fc-det-m')).toHaveText(c.gloss);
+      await expect(meet.locator('.ayah-play')).toHaveAttribute('data-audio-src', /everyayah\.com/);
+      await expect(page.locator('.fc-opt')).toHaveCount(0);
+      await page.getByRole('button', { name: i < 4 ? /Next word/ : /Start the questions/ }).click();
+    }
+    expect(await saved(page)).toBeNull(); // meeting a word is not an answer
+    await expect(page.locator('.fc-face.front .fc-word')).toHaveText(cardData.get(sets[0][0])!.ar);
+    await expect(page.locator('.sv-top')).toContainText('10 words to go');
+  });
+
+  test('the right pick turns the card: the back takes the place of the answers, with the word beside its meaning', async ({ page }) => {
+    await page.goto('/flashcards/review/');
+    await pastMeets(page);
+    await expect(page.locator('.fc-kind')).toHaveText('Pick the meaning');
+    await expect(page.locator('.fc-opt')).toHaveCount(4);
+    await page.locator('.fc-opt', { hasText: gloss(sets[0][0]) }).click();
+    await expect(page.locator('.fc-res')).toHaveText('Correct');
+    await expect(page.locator('.fc-opt')).toHaveCount(0);
+    const back = page.locator('.fc-face.back');
+    await expect(back.locator('.fc-det-m')).toHaveText(gloss(sets[0][0]));
+    await expect(back.locator('.fc-vtop .ar')).toHaveText(cardData.get(sets[0][0])!.ar);
+    await expect(back.locator('.ayah-play')).toHaveAttribute('data-audio-src', /everyayah\.com/);
+    expect((await saved(page)).cards[sets[0][0]].box).toBe(2);
+    await expect(page.locator('.sv-top')).toContainText('9 words to go');
+    await page.getByRole('button', { name: /Next card/ }).click();
+    await expect(page.locator('.fc-face.front .fc-word')).toHaveText(cardData.get(sets[0][1])!.ar);
+  });
+
+  test('a wrong pick shows the right answer, sends the word to box 1 and says it comes back', async ({ page }) => {
+    await page.goto('/flashcards/review/');
+    await pastMeets(page);
+    const wrong = (await page.locator('.fc-ot').allTextContents()).find(t => t !== gloss(sets[0][0]))!;
+    await page.locator('.fc-opt', { hasText: wrong }).click();
+    await expect(page.locator('.fc-res')).toHaveText(`Not quite. You picked “${wrong}”.`);
+    await expect(page.locator('.fc-face.back .fc-det-m')).toHaveText(gloss(sets[0][0]));
+    await expect(page.locator('#bar')).toContainText('This word comes back in a moment.');
+    await expect(page.locator('#say')).toHaveText(`Not quite. It means ${gloss(sets[0][0])}. This word comes back in a moment.`);
     expect((await saved(page)).cards[sets[0][0]].box).toBe(1);
+    await expect(page.locator('.sv-top')).toContainText('10 words to go'); // not done until it is right once
+  });
+
+  test('a missed word comes back in the same sitting, its answers in a new order, until it is right once', async ({ page }) => {
+    const now = Date.now(), [a, b] = sets[0];
+    const cards = Object.fromEntries(sets.flat().map(k => [k, { box: 5, due: now + 9e8, seen: 1 }]));
+    cards[a] = { box: 2, due: now - 2000, seen: 1 }; cards[b] = { box: 2, due: now - 1000, seen: 1 };
+    await seed(page, { v: 1, startedAt: now, myWords: {}, cards });
+    await page.goto('/flashcards/review/');
+    await expect(page.locator('.sv-top')).toContainText('2 words to go');
+    const word = page.locator('.fc-face.front .fc-word');
+    await expect(word).toHaveText(cardData.get(a)!.ar);
+    const first = await page.locator('.fc-ot').allTextContents();
+    await page.locator('.fc-opt', { hasText: first.find(t => t !== gloss(a))! }).click();
+    await page.getByRole('button', { name: /Next card/ }).click();
+    await expect(word).toHaveText(cardData.get(b)!.ar);
+    await page.locator('.fc-opt', { hasText: gloss(b) }).click();
+    await expect(page.locator('.sv-top')).toContainText('1 word to go');
+    await page.getByRole('button', { name: /Next card/ }).click();
+
+    await expect(word).toHaveText(cardData.get(a)!.ar);
+    await expect(page.locator('.fc-kind')).toHaveText('Again · pick the meaning');
+    const second = await page.locator('.fc-ot').allTextContents();
+    expect([...second].sort()).toEqual([...first].sort());
+    expect(second.indexOf(gloss(a))).not.toBe(first.indexOf(gloss(a)));
+    await page.locator('.fc-opt', { hasText: gloss(a) }).click();
+    const s = await saved(page);
+    expect(s.cards[a].box).toBe(2); // missed, then right: due tomorrow
+    expect(s.cards[a].due).toBeGreaterThan(now + 23 * 3_600_000);
+    expect(s.cards[b].box).toBe(3);
+    await page.getByRole('button', { name: /Next card/ }).click();
+
+    const done = page.locator('.fc-done');
+    await expect(done).toContainText('You went over 2 words. 1 moved up. 1 needed a second try and was right in the end.');
+    await expect(done.getByRole('heading', { name: 'The one that needed a second try' })).toBeVisible();
+    await expect(done.locator('.sv-list li')).toHaveText([new RegExp(gloss(a).replace(/[.*+?^${}()|[\]\\]/g, '\\$&'))]);
+    await expect(done.locator('.sv-list .ar')).toHaveText(cardData.get(a)!.ar);
   });
 
   test('flip cards (box 3, and box 6 while there is no word audio): turn over, then judge', async ({ page }) => {
@@ -136,31 +209,42 @@ test.describe('Flashcards review', () => {
       [sets[0][0]]: { box: 3, due: now - 2000, seen: 1 }, [sets[0][1]]: { box: 6, due: now - 1000, seen: 1 } } });
     await page.goto('/flashcards/review/');
     await expect(page.locator('.fc-kind')).toHaveText('Do you know it?');
+    await expect(page.locator('.fc-opt, .fc-judge')).toHaveCount(0);
     await page.getByRole('button', { name: /Turn over/ }).click();
+    await expect(page.locator('.fc-face.back .fc-vtop .ar')).toHaveText(cardData.get(sets[0][0])!.ar); // the word stays in sight
     await page.getByRole('button', { name: /I knew it/ }).click();
     await expect(page.locator('.fc-kind')).toHaveText('Do you know it?');
-    await page.getByRole('button', { name: /Turn over/ }).click();
+    await page.locator('.fc-face.front').click(); // a tap on the card turns it
+    await expect(page.locator('.fc-face.back .fc-det-m')).toHaveText(gloss(sets[0][1]));
     await page.getByRole('button', { name: /Not yet/ }).click();
     const s = await saved(page);
     expect(s.cards[sets[0][0]].box).toBe(4);
     expect(s.cards[sets[0][1]].box).toBe(1);
   });
 
-  test('keyboard only: a number picks, Space moves on, Space turns over, K judges', async ({ page }) => {
+  test('keyboard only: Space turns over, K judges, Space goes past new words, a number picks, Space moves on', async ({ page }) => {
     const now = Date.now();
     await seed(page, { v: 1, startedAt: now, myWords: {}, cards: { [sets[1][0]]: { box: 3, due: now - 1000, seen: 1 } } });
     await page.goto('/flashcards/review/');
     await expect(page.locator('.fc-kind')).toHaveText('Do you know it?');
     await page.keyboard.press('Space');
-    await expect(page.locator('.fc-card')).toHaveClass(/flipped/);
+    await expect(page.locator('.fc-face.back')).toBeVisible();
     await page.keyboard.press('Space'); // a second Space must not answer
     expect((await saved(page)).cards[sets[1][0]].box).toBe(3);
     await page.keyboard.press('k');
+    for (let i = 1; i <= 5; i++) {
+      await expect(page.locator('.fc-kind')).toHaveText(`New word · ${i} of 5`);
+      await page.keyboard.press('Space');
+    }
     await expect(page.locator('.fc-kind')).toHaveText('Pick the meaning');
+    await page.keyboard.press('Space'); // one Space too many after the new words must not pick an answer
+    await page.keyboard.press('Enter');
+    await expect(page.locator('.fc-opt')).toHaveCount(4);
+    expect((await saved(page)).cards[sets[0][0]]).toBeUndefined();
     await page.keyboard.press('2');
-    await expect(page.locator('.fc-card')).toHaveClass(/flipped/);
+    await expect(page.locator('.fc-face.back')).toBeVisible();
     await page.keyboard.press('Space');
-    await expect(page.locator('.fc-rv-top')).toContainText('3 of');
+    await expect(page.locator('.fc-face.front .fc-word')).toHaveText(cardData.get(sets[0][1])!.ar);
     const s = await saved(page);
     expect(s.cards[sets[1][0]].box).toBe(4);
     expect(s.cards[sets[0][0]]).toBeTruthy();
@@ -168,13 +252,14 @@ test.describe('Flashcards review', () => {
 
   test('a reload mid-session keeps the answers given and the daily limit', async ({ page }) => {
     await page.goto('/flashcards/review/');
+    await pastMeets(page);
     for (const k of sets[0].slice(0, 2)) {
       await page.locator('.fc-opt', { hasText: gloss(k) }).click();
       await page.getByRole('button', { name: /Next card/ }).click();
     }
     await page.reload();
-    await expect(page.locator('.fc-rv-top')).toContainText('1 of 8');
-    await expect(page.locator('.fc-face.front .fc-word')).toHaveText(cardData.get(sets[0][2])!.ar);
+    await expect(page.locator('.sv-top')).toContainText('8 words to go');
+    await expect(page.locator('.fc-face.meet .fc-word')).toHaveText(cardData.get(sets[0][2])!.ar);
     expect(Object.keys((await saved(page)).cards)).toHaveLength(2);
   });
 
@@ -195,26 +280,30 @@ test.describe('Flashcards review', () => {
     cards[sets[0][0]] = { box: 4, due: now - 1000, seen: 1 };
     await seed(page, { v: 1, startedAt: now, myWords: {}, cards });
     await page.goto('/flashcards/review/');
-    await expect(page.locator('.fc-rv-top')).toContainText('1 of 1');
+    await expect(page.locator('.sv-top')).toContainText('1 word to go');
     await page.getByRole('button', { name: /Turn over/ }).click();
     await page.getByRole('button', { name: /I knew it/ }).click();
     await expect(page.getByRole('heading', { name: 'Done for today' })).toBeFocused();
     await expect(page.locator('.fc-done')).toContainText('You went over 1 word. 1 moved up.');
     await expect(page.locator('.fc-done')).toContainText('89.2%');
+    await expect(page.locator('#bar')).toBeHidden();
+    await expect(page.getByRole('link', { name: 'Back to Flashcards' })).toHaveAttribute('href', '/flashcards/');
   });
 
   test('blocked storage: the review still works and says progress will not stay', async ({ page }) => {
     await block(page);
     await page.goto('/flashcards/review/');
     await expect(page.locator('.fc-status')).toContainText('will not stay');
+    await pastMeets(page);
     await page.locator('.fc-opt', { hasText: gloss(sets[0][0]) }).click();
-    await expect(page.locator('.fc-opt.right')).toBeVisible();
+    await expect(page.locator('.fc-res')).toHaveText('Correct');
+    await expect(page.locator('.fc-status')).toContainText('will not stay');
   });
 
   test('Start at Set 5 with storage blocked still starts at Set 5', async ({ page }) => {
     await block(page);
     await page.goto('/flashcards/review/?start=5');
-    await expect(page.locator('.fc-face.front .fc-word')).toHaveText(cardData.get(sets[4][0])!.ar);
+    await expect(page.locator('.fc-word')).toHaveText(cardData.get(sets[4][0])!.ar);
   });
 });
 
@@ -229,9 +318,10 @@ test.describe('Flashcards set pages', () => {
     await expect(page.locator('meta[name="description"]')).toHaveAttribute('content', /Set 5/);
     await page.getByRole('link', { name: 'Start this set' }).click();
     await expect(page).toHaveURL(/\/flashcards\/review\/\?set=5$/);
-    await expect(page.locator('.fc-face.front .fc-word')).toHaveText(cardData.get(sets[4][0])!.ar);
-    await expect(page.locator('.fc-rv-top a')).toHaveText(/Set 5/);
-    await expect(page.locator('.fc-rv-top')).toContainText('1 of 20');
+    await expect(page.locator('.fc-word')).toHaveText(cardData.get(sets[4][0])!.ar);
+    await expect(page.locator('.sv-top a')).toHaveText(/Set 5/);
+    await expect(page.locator('.sv-top a')).toHaveAttribute('href', '/flashcards/set-5/');
+    await expect(page.locator('.sv-top')).toContainText('20 words to go');
   });
 
   test('the home page links to each set page', async ({ page }) => {
@@ -274,8 +364,9 @@ test.describe('My words from the finder', () => {
     await page.goto('/flashcards/');
     await page.getByRole('link', { name: 'Go over My words' }).click();
     await expect(page.locator('.fc-face.front .fc-word')).toHaveText('قَلَم');
+    await expect(page.locator('.sv-top a')).toHaveText('Flashcards: My words');
     await page.locator('.fc-opt', { hasText: layer['قَلَم|N'].easy.split(': ')[0] }).click();
-    await expect(page.locator('.fc-opt.right')).toBeVisible();
+    await expect(page.locator('.fc-res')).toHaveText('Correct');
     await expect(page.locator('.fc-face.back')).toContainText('See it in the word finder');
     expect((await saved(page)).myWords['قَلَم|N'].box).toBe(2);
   });
@@ -323,17 +414,36 @@ test.describe('Flashcards accessibility (axe, WCAG 2.1 AA, page content)', () =>
   test('set page', async ({ page }) => { await page.goto('/flashcards/set-1/'); expect(await scan(page)).toEqual([]); });
   test('review: choice card, before and after picking', async ({ page }) => {
     await page.goto('/flashcards/review/');
+    await expect(page.locator('.fc-face.meet')).toBeVisible();
+    expect(await scan(page)).toEqual([]); // a new word
+    await pastMeets(page);
     await expect(page.locator('.fc-opt')).toHaveCount(4);
     expect(await scan(page)).toEqual([]);
-    await page.locator('.fc-opt').first().click();
-    await expect(page.locator('.fc-card')).toHaveClass(/flipped/);
+    await page.locator('.fc-opt').nth(1).click(); // a wrong pick: the result and the line that it comes back
+    await expect(page.locator('.fc-face.back')).toBeVisible();
+    await page.waitForTimeout(400); // the turn
+    expect(await scan(page)).toEqual([]);
+  });
+  test('review: the end of a sitting', async ({ page }) => {
+    const now = Date.now();
+    await seed(page, { v: 1, startedAt: now, myWords: {}, cards: { ...Object.fromEntries(sets[0].map(k => [k, { box: 5, due: now + 9e8, seen: 1 }])),
+      [sets[0][0]]: { box: 2, due: now - 1000, seen: 1 }, [sets[1][0]]: { box: 2, due: now + 2 * 86_400_000, seen: 1 } } });
+    await page.goto('/flashcards/review/?set=1');
+    await page.locator('.fc-opt').filter({ hasNotText: gloss(sets[0][0]) }).first().click();
+    await page.getByRole('button', { name: /Next card/ }).click();
+    await page.locator('.fc-opt', { hasText: gloss(sets[0][0]) }).click();
+    await page.getByRole('button', { name: /Next card/ }).click();
+    await expect(page.locator('.fc-done .sv-list li')).toHaveCount(1);
+    await expect(page.locator('.fc-week li')).toHaveCount(7);
     expect(await scan(page)).toEqual([]);
   });
   test('review: flip card back', async ({ page }) => {
     const now = Date.now();
     await seed(page, { v: 1, startedAt: now, myWords: {}, cards: { [sets[0][0]]: { box: 3, due: now - 1000, seen: 1 } } });
     await page.goto('/flashcards/review/');
+    expect(await scan(page)).toEqual([]);
     await page.getByRole('button', { name: /Turn over/ }).click();
+    await page.waitForTimeout(400); // the turn
     expect(await scan(page)).toEqual([]);
   });
 });
@@ -344,7 +454,10 @@ test('with storage blocked by the browser, the home page and review still work',
   await page.locator('#tab-2').click();
   await expect(page.getByRole('heading', { name: 'Sets 6 to 10' })).toBeVisible();
   await page.goto('/flashcards/review/');
-  await expect(page.locator('.fc-face.front .fc-word')).toHaveText(cardData.get(sets[0][0])!.ar);
+  await expect(page.locator('.fc-word')).toHaveText(cardData.get(sets[0][0])!.ar);
+  await pastMeets(page);
+  await page.locator('.fc-opt', { hasText: gloss(sets[0][0]) }).click();
+  await expect(page.locator('.fc-res')).toHaveText('Correct');
 });
 
 test.describe('Meanings under the example ayah', () => {
@@ -375,19 +488,23 @@ test.describe('Meanings under the example ayah', () => {
 test.describe('Review fixes', () => {
   test('after picking, Enter on a link on the back does not skip the card', async ({ page }) => {
     await page.goto('/flashcards/review/');
+    await pastMeets(page);
     await page.locator('.fc-opt').first().click();
     const link = page.locator('.fc-face.back a').first();
     await link.focus();
-    const word = await page.locator('.fc-face.front .fc-word').textContent();
     await page.evaluate(() => document.activeElement!.addEventListener('click', e => e.preventDefault(), { once: true }));
     await page.keyboard.press('Enter');
-    await expect(page.locator('.fc-face.front .fc-word')).toHaveText(word!);
+    await page.keyboard.press('Space'); // nor does Space on a link
+    await expect(page.locator('.fc-face.back .fc-vtop .ar')).toHaveText(cardData.get(sets[0][0])!.ar);
+    await expect(page.locator('.fc-opt')).toHaveCount(0);
   });
 
   test('an answer in one tab keeps what another tab saved', async ({ page, context }) => {
     await page.goto('/flashcards/review/?set=1');
+    await pastMeets(page);
     const other = await context.newPage();
     await other.goto('/flashcards/review/?set=2');
+    await pastMeets(other);
     await other.locator('.fc-opt').first().click();
     await page.locator('.fc-opt').first().click();
     const s = await saved(page);
@@ -408,6 +525,7 @@ test('a first review loads only the sets it needs', async ({ page }) => {
   const asked: string[] = [];
   page.on('request', r => { const m = r.url().match(/\/flashcards\/(set-\d+)\.json/); if (m) asked.push(m[1]); });
   await page.goto('/flashcards/review/');
+  await pastMeets(page);
   await expect(page.locator('.fc-opt')).toHaveCount(4);
   expect(asked.sort()).toEqual(['set-1', 'set-2', 'set-3']);
 });
@@ -423,8 +541,9 @@ test('a word from a late set can be reviewed', async ({ page }) => {
 test('one word from a late set does not bring late-set choices into Set 1', async ({ page }) => {
   const now = Date.now(), asked: string[] = [];
   page.on('request', r => { const m = r.url().match(/\/flashcards\/(set-\d+)\.json/); if (m) asked.push(m[1]); });
-  await seed(page, { v: 1, startedAt: now, cards: { [sets[46][0]]: { box: 1, due: now + 86_400_000 } }, myWords: {} });
+  await seed(page, { v: 1, startedAt: now, cards: { [sets[46][0]]: { box: 2, due: now + 86_400_000 } }, myWords: {} });
   await page.goto('/flashcards/review/');
+  await pastMeets(page);
   await expect(page.locator('.fc-opt')).toHaveCount(4);
   expect(asked.sort()).toEqual(['set-1', 'set-2', 'set-3']);
 });
@@ -434,9 +553,11 @@ test('one set file that does not load does not stop the review', async ({ page }
   await page.route('**/data/flashcards/set-42.json', r => r.abort());
   await seed(page, { v: 1, startedAt: now, cards: { [sets[41][0]]: { box: 1, due: now - 1000, seen: 1 } }, myWords: {} });
   await page.goto('/flashcards/review/');
+  await pastMeets(page);
   await expect(page.locator('.fc-opt')).toHaveCount(4);
   await page.goto('/flashcards/review/?set=42');
   await expect(page.getByRole('alert')).toContainText('did not load');
+  await expect(page.locator('.sv-top a')).toHaveAttribute('href', '/flashcards/set-42/'); // still a way back
 });
 
 test('Alt+Left on a stage tab is left to the browser', async ({ page }) => {
@@ -460,6 +581,7 @@ test('if the finder meanings fail to load, set cards still run', async ({ page }
 test('on a phone the cookie notice does not cover the review answers', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('/flashcards/review/');
+  await pastMeets(page);
   await expect(page.locator('.fc-opt')).toHaveCount(4);
   await page.waitForTimeout(1200); // the notice fades in about 450 ms after load
   const notice = page.locator('#cookie-banner');

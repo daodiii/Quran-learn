@@ -421,7 +421,7 @@ Changes 1 to 5 of `docs/research/flashcards-review-2026-12-28/report.md`, as dra
 
 Not changed: the sets, the seven boxes and their waits, the saved progress (same keys, same fields), My words, the finder.
 
-- [ ] **F1: A missed word stays due, and what is ahead**
+- [x] **F1: A missed word stays due, and what is ahead**
   - A word in box 1 is due at once, so a missed word is still in today's review after a reload. One rule (`isDue`) for the review, both home
     pages and the line on the site's home page. New counts made from the saved `box`, `due` and `seen` only: the week ahead, words being learned,
     words answered today.
@@ -429,7 +429,7 @@ Not changed: the sets, the seven boxes and their waits, the saved progress (same
   - Verify: `npx tsx --test src/lib/flashcards-schedule.test.ts src/lib/flashcards-store.test.ts src/lib/flashcards-verb-store.test.ts`
   - Files: `src/lib/flashcards-schedule.ts`, its test, `src/lib/flashcards-verb-store.ts`, `src/scripts/home.ts`. Size: S
 
-- [ ] **F2: The order of a sitting**
+- [x] **F2: The order of a sitting**
   - A pure module: words from before first, then new words five at a time (meet five, then five questions). A missed word comes back three
     questions later, until it is right once. It gives the count of words to go and the numbers for the end screen. The four answers come in a new
     order on each try, and the right one never stays in its place.
@@ -438,7 +438,7 @@ Not changed: the sets, the seven boxes and their waits, the saved progress (same
   - Verify: `npx tsx --test src/lib/flashcards-sitting.test.ts`
   - Files: `src/lib/flashcards-sitting.ts`, its test, `package.json` (`test:site`). Size: M
 
-- [ ] **F3: The study view** (words, My words and verbs share it)
+- [x] **F3: The study view** (words, My words and verbs share it)
   - The review pages have no site menu: a way back, "N words to go", the card, and one bar for Next word, Turn over, Not yet, I knew it and
     Next card (fixed to the bottom on a phone). A new word is shown first (Meet 1); a verb form shows "How it is built" first. After a pick the
     back takes the place of the four answers. A tap on a turn-over card turns it. On the back the Arabic stays beside the meaning. "Other forms
@@ -450,7 +450,7 @@ Not changed: the sets, the seven boxes and their waits, the saved progress (same
   - Files: `src/scripts/flashcards-review-shell.ts`, `flashcards-review.ts`, `flashcards-verb-review.ts`, the two `review.astro` pages,
     `src/styles/flashcards.css`, the two spec files. Depends on: F1, F2. Size: L
 
-- [ ] **F4: The end of a sitting**
+- [x] **F4: The end of a sitting**
   - How many words, from before and new; how many moved up; the words that needed a second try; what comes next (seven days); known and being
     learned, and what "known" means; one lesson that uses today's words. From a set page the second button stays "Back to Set N".
   - Acceptance: the numbers in the first line add up. The messages for nothing due and for a file that did not load are still there.

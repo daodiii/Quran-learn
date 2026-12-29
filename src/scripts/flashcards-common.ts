@@ -2,7 +2,7 @@
 // Small helpers the flashcard pages share: building elements, the set data each page embeds, and per-set
 // progress. The pages embed src/data/flashcards/sets.json as <script type="application/json" id="fc-sets">.
 
-import { KNOWN_BOX, dayStart, type Cards } from '../lib/flashcards-schedule';
+import { KNOWN_BOX, dayStart, weekAhead, type Cards } from '../lib/flashcards-schedule';
 
 export type Kid = Node | string | null | undefined | false;
 export function h(tag: string, attrs: Record<string, string> = {}, ...kids: Kid[]): HTMLElement {
@@ -13,6 +13,14 @@ export function h(tag: string, attrs: Record<string, string> = {}, ...kids: Kid[
 }
 export const ar = (text: string, extra = ''): HTMLElement =>
   h('span', { class: `ar ${extra}`.trim(), lang: 'ar', dir: 'rtl' }, text);
+
+export const icon = {
+  back: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+  play: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z" fill="currentColor"/></svg>',
+  tick: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+  cross: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg>',
+};
+export const svg = (s: string) => { const t = document.createElement('template'); t.innerHTML = s; return t.content.firstChild as Node; };
 
 export interface SetsData { total: number; setSize: number; sets: { n: number; share: number; words: { k: string; count: number }[] }[] }
 export function setsData(): { data: SetsData; sets: string[][]; counts: Record<string, number>; setKeys: Set<string> } {
@@ -45,3 +53,18 @@ export function whenText(due: number, now: number): string {
   return days === 1 ? 'tomorrow' : `in ${days} days`;
 }
 export const NO_SAVE = 'Your browser did not let us save. You can still review, but your progress will not stay after you leave.';
+
+/**
+ * The next seven days: how many words come back on each, today first. A day with nothing shows a tick for today and a
+ * grey 0 for a later day. `what` is "Words" or "Forms"; `id` keeps the heading's id apart when a page has two.
+ */
+export function weekSection(cards: Cards, now: number, opts: { title: string; what: string; id?: string }): HTMLElement {
+  const days = weekAhead(cards, now), id = opts.id ?? 'week-h';
+  const name = (i: number) => i === 0 ? 'Today' : new Date(dayStart(now) + i * 86_400_000 + 43_200_000).toLocaleDateString('en-US', { weekday: 'short' });
+  return h('section', { class: 'fc-week', 'aria-labelledby': id },
+    h('h2', { id }, opts.title),
+    h('p', {}, `${opts.what} that come back for review each day. New ${opts.what.toLowerCase()} come after them.`),
+    h('ol', {}, ...days.map((n, i) => h('li', { class: [i ? '' : 'today', n ? '' : i ? 'none' : 'ok'].filter(Boolean).join(' ') },
+      h('small', {}, name(i)),
+      n || i ? h('b', {}, String(n)) : h('b', {}, svg(icon.tick), h('span', { class: 'vh' }, 'nothing left'))))));
+}

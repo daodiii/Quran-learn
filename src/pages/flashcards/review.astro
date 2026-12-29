@@ -1,12 +1,12 @@
 ---
 /**
- * /flashcards/review/: one card at a time, design B (a card that turns over). Today's review by default;
+ * /flashcards/review/: the study view, one card at a time (docs/redesign/mockups/flashcards/flow.html). No site menu
+ * here: a way back, the card, and one bar for the next step. Today's review by default;
  * ?set=<n> limits it to one set (the set pages link here); ?start=<n> comes from "Start at Set N" on the home
  * page. The script (flashcards-review.ts) loads public/data/flashcards/set-<n>.json and saves after every answer.
  */
 import { getCollection } from 'astro:content';
 import { metaTitle, metaDescription } from '../../lib/seo';
-import SiteNav from '../../components/SiteNav.astro';
 import '../../styles/fonts.css';
 import '../../styles/learn.css';
 import '../../styles/flashcards.css';
@@ -43,13 +43,13 @@ const canonicalURL = new URL('/flashcards/review/', Astro.site);
   <link rel="preload" href="/fonts/geist-400.woff2" as="font" type="font/woff2" crossorigin />
 </head>
 <body>
-<a href="#main-content" class="skip">Skip to main content</a>
-<SiteNav current="flashcards" />
-<main id="main-content" class="wrap fc">
-  <div class="fc-rv" id="review" aria-live="off">
+<main id="main-content" class="wrap fc study">
+  <div class="sv" id="review" aria-live="off">
+    <div class="sv-top"><a href="/flashcards/"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>Flashcards</a></div>
     <p class="fc-status" id="loading">Loading your cards…</p>
     <noscript><p>Flashcards need JavaScript. The <a href="/resources/200-most-used-words/">200 most used words</a> page works without it.</p></noscript>
   </div>
+  <div class="sv-bar" id="bar" hidden><div></div></div>
   <p class="vh" id="say" role="status" aria-live="polite"></p>
 </main>
 <script type="application/json" id="fc-sets" set:html={JSON.stringify(setsFile).replace(/</g, '\\u003c')} />

@@ -1,21 +1,19 @@
 // src/scripts/flashcards-review-shell.ts
-// What the word review and the verb review share: today's queue, the card that turns over, the keys, judging, focus, the
-// progress bar and saving after every answer. A deck gives it the front, the back, the choices and the last screen.
-// Keys: 1–4 pick, Space turns over or moves on, J or ← "Not yet", K or → "I knew it".
+// The study view that the word review and the verb review share (docs/redesign/mockups/flashcards/flow.html): a way back,
+// how many words are left, one card, and one bar at the bottom for the next step. The order of a sitting (new words are
+// met first, a missed word comes back) is in src/lib/flashcards-sitting.ts; a deck gives the faces and the last screen.
+// Keys: Space moves on or turns the card, 1–4 pick, J or ← "Not yet", K or → "I knew it".
 
 import { ayahAudioUrl, parseAyahRef } from '../lib/ayah-ref';
-import { h, ar, canSave, NO_SAVE, type Kid } from './flashcards-common';
+import { start, next, current, toGo, tally, type Step, type Tally } from '../lib/flashcards-sitting';
+import { h, ar, icon, svg, canSave, plural, NO_SAVE, type Kid } from './flashcards-common';
+
+export { icon, svg };
+export type { Tally };
 
 export const root = document.getElementById('review')!;
+const bar = document.getElementById('bar')!;
 export const say = (text: string) => { const s = document.getElementById('say')!; s.textContent = ''; s.textContent = text; };
-
-export const icon = {
-  back: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
-  play: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z" fill="currentColor"/></svg>',
-  tick: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>',
-  cross: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg>',
-};
-export const svg = (s: string) => { const t = document.createElement('template'); t.innerHTML = s; return t.content.firstChild as Node; };
 
 /** The same card gives the same choices all day, and other ones tomorrow. */
 export const seedOf = (k: string) => [...`${k}|${new Date().toDateString()}`].reduce((a, ch) => (Math.imul(a, 31) + ch.charCodeAt(0)) | 0, 7);
@@ -23,7 +21,7 @@ export const seedOf = (k: string) => [...`${k}|${new Date().toDateString()}`].re
 /** Progress in memory and on the device. When the browser will not save, the review goes on and says so once. */
 export function keeper<S>(store: { read(): S; write(s: S): boolean }) {
   let state = store.read(), failed = !canSave();
-  const notice = () => root.prepend(h('p', { class: 'fc-status', role: 'status' }, NO_SAVE));
+  const notice = () => { if (!root.querySelector('.fc-status')) root.prepend(h('p', { class: 'fc-status', role: 'status' }, NO_SAVE)); };
   return {
     get state() { return state; },
     get failed() { return failed; },
@@ -72,10 +70,26 @@ export function facts(c: { root: string | null; lessons: string[] }, countLabel:
   }
   return dl;
 }
+/** The lesson that most of these cards name (the first one named when several tie), as a link. */
+export function lessonLink(lessons: string[][]): HTMLElement | null {
+  const n = new Map<string, number>();
+  for (const l of lessons.flat()) if (lessonTitles[l]) n.set(l, (n.get(l) ?? 0) + 1);
+  const best = [...n].reduce<[string, number] | null>((m, e) => (!m || e[1] > m[1] ? e : m), null);
+  return best && h('a', { href: `/learn/${best[0]}/` }, lessonTitles[best[0]]);
+}
+
+/** "You went over 24 words: 14 from before and 10 new. 21 moved up. 3 needed a second try and were right in the end." */
+export function wentOver(t: Tally, one: string, many = `${one}s`): string {
+  const head = t.fresh && t.before ? `You went over ${plural(t.words, one, many)}: ${t.before} from before and ${t.fresh} new.`
+    : `You went over ${t.fresh ? plural(t.words, `new ${one}`, `new ${many}`) : plural(t.words, one, many)}.`;
+  const again = t.again.length;
+  return head + (t.up ? ` ${t.up} moved up.` : '') + (again ? ` ${again} needed a second try and ${again === 1 ? 'was' : 'were'} right in the end.` : '');
+}
+export const secondTryTitle = (n: number) => (n === 1 ? 'The one that needed a second try' : `The ${n} that needed a second try`);
 
 export interface Face {
   type: 'choice' | 'flip';
-  front: Kid[];
+  front: Kid[];                             // the label, the word, and for some cards its ayah or the question
   back: HTMLElement;
   means: string;                            // read out when the card turns: "Correct: he said."
   options: { text: string; right: boolean }[];   // choice cards only
@@ -83,130 +97,147 @@ export interface Face {
 export interface Deck {
   up: { href: string; text: string };       // the link back, above the card
   optionsLabel: string;
-  /** Long backs: after a pick the choices give way to the result on the back, and Next or the judging stays in reach below. */
-  longBack?: boolean;
-  face(k: string): Face;
-  box(k: string): number | undefined;       // undefined: never answered
+  noun: [one: string, many: string];        // "word", "words"
+  /** `attempt` is 0 the first time a card is asked in this sitting, 1 when a missed card comes back, and so on. */
+  face(k: string, attempt: number): Face;
+  /** A new word, shown before its question: the word, and what its back shows. */
+  meet(k: string): { word: Kid; back: HTMLElement; means: string };
   record(k: string, knew: boolean): void;
   notice(): void;
   done(tally: Tally): HTMLElement;
 }
-export interface Tally { seen: number; up: number; back: number; fresh: number }
 
-export function review(deck: Deck, queue: string[]) {
-  let i = 0;
-  const tally: Tally = { seen: 0, up: 0, back: 0, fresh: 0 };
+const face = (cls: string, ...kids: Kid[]) => h('div', { class: `fc-face ${cls}`, tabindex: '-1' }, ...kids);
+const button = (text: string, key: string, cls = 'fc-btn primary') => h('button', { type: 'button', class: cls }, `${text} `, h('kbd', {}, key));
+const upLink = (up: Deck['up']) => h('a', { href: up.href }, svg(icon.back), up.text);
+const setBar = (...kids: Kid[]) => { (bar.firstElementChild as HTMLElement).replaceChildren(...kids.filter((k): k is Node | string => !!k)); bar.hidden = !kids.length; };
+
+/** One sitting: `due` are words from before, `fresh` are new words (met five at a time before they are asked). */
+export function review(deck: Deck, due: string[], fresh: string[]) {
+  let s = start(due, fresh);
   let onKey: ((e: KeyboardEvent) => void) | null = null;
+  const [one, many] = deck.noun;
 
   function top(): HTMLElement {
-    const back = h('a', { href: deck.up.href }, svg(icon.back), deck.up.text);
-    const bar = h('div', { class: 'fc-prog', 'aria-hidden': 'true' }, h('i', { style: `--p:${(i / queue.length) * 100}%` }));
-    return h('div', {}, h('div', { class: 'fc-rv-top' }, back, h('span', {}, `${i + 1} of ${queue.length}`)), bar);
+    const done = s.words ? ((s.words - toGo(s)) / s.words) * 100 : 0;
+    return h('div', {},
+      h('div', { class: 'sv-top' }, upLink(deck.up), h('span', {}, `${plural(toGo(s), one, many)} to go`)),
+      h('div', { class: 'fc-prog', 'aria-hidden': 'true' }, h('i', { style: `--p:${done}%` })));
   }
-
-  function answer(k: string, knew: boolean) {
-    const box = deck.box(k), before = box ?? 0;
-    if (box === undefined) tally.fresh++;
-    deck.record(k, knew);
-    tally.seen++;
-    if (knew && deck.box(k)! > before) tally.up++;
-    if (!knew) tally.back++;
+  /** Draws one screen: the top row, the card, what is under it, and the bar. The page starts at its top. */
+  function draw(card: HTMLElement, under: Kid, barKids: Kid[]) {
+    root.replaceChildren(top(), card, ...(under ? [under] : []));
+    setBar(...barKids);
+    deck.notice();
+    scrollTo({ top: 0, behavior: 'instant' });
   }
-
-  function next() { i++; show(); }
+  const keys = (fn: (e: KeyboardEvent, onControl: boolean) => void) => {
+    onKey = (e) => {
+      if (e.altKey || e.ctrlKey || e.metaKey) return;
+      fn(e, !!(e.target as HTMLElement).closest('a,button,input,select,textarea,summary'));
+    };
+    document.addEventListener('keydown', onKey);
+  };
 
   function done() {
-    root.replaceChildren(deck.done(tally));
+    root.replaceChildren(deck.done(tally(s)));
+    setBar();
     deck.notice();
+    scrollTo({ top: 0, behavior: 'instant' });
     const title = root.querySelector('h1') as HTMLElement;
     title.setAttribute('tabindex', '-1');
     title.focus();
   }
 
-  function show() {
-    if (onKey) document.removeEventListener('keydown', onKey);
-    onKey = null;
-    if (i >= queue.length) return done();
-    const k = queue[i], face = deck.face(k);
-    const front = h('div', { class: 'fc-face front' });
-    const back = h('div', { class: 'fc-face back' }, face.back);
-    const card = h('div', { class: 'fc-card' }, front, back);
-    const under = h('div', { class: 'fc-under' });
-    const flip = () => {
-      card.classList.add('flipped');
-      if (deck.longBack) under.classList.add('fc-reach');
-      // The top of a long back may be above the screen after a tap on the last choice.
-      if (deck.longBack && root.getBoundingClientRect().top < 0) root.scrollIntoView({ block: 'start' });
+  function meet(step: Extract<Step, { kind: 'meet' }>) {
+    const m = deck.meet(step.k);
+    const go = button(step.n < step.of ? `Next ${one}` : 'Start the questions', 'Space');
+    go.addEventListener('click', () => { s = next(s); show(); });
+    draw(face('meet',
+      h('div', { class: 'sv-meet' },
+        h('div', { class: 'sv-front' }, h('span', { class: 'fc-kind new' }, `New ${one} · ${step.n} of ${step.of}`), m.word),
+        m.back)), null, [go]);
+    keys((e, onControl) => { if (!onControl && (e.key === ' ' || e.key === 'Enter')) { e.preventDefault(); go.click(); } });
+    say(`New ${one}, ${step.n} of ${step.of}. It means ${m.means}.`);
+    go.focus({ preventScroll: true });
+  }
+
+  function ask(step: Extract<Step, { kind: 'ask' }>) {
+    const k = step.k, f = deck.face(k, step.attempt);
+    const front = face(`front sv-ask${f.type === 'flip' ? ' turn' : ''}`, h('div', { class: 'sv-front' }, ...f.front));
+    /** The back takes the place of the front (and of the choices), and the count at the top is brought up to date. */
+    const turn = (first: Kid, barKids: Kid[]) => {
+      if (first) f.back.prepend(first);
+      const back = face('back', f.back);
+      back.setAttribute('aria-label', 'Back of the card');
+      draw(back, null, barKids);
+      return back;
     };
 
-    if (face.type === 'choice') {
-      front.append(h('div', { class: 'fc-front' }, ...face.front));
+    if (f.type === 'choice') {
       const group = h('div', { class: 'fc-opts', role: 'group', 'aria-label': deck.optionsLabel });
+      const nextBtn = button('Next card', 'Space');
+      nextBtn.addEventListener('click', show);
       let picked = false;
-      const nextBtn = h('button', { type: 'button', class: 'fc-btn primary', hidden: '' }, 'Next card ', h('kbd', {}, 'Space'));
-      nextBtn.addEventListener('click', next);
       const pick = (n: number) => {
-        if (picked) return;
+        if (picked || !f.options[n]) return;
         picked = true;
-        const right = face.options[n].right;
-        if (deck.longBack) {
-          group.remove();
-          face.back.prepend(right
-            ? h('p', { class: 'fc-res ok' }, svg(icon.tick), 'Correct')
-            : h('p', { class: 'fc-res no' }, svg(icon.cross), `Not quite. You picked “${face.options[n].text}”.`));
-        } else [...group.children].forEach((b, j) => {
-          const el = b as HTMLElement;
-          el.setAttribute('aria-disabled', 'true');
-          if (face.options[j].right) { el.classList.add('right'); el.append(h('span', { class: 'fc-otag' }, svg(icon.tick), 'Correct')); }
-          else if (j === n) { el.classList.add('wrong'); el.append(h('span', { class: 'fc-otag' }, svg(icon.cross), 'Your pick')); }
-          else el.classList.add('dim');
-        });
-        answer(k, right);
-        say(right ? `Correct: ${face.means}.` : `Not quite. It means ${face.means}.`);
-        flip();
-        nextBtn.hidden = false;
-        nextBtn.focus({ preventScroll: !!deck.longBack });
+        const right = f.options[n].right;
+        deck.record(k, right);
+        s = next(s, right);
+        turn(right
+          ? h('p', { class: 'fc-res ok' }, svg(icon.tick), 'Correct')
+          : h('p', { class: 'fc-res no' }, svg(icon.cross), `Not quite. You picked “${f.options[n].text}”.`),
+        [right ? null : h('p', { class: 'sv-hint' }, `This ${one} comes back in a moment.`), nextBtn]);
+        say(right ? `Correct: ${f.means}.` : `Not quite. It means ${f.means}. This ${one} comes back in a moment.`);
+        nextBtn.focus({ preventScroll: true });
       };
-      face.options.forEach((o, n) => {
+      f.options.forEach((o, n) => {
         const b = h('button', { type: 'button', class: 'fc-opt' }, h('span', { class: 'fc-ol' }, String(n + 1)), h('span', { class: 'fc-ot' }, o.text));
         b.addEventListener('click', () => pick(n));
         group.append(b);
       });
-      under.append(group, nextBtn);
-      onKey = (e) => {
-        if (e.altKey || e.ctrlKey || e.metaKey) return;
-        const onControl = (e.target as HTMLElement).closest('a,button,input,select,textarea,summary');
+      draw(front, group, []);
+      keys((e, onControl) => {
         if (!picked && /^[1-4]$/.test(e.key)) { e.preventDefault(); pick(Number(e.key) - 1); }
-        else if (picked && !onControl && (e.key === ' ' || e.key === 'Enter')) { e.preventDefault(); next(); }
-      };
+        else if (picked && !onControl && (e.key === ' ' || e.key === 'Enter')) { e.preventDefault(); show(); }
+      });
+      // Focus goes to the card, not to the first answer: a Space too many after "Start the questions" must not pick it.
+      front.focus({ preventScroll: true });
     } else {
-      const turn = h('button', { type: 'button', class: 'fc-btn primary' }, 'Turn over ', h('kbd', {}, 'Space'));
-      front.append(h('div', { class: 'fc-front' }, ...face.front, turn));
-      const no = h('button', { type: 'button', class: 'fc-btn' }, 'Not yet ', h('kbd', {}, 'J'));
-      const yes = h('button', { type: 'button', class: 'fc-btn primary' }, 'I knew it ', h('kbd', {}, 'K'));
-      const judging = h('div', { class: 'fc-judge' }, no, yes);
-      if (deck.longBack) { judging.hidden = true; under.append(judging); } else back.append(judging);
+      const turnBtn = button('Turn over', 'Space');
+      const no = button('Not yet', 'J', 'fc-btn'), yes = button('I knew it', 'K');
       let turned = false, judged = false;
-      // Focus goes to the back itself, not a button, so a second Space cannot answer by mistake.
-      back.setAttribute('tabindex', '-1');
-      back.setAttribute('aria-label', 'Back of the card');
-      const doTurn = () => { if (turned) return; turned = true; judging.hidden = false; flip(); say(`It means ${face.means}.`); back.focus({ preventScroll: true }); };
-      const judge = (knew: boolean) => { if (!turned || judged) return; judged = true; answer(k, knew); next(); };
-      turn.addEventListener('click', doTurn);
+      const doTurn = () => {
+        if (turned) return;
+        turned = true;
+        // Focus goes to the back itself, not a button, so a second Space cannot answer by mistake.
+        const back = turn(null, [h('div', { class: 'fc-judge' }, no, yes)]);
+        say(`It means ${f.means}.`);
+        back.focus({ preventScroll: true });
+      };
+      const judge = (knew: boolean) => { if (!turned || judged) return; judged = true; deck.record(k, knew); s = next(s, knew); show(); };
+      turnBtn.addEventListener('click', doTurn);
+      front.addEventListener('click', doTurn); // a tap anywhere on the card turns it
       no.addEventListener('click', () => judge(false));
       yes.addEventListener('click', () => judge(true));
-      onKey = (e) => {
-        if (e.altKey || e.ctrlKey || e.metaKey) return;
-        const onButton = (e.target as HTMLElement).closest('button');
+      draw(front, null, [turnBtn]);
+      keys((e) => {
+        const onButton = !!(e.target as HTMLElement).closest('button');
         if (!turned && e.key === ' ' && !onButton) { e.preventDefault(); doTurn(); }
         else if (turned && (e.key === 'j' || e.key === 'J' || e.key === 'ArrowLeft')) { e.preventDefault(); judge(false); }
         else if (turned && (e.key === 'k' || e.key === 'K' || e.key === 'ArrowRight')) { e.preventDefault(); judge(true); }
-      };
+      });
+      turnBtn.focus({ preventScroll: true });
     }
-    document.addEventListener('keydown', onKey);
-    root.replaceChildren(top(), h('div', { class: 'fc-scene' }, card), under);
-    deck.notice();
-    (face.type === 'choice' ? under.querySelector('button') : front.querySelector('button'))?.focus({ preventScroll: true });
+  }
+
+  function show() {
+    if (onKey) document.removeEventListener('keydown', onKey);
+    onKey = null;
+    const step = current(s);
+    if (!step) return done();
+    if (step.kind === 'meet') meet(step); else ask(step);
   }
   show();
 }
@@ -214,7 +245,9 @@ export function review(deck: Deck, queue: string[]) {
 // A held-down Enter or Space would click the next card's first button as soon as it appears.
 document.addEventListener('keydown', (e) => { if (e.repeat && (e.key === 'Enter' || e.key === ' ')) e.preventDefault(); }, true);
 
-/** Runs a review page; when no card can be loaded, says so. */
-export const run = (start: () => Promise<void>) => start().catch(() => {
-  root.replaceChildren(h('p', { class: 'fc-status', role: 'alert' }, 'The cards did not load. Check your connection and reload the page.'));
+/** Runs a review page; when no card can be loaded, says so and leaves a way back. */
+export const run = (up: Deck['up'], begin: () => Promise<void>) => begin().catch(() => {
+  root.replaceChildren(h('div', { class: 'sv-top' }, upLink(up)),
+    h('p', { class: 'fc-status', role: 'alert' }, 'The cards did not load. Check your connection and reload the page.'));
+  setBar();
 });
