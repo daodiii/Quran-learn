@@ -242,6 +242,26 @@ export function review(deck: Deck, due: string[], fresh: string[]) {
   show();
 }
 
+// A double click or a double tap must not act on the screen its first click brought up: "Turn over" gives way to
+// "Not yet" in the same place, and "Next card" to an answer. A click is such an echo when it comes within ECHO ms of
+// a click on a control that is now gone from the page, and the browser counts it as the second click of a double
+// click, or it would answer a card and is on the same spot (for browsers that do not count taps). The time limit
+// keeps brisk clicking through "Next word" working: the browser's own double-click count runs for much longer.
+// Clicks from the keyboard (detail 0) are left alone: focus never lands on an answer, and held keys are stopped below.
+const ECHO = 350;
+let lastClick: { on: Node; x: number; y: number; at: number } | null = null;
+document.addEventListener('click', (e) => {
+  if (!e.detail) return;
+  const l = lastClick;
+  const answers = !!(e.target as Element).closest('.fc-opt, .fc-judge');
+  if (l && !l.on.isConnected && e.timeStamp - l.at < ECHO && (e.detail > 1 || (answers && Math.hypot(e.clientX - l.x, e.clientY - l.y) < 30))) {
+    e.stopPropagation();
+    e.preventDefault();
+    return;
+  }
+  lastClick = { on: e.target as Node, x: e.clientX, y: e.clientY, at: e.timeStamp };
+}, true);
+
 // A held-down Enter or Space would click the next card's first button as soon as it appears.
 document.addEventListener('keydown', (e) => { if (e.repeat && (e.key === 'Enter' || e.key === ' ')) e.preventDefault(); }, true);
 

@@ -4,7 +4,7 @@
 // from another device). A learner who has started sees the bar first, then today, then the week ahead.
 
 import * as store from '../lib/flashcards-store';
-import { KNOWN_BOX, session, startAt, known, learning, isDue, answeredToday, missed, nextReview } from '../lib/flashcards-schedule';
+import { KNOWN_BOX, session, startAt, known, learning, isDue, answeredToday, begunToday, missed, nextReview } from '../lib/flashcards-schedule';
 import { readList as readFinderWords } from '../lib/finder-saved';
 import { cardKeyForFinder } from '../lib/flashcards-keys';
 import { STAGES, stageOf } from '../lib/flashcards-stages';
@@ -105,7 +105,8 @@ function renderToday() {
   if (due) parts.push(`${plural(due, 'word')} to go over`);
   if (fresh) parts.push(`${plural(fresh, 'new word')} from Set ${s.set}`);
   today.replaceChildren(...todayKids(
-    { due, fresh, missed: missed(all), answered: answeredToday(all, now), next: nextReview(all, now), set: s.set }, now,
+    { due, fresh, missed: missed(all), answered: answeredToday(all, now), begun: s.set ? begunToday(all, sets[s.set - 1], now) : 0,
+      next: nextReview(all, now), set: s.set }, now,
     { one: 'word', line: parts.join(', then '), review: '/flashcards/review/', setHref: `/flashcards/set-${s.set}/` }));
   if (mineDue) today.append(h('p', { class: 'fc-mine' }, `${plural(mineDue, 'word')} from your word finder list ${mineDue === 1 ? 'is' : 'are'} in today’s review.`));
   // Home for a learner who has started: the bar first, then today, then the week ahead.
@@ -144,3 +145,6 @@ paint();
 renderToday();
 renderMine();
 if (!saving) today.append(h('p', { class: 'fc-nosave', role: 'status' }, NO_SAVE));
+
+// Back from a review, the browser may show this page as it kept it in memory, with the numbers from before the review.
+addEventListener('pageshow', (e) => { if (e.persisted) location.reload(); });

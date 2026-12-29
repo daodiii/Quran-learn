@@ -2,7 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { GAPS, BOXES, TOTAL_WORDS, answer, cardType, session, startAt, known, isDue, weekAhead, nextReview, learning, answeredToday, missed, dayStart, type Cards } from './flashcards-schedule.ts';
+import { GAPS, BOXES, TOTAL_WORDS, answer, cardType, session, startAt, known, isDue, weekAhead, nextReview, learning, answeredToday, begunToday, missed, dayStart, type Cards } from './flashcards-schedule.ts';
 
 const T = 1_000_000_000_000;
 const MIN = 60_000, DAY = 86_400_000;
@@ -218,6 +218,16 @@ test('answeredToday: counts answers since midnight, in any box, and not yesterda
   assert.equal(answeredToday(startAt({}, sets, 6, NOON), NOON), 0);
   assert.equal(answeredToday(startAt({}, sets, 6, NOON - DAY), NOON), 0);
   assert.equal(answeredToday({ w: { box: 1, due: NOON } }, NOON), 0, 'a word from the finder was never answered here');
+});
+
+test('begunToday: how many words of a set were first answered today', () => {
+  let c: Cards = { old: { box: 3, due: NOON + DAY, seen: NOON - 2 * DAY }, finder: { box: 1, due: NOON } };
+  c = answer(c, 'a', true, NOON - 60 * MIN);
+  c = answer(c, 'b', false, NOON - 30 * MIN);
+  assert.equal(begunToday(c, ['a', 'b', 'old', 'finder', 'not-started'], NOON), 2);
+  assert.equal(begunToday(c, ['old', 'finder', 'not-started'], NOON), 0, 'a set no word of which was started today');
+  assert.equal(begunToday(c, ['a', 'b'], NOON + DAY), 0, 'yesterday does not count');
+  assert.equal(begunToday({}, [], NOON), 0);
 });
 
 test('missed: words in box 1 that an answer put there', () => {

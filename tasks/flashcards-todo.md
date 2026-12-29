@@ -480,3 +480,12 @@ Not changed: the sets, the seven boxes and their waits, the saved progress (same
   - All unit tests, the full Playwright run compared with the known failures on main, a review of the diff, a list of anything held.
   - **The owner decides:** the cookie notice on phones (a short strip, and the shorter sentence), and whether the bar fills by share of the
     Quran. **The owner approves the merge.** Tick V14 with this release.
+  - Done 2026-12-29, before the merge: unit tests (202 pass); the three flashcards spec files on the production build (114 pass); the
+    full Playwright run (355 pass, 90 fail, and the same 90 fail on main 29e50b4 by test name); a review of the diff by the code-reviewer
+    agent, with its two important points fixed (a false "You stopped before the end" after a sitting that ended a set; a double click or
+    double tap that could answer the next screen) and four small ones. `docs/redesign/mockups/flashcards/built-walk.cjs` makes
+    `built-flow.html`, pictures of every step of the built pages. Left open: this box, V14, and the owner's two choices above.
+  - Held, not built: a screen reader was not used (a new question is not announced, only the result); `?set=999` gives an empty review
+    with dead links; "moved up" also counts a right answer on a word in the last box; words placed by "Start at" or the finder never show
+    the "left for today" state; right after "Start at Set 5" the bar shows 80 words as being learned; 320 px wide phones are not in the
+    fit test (two long cards are 11 and 24 px over there); WebKit, Firefox and a real iPhone are not checked.

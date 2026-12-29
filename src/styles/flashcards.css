@@ -65,7 +65,11 @@
 .fc-start-help{font-size:.92rem;max-width:44ch}
 .fc-today .fc-quiet{margin:12px 0 0;font-size:.92rem;opacity:.85}
 .fc-dev{margin-top:18px;padding-top:6px;border-top:1px solid oklch(100% 0 0/.18)}
-.fc-dev summary{display:flex;align-items:center;min-height:44px;cursor:pointer;font-weight:500}
+.fc-dev summary{display:flex;align-items:center;gap:.6em;min-height:44px;cursor:pointer;font-weight:500}
+/* A flex summary has no arrow of its own: this one shows that the line opens, and which way it is. */
+.fc-dev summary::-webkit-details-marker,.sv-more summary::-webkit-details-marker{display:none}
+.fc-dev summary::after,.sv-more summary::after{content:"";flex:none;width:.5em;height:.5em;border-right:2px solid;border-bottom:2px solid;transform:translateY(-.15em) rotate(45deg)}
+.fc-dev[open] summary::after,.sv-more[open] summary::after{transform:translateY(.1em) rotate(-135deg)}
 .fc-dev .fc-start{margin-top:4px;padding-top:0;border:0}
 .fc-nosave{margin-top:14px!important;padding:10px 12px;border-radius:10px;background:oklch(100% 0 0/.1);font-size:.92rem}
 .fc-mine{margin-top:20px;padding-top:16px;border-top:1px solid oklch(100% 0 0/.18);font-size:.95rem}
@@ -105,6 +109,8 @@ html:not(.js) .fc-stage+.fc-stage{margin-top:32px}
 }
 
 /* ---------- Review: the study view (docs/redesign/mockups/flashcards/flow.html). Nothing but the card. ---------- */
+/* The bar stays over the bottom of the page: a link reached with Tab is scrolled clear of it. */
+html:has(.fc.study){scroll-padding-bottom:140px}
 .fc.study{padding-block:10px 40px}
 .sv{max-width:620px;margin:0 auto}
 .sv-top{display:flex;justify-content:space-between;align-items:center;gap:12px;font-size:.92rem;color:var(--muted)}
@@ -212,8 +218,8 @@ mark.fc-hit{background:var(--amber-tint);color:inherit;border-radius:6px;padding
 }
 /* Other forms of a verb, behind one tap. */
 .sv-more{border-top:1px solid var(--line)}
-.sv-more summary{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:48px;cursor:pointer;font-weight:500}
-.sv-more summary small{color:var(--muted);font-weight:400}
+.sv-more summary{display:flex;align-items:center;gap:12px;min-height:48px;cursor:pointer;font-weight:500}
+.sv-more summary small{margin-left:auto;color:var(--muted);font-weight:400}
 .sv-more[open]{padding-bottom:8px}
 
 /* The end of a sitting. */

@@ -116,6 +116,27 @@ test.describe('Flashcards home', () => {
     await expect(page.locator('.fc-face.front .fc-word')).toHaveText(cardData.get(sets[0][1])!.ar); // the missed word first
   });
 
+  test('a sitting that ended a set is not "left": the next set offers the rest of the day’s new words', async ({ page }) => {
+    await page.clock.setFixedTime(new Date('2027-01-05T10:00:00'));
+    const now = new Date('2027-01-05T10:00:00').getTime(), MIN = 60_000;
+    // Set 1 had 6 words left this morning; all 6 were answered right today, so the sitting came to its end.
+    const cards = Object.fromEntries(sets[0].map((k, i) => [k, i < 14
+      ? { box: 3, due: now + 2 * DAY, seen: now - 3 * DAY }
+      : { box: 2, due: now - (20 - i) * MIN + DAY, seen: now - (20 - i) * MIN }]));
+    await seed(page, { v: 1, startedAt: now - 5 * DAY, myWords: {}, cards });
+    await page.goto('/flashcards/');
+    await expect(page.getByRole('heading', { name: '4 new words today' })).toBeVisible();
+    await expect(page.locator('#today')).toContainText('4 new words from Set 2. About 2 minutes.');
+    await expect(page.locator('#today')).not.toContainText('You stopped');
+    await expect(page.getByRole('link', { name: 'Start review' })).toBeVisible();
+    // One of the four answered, then back home: now a review of Set 2 was begun and left.
+    cards[sets[1][0]] = { box: 2, due: now + DAY, seen: now - MIN };
+    await page.evaluate(([k, v]) => localStorage.setItem(k, v), [KEY, JSON.stringify({ v: 1, startedAt: now - 5 * DAY, myWords: {}, cards })] as const);
+    await page.goto('/flashcards/');
+    await expect(page.getByRole('heading', { name: '3 words left for today' })).toBeVisible();
+    await expect(page.locator('#today')).toContainText('You stopped before the end: 3 are not answered yet.');
+  });
+
   test('nothing due: when the next review is and how many words, and a tick on today', async ({ page }) => {
     await page.clock.setFixedTime(new Date('2027-01-05T10:00:00'));
     const now = new Date('2027-01-05T10:00:00').getTime();
@@ -273,6 +294,45 @@ test.describe('Flashcards review', () => {
     await expect(done.getByRole('heading', { name: 'The one that needed a second try' })).toBeVisible();
     await expect(done.locator('.sv-list li')).toHaveText([new RegExp(gloss(a).replace(/[.*+?^${}()|[\]\\]/g, '\\$&'))]);
     await expect(done.locator('.sv-list .ar')).toHaveText(cardData.get(a)!.ar);
+  });
+
+  test('a double click answers nothing: not on "Turn over", not on the card, not on "Next card"', async ({ page }) => {
+    const now = Date.now();
+    const before = { [sets[0][0]]: { box: 3, due: now - 3000, seen: 1 }, [sets[0][1]]: { box: 5, due: now - 2000, seen: 1 },
+      [sets[0][2]]: { box: 2, due: now - 1000, seen: 1 }, [sets[0][3]]: { box: 2, due: now - 500, seen: 1 },
+      [sets[0][4]]: { box: 3, due: now - 400, seen: 1 } };
+    await seed(page, { v: 1, startedAt: now, myWords: {}, cards: before });
+    await page.goto('/flashcards/review/');
+    // "Not yet" and "I knew it" come up where "Turn over" was: the second click of a double click lands on one of them.
+    await page.getByRole('button', { name: /Turn over/ }).dblclick();
+    await expect(page.locator('.fc-judge')).toBeVisible();
+    await expect(page.locator('.fc-face.back .fc-det-m')).toHaveText(gloss(sets[0][0]));
+    expect((await saved(page)).cards).toEqual(before);
+    await page.getByRole('button', { name: /I knew it/ }).click(); // a single click still answers
+    expect((await saved(page)).cards[sets[0][0]].box).toBe(4);
+    await page.locator('.fc-face.front').dblclick(); // the card itself turns on a tap
+    await expect(page.locator('.fc-face.back .fc-det-m')).toHaveText(gloss(sets[0][1]));
+    expect((await saved(page)).cards[sets[0][1]].box).toBe(5);
+    await page.getByRole('button', { name: /I knew it/ }).click();
+    // An answer, then a double click on "Next card": the next question is asked and none of its answers is picked.
+    await page.locator('.fc-opt', { hasText: gloss(sets[0][2]) }).click();
+    await page.getByRole('button', { name: /Next card/ }).dblclick();
+    await expect(page.locator('.fc-face.front .fc-word')).toHaveText(cardData.get(sets[0][3])!.ar);
+    await expect(page.locator('.fc-opt')).toHaveCount(4);
+    expect((await saved(page)).cards[sets[0][3]].box).toBe(2);
+    // Two quick taps that the browser does not count as a double click (each is a click of its own), on the spot
+    // where "Not yet" comes up: the second one answers nothing.
+    await page.locator('.fc-opt', { hasText: gloss(sets[0][3]) }).click();
+    await page.getByRole('button', { name: /Next card/ }).click();
+    const turn = (await page.getByRole('button', { name: /Turn over/ }).boundingBox())!;
+    await page.waitForTimeout(600); // well clear of the click on "Next card"
+    await page.mouse.click(turn.x + turn.width / 4, turn.y + turn.height / 2);
+    await page.mouse.click(turn.x + turn.width / 4, turn.y + turn.height / 2);
+    await expect(page.locator('.fc-judge')).toBeVisible();
+    expect((await saved(page)).cards[sets[0][4]].box).toBe(3);
+    await page.waitForTimeout(450);
+    await page.mouse.click(turn.x + turn.width / 4, turn.y + turn.height / 2); // a tap after a moment does answer
+    await expect.poll(async () => (await saved(page)).cards[sets[0][4]].box).toBe(1);
   });
 
   test('flip cards (box 3, and box 6 while there is no word audio): turn over, then judge', async ({ page }) => {

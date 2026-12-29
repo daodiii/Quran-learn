@@ -4,7 +4,7 @@
 
 import * as store from '../lib/flashcards-verb-store';
 import * as words from '../lib/flashcards-store';
-import { KNOWN_BOX, startAt, learning, answeredToday, missed, nextReview } from '../lib/flashcards-schedule';
+import { KNOWN_BOX, startAt, learning, answeredToday, begunToday, missed, nextReview } from '../lib/flashcards-schedule';
 import { whenWho } from '../lib/flashcards-verb-text';
 import { h, setsData, setProgress, canSave, pct, plural, todayKids, weekSection, NO_SAVE } from './flashcards-common';
 
@@ -49,7 +49,8 @@ function renderToday() {
   const due = ses.due.filter(k => k in counts).length, fresh = ses.fresh.length;
   const parts = [due ? `${due} to go over` : '', fresh ? `${fresh} new from Set ${ses.set}` : ''].filter(Boolean);
   today.replaceChildren(...todayKids(
-    { due, fresh, missed: missed(mine), answered: answeredToday(mine, now), next: nextReview(mine, now), set: ses.set }, now,
+    { due, fresh, missed: missed(mine), answered: answeredToday(mine, now), begun: ses.set ? begunToday(mine, sets[ses.set - 1], now) : 0,
+      next: nextReview(mine, now), set: ses.set }, now,
     { one: 'verb form', line: parts.join(', then '), review: '/flashcards/verbs/review/', setHref: `/flashcards/verbs/set-${ses.set}/` }));
   document.querySelector('.fc-week')?.remove();
   today.after(weekSection(mine, now, { title: 'The week ahead', what: 'Forms' }));
@@ -67,3 +68,6 @@ document.getElementById('start-at')!.addEventListener('submit', (e) => {
 paint();
 renderToday();
 if (!saving) today.append(h('p', { class: 'fc-nosave', role: 'status' }, NO_SAVE));
+
+// Back from a review, the browser may show this page as it kept it in memory, with the numbers from before the review.
+addEventListener('pageshow', (e) => { if (e.persisted) location.reload(); });

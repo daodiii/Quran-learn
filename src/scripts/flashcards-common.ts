@@ -83,6 +83,7 @@ export function stoppedText(open: number, missed: number): string {
 export interface Today {
   due: number; fresh: number;                 // to go over, and new
   missed: number; answered: number;           // of the due ones, missed and not yet right; answered since midnight
+  begun: number;                              // words of `set` first answered today (see begunToday)
   next: { at: number; words: number } | null; // the next review after today
   set?: number | null;                        // the set new ones come from
 }
@@ -93,7 +94,9 @@ export interface Today {
 export function todayKids(t: Today, now: number, o: { one: string; line: string; review: string; setHref: string }): (Node | string)[] {
   const total = t.due + t.fresh;
   const mins = plural(Math.max(1, Math.round((t.due * 20 + t.fresh * 30) / 60)), 'minute');
-  if (total && t.answered && (t.missed || t.fresh)) return [
+  // Left before the end: a word was missed and is waiting, or the new words of this set were started today and some
+  // remain. Words that are only due do not count: a word answered last night falls due this evening, after a full review.
+  if (total && t.answered && (t.missed || (t.fresh && t.begun))) return [
     h('h2', { id: 'today-h' }, `${plural(total, o.one)} left for today`),
     h('p', {}, `${stoppedText(total - t.missed, t.missed)} About ${mins}.`),
     h('a', { class: 'fc-btn', href: o.review }, 'Finish today’s review')];

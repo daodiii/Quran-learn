@@ -117,6 +117,16 @@ export function answeredToday(cards: Cards, now: number): number {
   }).length;
 }
 
+/**
+ * How many of these words were first answered today. The home pages ask this of the set the new words come from:
+ * new words still to come are "left" from a sitting only when that set was begun today. When a sitting ends a set
+ * with part of the day's new words unused, the next set offers the rest, and that is a fresh start, not a stop.
+ */
+export function begunToday(cards: Cards, keys: string[], now: number): number {
+  const start = dayStart(now);
+  return keys.filter(k => (cards[k]?.seen ?? -Infinity) >= start).length;
+}
+
 /** Words missed and not yet right again: box 1, put there by an answer (see answeredToday for why `seen`). */
 export const missed = (cards: Cards): number => Object.values(cards).filter(c => c.box === 1 && c.seen !== undefined).length;
 

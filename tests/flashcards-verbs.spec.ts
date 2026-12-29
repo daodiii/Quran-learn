@@ -167,6 +167,7 @@ test.describe('Verb review', () => {
       expect(await small(page)).toEqual([]);
       expect(await noSideways(page)).toBe(0);
       await go.tap();
+      await page.waitForTimeout(400); // a second tap on the same spot inside 350 ms is taken as a double tap, and ignored
     }
     for (let i = 0; i < 5; i++) {
       await expect(page.locator('.fc-opt').last()).toBeInViewport({ ratio: 1 });

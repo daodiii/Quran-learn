@@ -109,10 +109,12 @@ const ogImageURL = new URL('/images/og-default.jpg', Astro.site);
   </section>
   <!-- A learner who has started gets the bar first. Done here, before the first paint, so the page does not jump. -->
   <script is:inline>
-    try {
-      var s = JSON.parse(localStorage.getItem('qg-flashcards') || '{}'), t = document.getElementById('today');
-      if (Object.keys(s.cards || {}).length || Object.keys(s.myWords || {}).length) t.parentNode.insertBefore(document.getElementById('meter'), t);
-    } catch (e) {}
+    (function () {
+      try {
+        var s = JSON.parse(localStorage.getItem('qg-flashcards') || '{}'), t = document.getElementById('today');
+        if (Object.keys(s.cards || {}).length || Object.keys(s.myWords || {}).length) t.parentNode.insertBefore(document.getElementById('meter'), t);
+      } catch (e) {}
+    })();
   </script>
 
   <section class="fc-stages" aria-labelledby="sets-h">
