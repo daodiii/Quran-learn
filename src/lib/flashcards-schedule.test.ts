@@ -2,7 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { GAPS, BOXES, TOTAL_WORDS, answer, cardType, session, startAt, known, type Cards } from './flashcards-schedule.ts';
+import { GAPS, BOXES, TOTAL_WORDS, answer, cardType, session, startAt, known, isDue, weekAhead, nextReview, learning, answeredToday, begunToday, missed, dayStart, type Cards } from './flashcards-schedule.ts';
 
 const T = 1_000_000_000_000;
 const MIN = 60_000, DAY = 86_400_000;
@@ -159,4 +159,81 @@ test('going over words from "Start at" does not use up the day\'s new words', ()
   for (const k of sets[0]) c = answer(c, k, true, T);
   assert.equal(c[sets[0][0]].seen, undefined);
   assert.equal(session(c, sets, T, { today: T - 1000 }).fresh.length, 10);
+});
+
+// ---- Release 4: a missed word stays due, and what is ahead ----
+const NOON = new Date(2027, 0, 5, 12, 0, 0).getTime(); // local noon, so "today" and "tomorrow" are plain
+
+test('isDue: a word in box 1 is due at once; any other box waits for its time', () => {
+  assert.equal(isDue({ box: 1, due: T + 10 * MIN }, T), true);
+  assert.equal(isDue({ box: 2, due: T + 1 }, T), false);
+  assert.equal(isDue({ box: 2, due: T }, T), true);
+  assert.equal(isDue({ box: 7, due: T - 1 }, T), true);
+});
+
+test('session: a word missed a moment ago is still in the review, after the words that were due before it', () => {
+  let c: Cards = { [sets[0][0]]: { box: 3, due: T - 5, seen: 1 }, [sets[0][1]]: { box: 2, due: T - 9, seen: 1 } };
+  c = answer(c, sets[0][1], false, T);
+  assert.deepEqual(c[sets[0][1]], { box: 1, due: T + 10 * MIN, seen: 1 });
+  assert.deepEqual(session(c, sets, T + 1000).due, [sets[0][0], sets[0][1]]);
+  c = answer(c, sets[0][1], true, T + 2000);
+  assert.deepEqual(c[sets[0][1]], { box: 2, due: T + 2000 + DAY, seen: 1 }, 'right on the second try: box 2, back tomorrow');
+  assert.deepEqual(session(c, sets, T + 3000).due, [sets[0][0]]);
+});
+
+test('weekAhead: today holds what is due now and later today; each later day its own words; nothing past day 7', () => {
+  const at = (days: number, hour = 9) => new Date(2027, 0, 5 + days, hour).getTime();
+  const c: Cards = {
+    a: { box: 2, due: at(-3) }, b: { box: 1, due: NOON + 10 * MIN }, c: { box: 2, due: at(0, 18) },
+    d: { box: 3, due: at(1, 0) }, e: { box: 3, due: at(1, 23) }, f: { box: 4, due: at(6) }, g: { box: 5, due: at(7) }, h: { box: 7, due: at(40) },
+  };
+  assert.deepEqual(weekAhead(c, NOON), [3, 2, 0, 0, 0, 0, 1]);
+  assert.deepEqual(weekAhead({}, NOON), [0, 0, 0, 0, 0, 0, 0]);
+});
+
+test('nextReview: the first time after now, and how many words that day has', () => {
+  const at = (days: number, hour = 9) => new Date(2027, 0, 5 + days, hour).getTime();
+  assert.equal(nextReview({}, NOON), null);
+  assert.equal(nextReview({ a: { box: 2, due: NOON - 1 }, b: { box: 1, due: NOON + 5 } }, NOON), null, 'all of it is due now');
+  const c: Cards = { a: { box: 2, due: at(1, 20) }, b: { box: 2, due: at(1, 8) }, c: { box: 3, due: at(3) }, d: { box: 2, due: NOON - 1 } };
+  assert.deepEqual(nextReview(c, NOON), { at: at(1, 8), words: 2 });
+  assert.deepEqual(nextReview({ a: { box: 2, due: at(0, 18) }, b: { box: 2, due: at(1) } }, NOON), { at: at(0, 18), words: 1 }, 'later today');
+});
+
+test('learning: started but not yet known', () => {
+  assert.equal(learning({ a: { box: 1, due: 0 }, b: { box: 3, due: 0 }, c: { box: 4, due: 0 }, d: { box: 7, due: 0 } }), 2);
+  assert.equal(learning({}), 0);
+});
+
+test('answeredToday: counts answers since midnight, in any box, and not yesterday\'s', () => {
+  let c: Cards = {};
+  c = answer(c, 'a', true, NOON - 3600_000);        // new, right
+  c = answer(c, 'b', false, NOON - 60_000);         // new, missed
+  c = answer({ ...c, c: { box: 5, due: NOON - DAY, seen: 1 } }, 'c', true, NOON - 1000); // an old word, right
+  c = answer(c, 'd', true, dayStart(NOON) - 1000);  // yesterday, just before midnight
+  assert.equal(answeredToday(c, NOON), 3);
+  assert.equal(answeredToday({}, NOON), 0);
+  assert.equal(answeredToday(startAt({}, sets, 2, NOON - 5 * DAY), NOON), 0, 'words placed by Start at days ago were never answered');
+  // Set 3 placed today is due in 3 days, the wait of its box: without `seen` it would look answered just now.
+  assert.equal(answeredToday(startAt({}, sets, 6, NOON), NOON), 0);
+  assert.equal(answeredToday(startAt({}, sets, 6, NOON - DAY), NOON), 0);
+  assert.equal(answeredToday({ w: { box: 1, due: NOON } }, NOON), 0, 'a word from the finder was never answered here');
+});
+
+test('begunToday: how many words of a set were first answered today', () => {
+  let c: Cards = { old: { box: 3, due: NOON + DAY, seen: NOON - 2 * DAY }, finder: { box: 1, due: NOON } };
+  c = answer(c, 'a', true, NOON - 60 * MIN);
+  c = answer(c, 'b', false, NOON - 30 * MIN);
+  assert.equal(begunToday(c, ['a', 'b', 'old', 'finder', 'not-started'], NOON), 2);
+  assert.equal(begunToday(c, ['old', 'finder', 'not-started'], NOON), 0, 'a set no word of which was started today');
+  assert.equal(begunToday(c, ['a', 'b'], NOON + DAY), 0, 'yesterday does not count');
+  assert.equal(begunToday({}, [], NOON), 0);
+});
+
+test('missed: words in box 1 that an answer put there', () => {
+  let c: Cards = { finder: { box: 1, due: NOON - 1000 } };
+  c = answer(c, 'a', false, NOON);
+  c = answer(c, 'b', true, NOON);
+  assert.equal(missed(c), 1);
+  assert.equal(missed(answer(c, 'a', true, NOON + MIN)), 0);
 });

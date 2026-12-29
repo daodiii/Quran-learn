@@ -397,7 +397,7 @@ two owner gates: the mockup pick after V1 and the merge in V14.
 
 ## Phase 4: Release
 
-- [ ] **V14: Release**
+- [x] **V14: Release**
   - All unit tests, the full Playwright run compared with the known failures on main, the coloured letters in three browsers, a review of the diff, and a list of
     anything held. Then the pull request.
   - Acceptance: spec criteria 1–8 are met. **The owner approves the merge.** The live pages are checked after the deploy.
@@ -413,3 +413,90 @@ two owner gates: the mockup pick after V1 and the merge in V14.
        An invisible joiner between letters broke words apart in WebKit, so a font setting does that job (`apart` in `flashcards-verb-text.ts`).
     7. Keyboard, touch at 390 px, 44 px and axe (`tests/flashcards-verbs.spec.ts`).
     8. Full Playwright run: 91 failures here, 90 on main. The extra one is an axe contrast check on a surah page, which passes alone on both.
+
+# Release 4: A sitting from start to end (the owner picked Home 2 and Meet 1 on 2026-12-29)
+
+Changes 1 to 5 of `docs/research/flashcards-review-2026-12-28/report.md`, as drawn in `docs/redesign/mockups/flashcards/flow.html` (notes.md,
+"Release 4"). Do the tasks in order, one commit each, on branch `feat/flashcards-flow`. Stop only at the owner's two open choices and at the merge.
+
+Not changed: the sets, the seven boxes and their waits, the saved progress (same keys, same fields), My words, the finder.
+
+- [x] **F1: A missed word stays due, and what is ahead**
+  - A word in box 1 is due at once, so a missed word is still in today's review after a reload. One rule (`isDue`) for the review, both home
+    pages and the line on the site's home page. New counts made from the saved `box`, `due` and `seen` only: the week ahead, words being learned,
+    words answered today.
+  - Acceptance: unit tests for each. `GAPS` is unchanged. Every old schedule test passes with no edit.
+  - Verify: `npx tsx --test src/lib/flashcards-schedule.test.ts src/lib/flashcards-store.test.ts src/lib/flashcards-verb-store.test.ts`
+  - Files: `src/lib/flashcards-schedule.ts`, its test, `src/lib/flashcards-verb-store.ts`, `src/scripts/home.ts`. Size: S
+
+- [x] **F2: The order of a sitting**
+  - A pure module: words from before first, then new words five at a time (meet five, then five questions). A missed word comes back three
+    questions later, until it is right once. It gives the count of words to go and the numbers for the end screen. The four answers come in a new
+    order on each try, and the right one never stays in its place.
+  - Acceptance: unit tests, with these cases: nothing due, only new words, a set of 20, a miss with fewer than three questions left, a miss on the
+    last card, two misses of one word. "Moved up" and "second try" add up to the words gone over.
+  - Verify: `npx tsx --test src/lib/flashcards-sitting.test.ts`
+  - Files: `src/lib/flashcards-sitting.ts`, its test, `package.json` (`test:site`). Size: M
+
+- [x] **F3: The study view** (words, My words and verbs share it)
+  - The review pages have no site menu: a way back, "N words to go", the card, and one bar for Next word, Turn over, Not yet, I knew it and
+    Next card (fixed to the bottom on a phone). A new word is shown first (Meet 1); a verb form shows "How it is built" first. After a pick the
+    back takes the place of the four answers. A tap on a turn-over card turns it. On the back the Arabic stays beside the meaning. "Other forms
+    of this verb" opens with a tap.
+  - Acceptance: by keyboard alone and by touch at 390 px. These still hold: two tabs keep each other's answers, blocked storage still works,
+    only the needed files load, a second Space does not answer, Enter on a link does not skip the card, a reload keeps the daily limit, a verb
+    review leaves word progress alone. A missed word comes back in the same sitting and ends in box 2. The axe check passes.
+  - Verify: `npx playwright test tests/flashcards.spec.ts tests/flashcards-verbs.spec.ts --reporter=line` on a free `PLAYWRIGHT_PORT`
+  - Files: `src/scripts/flashcards-review-shell.ts`, `flashcards-review.ts`, `flashcards-verb-review.ts`, the two `review.astro` pages,
+    `src/styles/flashcards.css`, the two spec files. Depends on: F1, F2. Size: L
+
+- [x] **F4: The end of a sitting**
+  - How many words, from before and new; how many moved up; the words that needed a second try; what comes next (seven days); known and being
+    learned, and what "known" means; one lesson that uses today's words. From a set page the second button stays "Back to Set N".
+  - Acceptance: the numbers in the first line add up. The messages for nothing due and for a file that did not load are still there.
+  - Files: the shell and the two review scripts, `flashcards.css`, the spec files. Depends on: F3. Size: M
+
+- [x] **F5: Home pages (Home 2)**
+  - First visit: the Start block first and shorter, "Start at" behind "Used flashcards on another device?". Coming back: the bar first, as now,
+    then today, then the week ahead. New states: left unfinished, and how many words the next review has. The bar shows words being learned
+    with stripes and a label. The fill of the bar stays as it is (by words known in a stage) and sits in one function. The verb home gets the
+    same Start block, states and week.
+  - Acceptance: the order is the real order of the page, set before the first paint, tested with saved progress. Without JavaScript every set
+    can still be reached. 44 px targets on a phone.
+  - Files: `src/pages/flashcards/index.astro`, `verbs/index.astro`, `src/scripts/flashcards-home.ts`, `flashcards-verb-home.ts`,
+    `flashcards-common.ts`, `flashcards.css`, the spec files. Depends on: F1. Size: M
+
+- [x] **F6: Set pages**
+  - A line that says new words come five at a time. On a verb set page, a key for the lines under the letters.
+  - Files: `src/pages/flashcards/set-[n].astro`, `verbs/set-[n].astro`, `flashcards.css`. Size: S
+
+- [x] **F7: Everything fits, on five screen sizes**
+  - Playwright on the production build at 1440×900, 390×844, 390×660, 360×640 and 375×548: all four answers on the first screen for the word,
+    the look-alike word and the verb form with the longest answers of all sets; the bar never over an answer; no sideways scroll; targets 44 px.
+    Measure the real cookie notice against Start on a first visit at each size and write the numbers down.
+  - Files: `tests/flashcards-fit.spec.ts`. Depends on: F3, F5. Size: M
+
+- [x] **F8: Release**
+  - All unit tests, the full Playwright run compared with the known failures on main, a review of the diff, a list of anything held.
+  - **The owner decides:** whether the bar fills by share of the Quran. **The owner approves the merge.** Tick V14 with this release.
+  - The cookie notice on phones is the short strip the owner said yes to; numbers in `docs/redesign/mockups/flashcards/notes.md`.
+  - The owner approved the merge and the strip's short sentence on 2026-12-29.
+  - Full Playwright run with the strip (at 79688de): 349 pass, 98 fail. 91 are every name on the list for main saved by the earlier session (the
+    90 counted before, plus a surah contrast test that passes alone); the other 7 pass when run alone (the computer was in standby
+    during the re-run). The three flashcards files gave 111 of 114 in one run; the other 3 (home line) pass alone and in the full run.
+    Unit tests at the same commit: 414 pass (site 202, lookup 164, verbs 28, hadith 20); `npm run validate` 0 errors, 518 warnings.
+  - Done 2026-12-29, before the merge: unit tests (202 pass); the three flashcards spec files on the production build (114 pass); the
+    full Playwright run (355 pass, 90 fail, and the same 90 fail on main 29e50b4 by test name); a review of the diff by the code-reviewer
+    agent, with its two important points fixed (a false "You stopped before the end" after a sitting that ended a set; a double click or
+    double tap that could answer the next screen) and four small ones. `docs/redesign/mockups/flashcards/built-walk.cjs` makes
+    `built-flow.html`, pictures of every step of the built pages. Left open: this box, V14, and the owner's two choices above.
+  - Held, not built: a screen reader was not used (a new question is not announced, only the result); `?set=999` gives an empty review
+    with dead links; "moved up" also counts a right answer on a word in the last box; words placed by "Start at" or the finder never show
+    the "left for today" state; right after "Start at Set 5" the bar shows 80 words as being learned; 320 px wide phones are not in the
+    fit test (two long cards are 11 and 24 px over there); WebKit, Firefox and a real iPhone are not checked.
+  - Also held: "left for today" shows only after a missed word or when the new words of the set were started today, so a learner who
+    answers some due words, misses none and leaves sees "N due today" (no test covers it); a second tap on the same button inside
+    350 ms is ignored, also on "Next word"; a reload in the middle of a sitting brings a missed word back as an ordinary card (same
+    order of answers, counted as "moved up"); the bar moves once after the page is drawn for a learner who has only finder words;
+    the verb end-to-end test accepts either kind of card; the reload after the Back button, the scroll padding and the double-tap
+    guard on a real touch screen are not tested.

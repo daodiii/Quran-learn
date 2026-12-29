@@ -74,14 +74,18 @@ const ogImageURL = new URL('/images/og-default.jpg', Astro.site);
 
   <section class="fc-today" id="today" aria-labelledby="today-h">
     <h2 id="today-h">Start with Set 1</h2>
-    <p>{NEW_VERBS_PER_DAY} new forms a day, from {setOneVerbs} verbs you know from the word sets, such as “say” and “be”. About {Math.round((NEW_VERBS_PER_DAY * 30) / 60)} minutes.</p>
+    <p>{NEW_VERBS_PER_DAY} new forms, about {Math.round((NEW_VERBS_PER_DAY * 30) / 60)} minutes.</p>
     <a class="fc-btn" href="/flashcards/verbs/review/">Start Set 1</a>
-    <form class="fc-start js-only" id="start-at">
-      <label for="start-set">Start at</label>
-      <select id="start-set">{sets.map((s) => <option value={s.n}>Set {s.n}</option>)}</select>
-      <button class="fc-btn" type="submit">Start</button>
-      <p class="fc-start-help">Used the verb cards on another device? Pick the set you were on. The sets before it go into light review.</p>
-    </form>
+    <p class="fc-quiet">You meet the forms, then you are asked about them. {NEW_VERBS_PER_DAY} new forms a day, from {setOneVerbs} verbs you know from the word sets, such as “say” and “be”.</p>
+    <details class="fc-dev js-only">
+      <summary>Used the verb cards on another device?</summary>
+      <form class="fc-start" id="start-at">
+        <label for="start-set">Start at</label>
+        <select id="start-set">{sets.map((s) => <option value={s.n}>Set {s.n}</option>)}</select>
+        <button class="fc-btn" type="submit">Start</button>
+        <p class="fc-start-help">Pick the set you were on. The sets before it go into light review.</p>
+      </form>
+    </details>
     <noscript><p class="fc-nosave">Flashcards need JavaScript. You can read the forms of each set below without it.</p></noscript>
   </section>
   <p class="fc-lead" id="when-to-start">Good to start after <a href="/flashcards/set-4/">word Set 4</a>. By then you have met every verb in verb Set 1.</p>

@@ -7,6 +7,7 @@ import { LESSON_STEPS, LESSON_FEEDBACK, ROOTS, LOOKUP, LOOKUP_KEYS, ROOT_KEYS, D
 import { parseResume } from '../lib/lesson-steps';
 import { getCompletedLessons } from '../lib/progress';
 import { read as readFlashcards } from '../lib/flashcards-store';
+import { isDue } from '../lib/flashcards-schedule';
 import { read as readVerbs } from '../lib/flashcards-verb-store';
 
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -433,8 +434,8 @@ try {
   const line = document.getElementById('fc-due');
   if (!line) return;
   const s = readFlashcards(), now = Date.now();
-  const due = [...Object.values(s.cards), ...Object.values(s.myWords)].filter(c => c.due <= now).length;
-  const verbs = Object.values(readVerbs().cards).filter(c => c.due <= now).length;
+  const due = [...Object.values(s.cards), ...Object.values(s.myWords)].filter(c => isDue(c, now)).length;
+  const verbs = Object.values(readVerbs().cards).filter(c => isDue(c, now)).length;
   if (!due && !verbs) return;
   const link = line.querySelector('a')!;
   const forms = verbs === 1 ? 'verb form' : 'verb forms';

@@ -72,3 +72,81 @@ Checked at 1440 and 390 px in Chromium and WebKit: no sideways scroll, targets a
 signs, so a real iPhone or Mac still needs a look. **Firefox is not checked:** Windows refuses to start the test copy on this computer.
 
 **Picked: B** (the owner, 2026-12-27).
+
+## Release 4: a sitting from start to end (2026-12-28)
+
+Changes 1 to 5 from `docs/research/flashcards-review-2026-12-28/report.md`, drawn as one flow. Open `flow.html` from disk; the top bar goes to
+every screen. The Arabic, meanings, counts, verses and wrong answers are real (`flow-data.mjs` reads the card files and uses the site's own
+functions for the choices). The learner and the numbers in the week ahead are a sample. `flow-walk.mjs` checks every screen and makes one page
+of pictures, `flow-steps.html` (not in git; run the script to make it again).
+
+Two choices for the owner. Every other screen is the same.
+
+- **Home, coming back. Home 1: Today first.** The dark Today block, then the week ahead, then the Quran bar. **Home 2: the bar first**, as now.
+  On a 390 px wide phone "Start review" ends at 500 px from the top in Home 1 and at 766 px in Home 2 (measured), so Home 2 needs a scroll
+  on any phone whose browser shows less than that.
+- **Meeting new words. Meet 1: one word per screen** with its verse, five in a row, then the five questions. **Meet 2: five on one page**, and
+  each verse comes after its question. Meet 1 is five more taps per group; Meet 2 is one.
+
+What changes on every screen:
+
+- **First visit.** The Start block is first and shorter, and "Start at" sits behind "Used flashcards on another device?". On a phone the cookie
+  notice becomes a short strip on the bottom edge. Its sentence is cut to "Analytics cookies only if you accept. No ads, ever. Privacy policy":
+  the owner should confirm that wording.
+- **Study view.** No site banner or menu, only a way back, the count and the card. The count says "10 words to go" and goes down when a word is
+  right, because a missed word comes back. One bar holds Next card, Turn over, Not yet and I knew it. On a phone it is fixed to the bottom of the
+  screen. On a computer it sits at the bottom of a card area of one height (788 px down on a 900 px screen for every card that fits; a longer
+  card, like a verb back, pushes it lower).
+- **After a pick** the card's back takes the place of the four answers. The line at the top still says what was picked. This is the one thing
+  that is no longer on screen: the four answers with the right one marked.
+- **A missed word** comes back a few cards later with its answers in a new order. Right then: box 2, due tomorrow. A missed turn-over card comes
+  back as pick-from-four, since it is in box 1.
+- **End of a sitting.** How many moved up, the words that needed a second try, the week ahead, known and learning, one lesson link. From a set
+  page the second button stays "Back to Set N".
+- **Verbs.** A new form shows "How it is built" first. "Other forms of this verb" opens with a tap. The set page has a key for the two lines.
+
+Still there on every card, by scrolling: the note, the verse word by word, Listen, root, count, lessons, the keyboard keys. Not drawn, and not
+changed: My words, the notices when nothing can be saved or loaded, the footer, the "Who and when" table and the ten sets on the verbs page.
+
+Found while drawing:
+
+- The live bar says it is all 77,429 words of the Quran, but each stage fills by how many of its words are known (12 of 100 = 12%), not by how
+  much of the Quran they are (25.6% of 57%). The mockup fills by share. This is a change to decide, not a bug fix to slip in.
+- `verb-deck.js` adds a joiner (U+200D) that WebKit draws wrongly. This mockup takes the coloured word from `src/lib/flashcards-verb-text.ts`.
+
+Checked in headless Chromium at 1440×900, 390×844, 390×660, 360×640 and 375×548 (about what Safari shows on the smallest iPhone): 140 screens,
+no sideways scroll, targets at least 44 px, letters join, the cookie notice clear of Start, and all four answers on the first screen of every
+question. That last check also runs on the word, the look-alike word and the verb form with the longest answers of all the sets (views
+`fit-word`, `fit-twin`, `fit-verb`); the tightest is the verb at 375×548, which ends 6 px above the bottom. **Not checked:** WebKit, a real
+iPhone, Safari, Firefox.
+
+**Picked by the owner, 2026-12-29: Home 2 (the bar first) and Meet 1 (one word per screen).** `flow-picks.html` (not in git) puts the two
+choices side by side. The first visit is the same in both: the Start block comes first. Built on branch `feat/flashcards-flow`, tasks F1 to F8
+in `tasks/flashcards-todo.md`. Still for the owner: whether the bar fills by share of the Quran.
+
+**The cookie notice on phones (owner: "Yes, short strip").** At 600 px wide and below it is a strip along the bottom edge with the shorter
+sentence and 44 px buttons (`src/components/CookieBanner.astro`). On lesson pages it sits on the bottom bar (`lesson-steps.css`).
+
+**Measured on the built site, 2026-12-29** (`tests/flashcards-fit.spec.ts`, production build, headless Chrome, first visit; the word home and
+the verb home give the same numbers). Start is 48 px high:
+
+| Screen | Start | Cookie notice | Start covered |
+|---|---|---|---|
+| 1440×900 | y 428 to 476 | y 736 to 874, bottom left | 0 of 48 px |
+| 390×844 | y 469 to 517 | y 776 to 844 (68 px) | 0 of 48 px |
+| 390×660 | y 469 to 517 | y 592 to 660 | 0 of 48 px |
+| 360×640 | y 469 to 517 | y 572 to 640 | 0 of 48 px |
+| 375×548 | y 417 to 465 | y 480 to 548 | 0 of 48 px |
+
+At 320×568, which is not in the test, the word home is clear and the verb home has 5 px of Start under the strip.
+
+**Other pages, at 390×844, 390×660, 360×640, 375×548 and 320×568.** The strip is 61 to 85 px high and lies along the bottom edge. Like the
+old box, it covers whatever is in that part of the screen until the visitor answers. The sitting pages (`/flashcards/review/`) have no
+notice. On a lesson it sits on the bar: at 320×568 the strip and bar together take 158 of 568 px. Not checked: the home page's pop-up sheet
+with the notice still open.
+
+The same test file checks the study view at the five sizes with the three wrong answers swapped for the longest answers in all the sets:
+all four answers are on the first screen, the bar is over none of them, nothing scrolls sideways, targets are 44 px. On a card whose front
+also holds a verse (every verb form, and look-alike words) the word and the verse now take their size from the height of the screen.
+Checked by hand as well at 360×720 (fits) and 320×568 (the look-alike word with the longest verse is 24 px over, the verb form with the
+longest verse 11 px over, with the longest answers; that size is not in the test). **Not checked:** WebKit, a real iPhone, Safari, Firefox.

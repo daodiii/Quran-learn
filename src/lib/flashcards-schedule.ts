@@ -22,6 +22,12 @@ export function answer(cards: Cards, k: string, knew: boolean, now: number): Car
   return { ...cards, [k]: { box, due: now + GAPS[box - 1], ...(seen === undefined ? {} : { seen }) } };
 }
 
+/**
+ * A card is due when its time has come. A word in box 1 was missed (or has just been saved from the finder), and it is
+ * due at once: it stays in today's review until it is right once, also after a reload.
+ */
+export const isDue = (c: CardState, now: number): boolean => c.due <= now || c.box === 1;
+
 /** Local midnight before `now`: the start of the learner's day. */
 export function dayStart(now: number): number {
   const d = new Date(now); d.setHours(0, 0, 0, 0); return d.getTime();
@@ -49,7 +55,7 @@ export function session(cards: Cards, sets: string[][], now: number,
   const newLimit = only ? (opts.newLimit ?? Infinity) : Math.max(0, (opts.newLimit ?? NEW_PER_DAY) - startedToday);
   const scope = only ? new Set(sets[only - 1] ?? []) : null;
   const due = Object.entries(cards)
-    .filter(([k, c]) => c.due <= now && (!scope || scope.has(k)))
+    .filter(([k, c]) => isDue(c, now) && (!scope || scope.has(k)))
     .sort((a, b) => a[1].due - b[1].due)
     .map(([k]) => k);
   const order = only ? [only - 1] : sets.map((_, i) => i);
@@ -72,6 +78,57 @@ export function startAt(cards: Cards, sets: string[][], n: number, now: number):
   });
   return out;
 }
+
+/**
+ * How many words come back on each of the next seven days, today first. Today holds what is due now and what falls
+ * due before midnight. Made from the saved due times only, so a word answered tomorrow is not yet in a later day.
+ */
+export function weekAhead(cards: Cards, now: number): number[] {
+  const days = Array<number>(7).fill(0), start = dayStart(now);
+  for (const c of Object.values(cards)) {
+    const day = isDue(c, now) ? 0 : Math.round((dayStart(c.due) - start) / DAY);
+    if (day < days.length) days[day]++;
+  }
+  return days;
+}
+
+/** The next review after everything due now: when it starts, and how many words fall due on that day. */
+export function nextReview(cards: Cards, now: number): { at: number; words: number } | null {
+  const later = Object.values(cards).filter(c => !isDue(c, now));
+  if (!later.length) return null;
+  const at = later.reduce((m, c) => Math.min(m, c.due), Infinity), day = dayStart(at);
+  return { at, words: later.filter(c => dayStart(c.due) === day).length };
+}
+
+/** Words started but not yet known (boxes 1 to 3). */
+export const learning = (cards: Cards): number => Object.values(cards).filter(c => c.box < KNOWN_BOX).length;
+
+/**
+ * Words answered since midnight. No answer time is saved: it is the due time less the wait of the card's box.
+ * Only words first met in the flashcards count (they have `seen`): a word placed by "Start at" or brought from the
+ * finder has a due time that no answer made, so it would be counted on a day it was never answered.
+ */
+export function answeredToday(cards: Cards, now: number): number {
+  const start = dayStart(now);
+  return Object.values(cards).filter(c => {
+    if (c.seen === undefined) return false;
+    const at = c.due - GAPS[c.box - 1];
+    return at >= start && at <= now;
+  }).length;
+}
+
+/**
+ * How many of these words were first answered today. The home pages ask this of the set the new words come from:
+ * new words still to come are "left" from a sitting only when that set was begun today. When a sitting ends a set
+ * with part of the day's new words unused, the next set offers the rest, and that is a fresh start, not a stop.
+ */
+export function begunToday(cards: Cards, keys: string[], now: number): number {
+  const start = dayStart(now);
+  return keys.filter(k => (cards[k]?.seen ?? -Infinity) >= start).length;
+}
+
+/** Words missed and not yet right again: box 1, put there by an answer (see answeredToday for why `seen`). */
+export const missed = (cards: Cards): number => Object.values(cards).filter(c => c.box === 1 && c.seen !== undefined).length;
 
 /** Words known (box 4 and up) and the share of the Quran's words they make up. */
 export function known(cards: Cards, counts: Record<string, number>): { words: number; share: number } {
