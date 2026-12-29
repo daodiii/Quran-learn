@@ -480,8 +480,10 @@ Not changed: the sets, the seven boxes and their waits, the saved progress (same
   - All unit tests, the full Playwright run compared with the known failures on main, a review of the diff, a list of anything held.
   - **The owner decides:** whether the bar fills by share of the Quran. **The owner approves the merge.** Tick V14 with this release.
   - The cookie notice on phones is the short strip the owner said yes to; numbers in `docs/redesign/mockups/flashcards/notes.md`.
-  - Full Playwright run with the strip (at 79688de): 349 pass, 98 fail. 91 are the names on the saved list from main 29e50b4; the other 7
-    pass when run alone (the computer slept during the run).
+  - Full Playwright run with the strip (at 79688de): 349 pass, 98 fail. 91 are every name on the list for main saved by the earlier session (the
+    90 counted before, plus a surah contrast test that passes alone); the other 7 pass when run alone (the computer was in standby
+    during the re-run). The three flashcards files gave 111 of 114 in one run; the other 3 (home line) pass alone and in the full run.
+    Unit tests at the same commit: 414 pass (site 202, lookup 164, verbs 28, hadith 20); `npm run validate` 0 errors, 518 warnings.
   - Done 2026-12-29, before the merge: unit tests (202 pass); the three flashcards spec files on the production build (114 pass); the
     full Playwright run (355 pass, 90 fail, and the same 90 fail on main 29e50b4 by test name); a review of the diff by the code-reviewer
     agent, with its two important points fixed (a false "You stopped before the end" after a sitting that ended a set; a double click or

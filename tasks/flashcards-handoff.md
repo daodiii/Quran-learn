@@ -25,17 +25,11 @@
 
 ## Left to do
 
-1. **Look at the strip on other pages, on a phone.** The notice is on every page: home, learn, a lesson, a surah page,
-   about, privacy, resources and the word finder. Both tones (`night` and `light`) use the new rules.
-2. **Lesson pages need a particular look.** `src/styles/lesson-steps.css:73` lifts `#cookie-banner` to `bottom: 5.6rem`
-   above the lesson's bottom bar. The strip was designed to sit on the bottom edge (rounded top corners, top border
-   only), so it may look wrong when lifted.
-3. Run the full Playwright suite again and compare failing test names with main (see below).
-4. Remake the picture page and show the owner: start a preview, then
-   `node docs/redesign/mockups/flashcards/built-walk.cjs http://localhost:4391` (writes `built-flow.html`, not in git).
-5. Add the strip and the measured numbers to `docs/redesign/mockups/flashcards/notes.md` (it still says the notice
-   covers Start on short screens), and update the F8 note in `tasks/flashcards-todo.md`.
-6. The owner approves the merge. Then push, open the PR, and tick F8 and V14.
+Items 1 to 5 of the first version of this list were done on 2026-12-29 (strip checked on other pages, lesson fix, full run, picture
+page, notes).
+
+1. The owner approves the merge and confirms the strip's short sentence. Then push, open the PR, and tick F8 and V14.
+2. Not fixed: at 320x568 the strip covers 5 px of Start on the verbs home. Not tried with the notice open: the home page's pop-up sheet.
 
 **Open question to the owner, asked once and not answered:** should the bar fill by share of the Quran instead of by
 words known in a stage? Do not build it without a yes.
