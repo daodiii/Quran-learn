@@ -18,7 +18,7 @@ const { tone = 'night' } = Astro.props as { tone?: 'night' | 'light' };
   </div>
   <div class="cb-body">
     <p class="cb-text">
-      Analytics cookies only if you accept, to see how the site is used and keep improving the lessons. No ads, ever. <a href="/privacy/">Privacy policy</a>
+      Analytics cookies only if you accept<span class="cb-more">, to see how the site is used and keep improving the lessons</span>. No ads, ever. <a href="/privacy/">Privacy policy</a>
     </p>
     <div class="cb-actions">
       <button type="button" class="cb-btn cb-accept" data-cookie="accept">Accept</button>
@@ -100,6 +100,17 @@ const { tone = 'night' } = Astro.props as { tone?: 'night' | 'light' };
   .cb-light .cb-accept:hover{background:oklch(28% 0.03 240)}
   .cb-light .cb-decline{color:oklch(30% 0.03 240);border:1px solid oklch(85% 0.01 240)}
   .cb-light .cb-decline:hover{color:oklch(18% 0.03 240);border-color:oklch(70% 0.02 240)}
+  /* On a phone: a short strip along the bottom edge, with the shorter sentence, so it stays clear of the page's
+     first button (measured against Start on the flashcards pages, tests/flashcards-fit.spec.ts). Buttons are 44 px. */
+  @media (max-width:600px){
+    .cookie-banner,.cookie-banner.cb-light{left:0;right:0;bottom:0;width:auto;gap:0;align-items:center;padding:8px 12px calc(8px + env(safe-area-inset-bottom));border-radius:14px 14px 0 0;border-width:1px 0 0}
+    .cookie-banner:not(.cb-light){background:rgb(10,13,24);backdrop-filter:none;-webkit-backdrop-filter:none}
+    .cb-icon,.cb-more{display:none}
+    .cb-body{display:flex;align-items:center;gap:10px;width:100%}
+    .cb-text,.cb-light .cb-text{flex:1;margin:0;font-size:12.5px;line-height:1.35}
+    .cb-actions{flex:none;gap:6px}
+    .cb-btn,.cb-light .cb-btn{display:inline-flex;align-items:center;box-sizing:border-box;min-height:44px;padding:0 13px}
+  }
   @media (prefers-reduced-motion:reduce){
     .cookie-banner{transition:opacity .3s linear}
     .cookie-banner.cb-in{transform:none}

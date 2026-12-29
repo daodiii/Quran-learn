@@ -18,7 +18,7 @@ const SIZES = [['computer', 1440, 900], ['phone', 390, 844], ['short', 375, 548]
 // The short phone (about what Safari shows on the smallest iPhone) is drawn only where the height matters.
 const SHORT = new Set(['w-first', 'w-meet', 'w-ask', 'w-turned', 'v-first', 'v-ask']);
 const STEPS = [
-  ['w-first', 'Words home, a first visit', 'The Start block comes first. The cookie notice is shown as a new visitor gets it: on a tall phone it is clear of Start, on a short phone it still covers Start until it is answered.'],
+  ['w-first', 'Words home, a first visit', 'The Start block comes first. The cookie notice is shown as a new visitor gets it: on a phone it is a short strip along the bottom, clear of Start, also on a short phone.'],
   ['w-set', 'Set page', 'One new line under Start: new words come five at a time.'],
   ['w-meet', 'A new word is shown first', 'One word per screen, with its meaning and a verse. Five of these, then the questions.'],
   ['w-ask', 'The question', 'No site menu. The word, four answers, all on the first screen.'],
@@ -31,7 +31,7 @@ const STEPS = [
   ['h-due', 'Home when you come back', 'The bar first (stripes show words being learned), then today, then the week ahead.'],
   ['h-left', 'Home after stopping early', 'It says what is left and offers to finish.'],
   ['h-done', 'Home when today is done', 'When the next review is, and how many words it has.'],
-  ['v-first', 'Verbs home, a first visit', 'The same Start block, and the same cookie notice over Start on a short phone.'],
+  ['v-first', 'Verbs home, a first visit', 'The same Start block, and the same short cookie strip.'],
   ['v-set', 'Verb set page', 'The key for the lines under the letters.'],
   ['v-meet', 'A new verb form is shown first', 'How it is built comes first.'],
   ['v-ask', 'The verb question', 'Who is doing it, and when?'],

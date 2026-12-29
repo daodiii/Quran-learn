@@ -206,6 +206,11 @@ mark.fc-hit{background:var(--amber-tint);color:inherit;border-radius:6px;padding
 }
 /* A short phone screen (Safari on a small iPhone shows about 550 px): everything a little tighter. */
 @media (max-width:700px) and (max-height:600px){
+  /* A first visit on a short phone: Start stays clear of the cookie strip along the bottom (68 px high). */
+  .fc:not(.study){padding-top:12px}
+  .fc .fc-switch{margin-bottom:10px}
+  .fc .dek{margin-top:8px}
+  .fc .fc-today{margin-top:14px;padding:16px 20px 20px}
   .fc-face{padding:10px 14px}
   .sv-ask{flex-basis:96px}
   .sv-ask .fc-word{font-size:3.2rem;line-height:1.35}

@@ -134,7 +134,7 @@ for (const [w, h] of SIZES) test.describe(`${w}×${h}`, () => {
   });
 
   for (const [name, url, start] of [['words', '/flashcards/', 'Start Set 1'], ['verbs', '/flashcards/verbs/', 'Start Set 1']] as const)
-    test(`a first visit to the ${name} home: Start is on the first screen; the cookie notice is measured against it`, async ({ page }) => {
+    test(`a first visit to the ${name} home: Start is on the first screen; the cookie notice is clear of it`, async ({ page }) => {
       await page.evaluate(() => localStorage.clear());
       await page.goto(url);
       const go = page.getByRole('link', { name: start });
@@ -143,11 +143,14 @@ for (const [w, h] of SIZES) test.describe(`${w}×${h}`, () => {
       const notice = page.locator('#cookie-banner');
       const g = await box(go), n = (await notice.isVisible()) ? await box(notice) : null;
       const covered = n ? under(g, n) : 0;
-      // Written down for the owner's choice about the notice on phones (tasks/flashcards-todo.md, F8); not a pass or fail.
+      // The notice is a short strip along the bottom on phones: it covers no part of Start at any of the five sizes.
       const line = `${w}×${h} ${name}: Start at y ${Math.round(g.y)} to ${Math.round(g.y + g.height)}; notice ${n ? `at y ${Math.round(n.y)} to ${Math.round(n.y + n.height)}, ${Math.round(n.width)} px wide` : 'not shown'}; ${Math.round(covered)} of ${Math.round(g.height)} px of Start covered`;
       test.info().annotations.push({ type: 'cookie notice', description: line });
       console.log(line);
       expect.soft(g.y + g.height, 'Start is on the first screen').toBeLessThanOrEqual(h);
+      expect.soft(n, 'the cookie notice shows on a first visit').not.toBeNull();
+      expect.soft(Math.round(covered), 'px of Start under the cookie notice').toBe(0);
+      if (n && w <= 600) expect.soft(Math.round(n.height), 'the notice is a short strip on a phone').toBeLessThanOrEqual(72);
       expect.soft(await sideways(page), 'no sideways scroll').toBe(0);
       expect.soft(await small(page), 'targets 44 px').toEqual([]);
     });
