@@ -489,3 +489,9 @@ Not changed: the sets, the seven boxes and their waits, the saved progress (same
     with dead links; "moved up" also counts a right answer on a word in the last box; words placed by "Start at" or the finder never show
     the "left for today" state; right after "Start at Set 5" the bar shows 80 words as being learned; 320 px wide phones are not in the
     fit test (two long cards are 11 and 24 px over there); WebKit, Firefox and a real iPhone are not checked.
+  - Also held: "left for today" shows only after a missed word or when the new words of the set were started today, so a learner who
+    answers some due words, misses none and leaves sees "N due today" (no test covers it); a second tap on the same button inside
+    350 ms is ignored, also on "Next word"; a reload in the middle of a sitting brings a missed word back as an ordinary card (same
+    order of answers, counted as "moved up"); the bar moves once after the page is drawn for a learner who has only finder words;
+    the verb end-to-end test accepts either kind of card; the reload after the Back button, the scroll padding and the double-tap
+    guard on a real touch screen are not tested.

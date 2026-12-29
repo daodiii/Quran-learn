@@ -14,9 +14,11 @@ const verbs = read('public/data/flashcards/verbs/set-1.json').cards;
 const sets = read('src/data/flashcards/sets.json').sets.map(s => s.words.map(w => w.k));
 const T = new Date('2027-01-05T10:00:00').getTime(), DAY = 86400000, MIN = 60000;
 
-const SIZES = [['computer', 1440, 900], ['phone', 390, 844]];
+const SIZES = [['computer', 1440, 900], ['phone', 390, 844], ['short', 375, 548]];
+// The short phone (about what Safari shows on the smallest iPhone) is drawn only where the height matters.
+const SHORT = new Set(['w-first', 'w-meet', 'w-ask', 'w-turned', 'v-first', 'v-ask']);
 const STEPS = [
-  ['w-first', 'Words home, a first visit', 'The Start block comes first. The cookie notice is shown as a new visitor gets it.'],
+  ['w-first', 'Words home, a first visit', 'The Start block comes first. The cookie notice is shown as a new visitor gets it: on a tall phone it is clear of Start, on a short phone it still covers Start until it is answered.'],
   ['w-set', 'Set page', 'One new line under Start: new words come five at a time.'],
   ['w-meet', 'A new word is shown first', 'One word per screen, with its meaning and a verse. Five of these, then the questions.'],
   ['w-ask', 'The question', 'No site menu. The word, four answers, all on the first screen.'],
@@ -29,7 +31,7 @@ const STEPS = [
   ['h-due', 'Home when you come back', 'The bar first (stripes show words being learned), then today, then the week ahead.'],
   ['h-left', 'Home after stopping early', 'It says what is left and offers to finish.'],
   ['h-done', 'Home when today is done', 'When the next review is, and how many words it has.'],
-  ['v-first', 'Verbs home, a first visit', 'The same Start block.'],
+  ['v-first', 'Verbs home, a first visit', 'The same Start block, and the same cookie notice over Start on a short phone.'],
   ['v-set', 'Verb set page', 'The key for the lines under the letters.'],
   ['v-meet', 'A new verb form is shown first', 'How it is built comes first.'],
   ['v-ask', 'The verb question', 'Who is doing it, and when?'],
@@ -57,7 +59,7 @@ const done = () => Object.fromEntries(sets[0].map((k, i) => [k, i < 10
   const browser = await chromium.launch({ headless: true, executablePath: CHROME });
   const shots = {};
   for (const [size, w, h] of SIZES) {
-    const ctx = await browser.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: size === 'phone' ? 2 : 1 });
+    const ctx = await browser.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: size === 'computer' ? 1 : 2 });
     const page = await ctx.newPage();
     await page.clock.setFixedTime(new Date(T));
     const shot = async (id) => {
@@ -103,6 +105,7 @@ const done = () => Object.fromEntries(sets[0].map((k, i) => [k, i < 10
       const opts = page.locator('.fc-opt');
       const texts = await page.locator('.fc-ot').allInnerTexts();
       const right = card ? texts.indexOf(card.gloss) : 0;
+      await page.waitForTimeout(400); // a tap on the spot of the last button inside 350 ms is taken as a double tap
       if (!missed && !again && seen.has('w-right')) {
         missed = true;
         await opts.nth((right + 1) % 4).click();
@@ -140,6 +143,7 @@ const done = () => Object.fromEntries(sets[0].map((k, i) => [k, i < 10
     await shot('v-ask');
     const form = (await page.locator('.fc-face.front .fc-word').innerText()).replace(/\s/g, '');
     const verb = verbs.find(c => c.ar === form), answers = await page.locator('.fc-ot').allInnerTexts();
+    await page.waitForTimeout(400);
     await page.locator('.fc-opt').nth(Math.max(0, verb ? answers.indexOf(verb.en) : 0)).click();
     await page.waitForSelector('.fc-res');
     await shot('v-back');
@@ -147,7 +151,7 @@ const done = () => Object.fromEntries(sets[0].map((k, i) => [k, i < 10
   }
   await browser.close();
 
-  const missing = STEPS.flatMap(([id]) => SIZES.map(([s]) => `${id}-${s}`)).filter(k => !shots[k]);
+  const missing = STEPS.flatMap(([id]) => SIZES.filter(([s]) => s !== 'short' || SHORT.has(id)).map(([s]) => `${id}-${s}`)).filter(k => !shots[k]);
   const img = (id, size, w) => shots[`${id}-${size}`]
     ? `<img class="${size}" src="data:image/jpeg;base64,${shots[`${id}-${size}`]}" width="${w}" alt="${size}" loading="lazy">`
     : `<p class="none">not captured</p>`;
@@ -162,15 +166,15 @@ const done = () => Object.fromEntries(sets[0].map((k, i) => [k, i < 10
   .pair{display:flex;gap:20px;align-items:flex-start;flex-wrap:wrap}
   figure{margin:0} figcaption{font-size:.8rem;color:#6a7680;margin:0 0 4px;text-transform:uppercase;letter-spacing:.05em}
   img{display:block;height:auto;border:1px solid #cdd4da;border-radius:10px;background:#fff}
-  img.computer{width:min(100%,900px)} img.phone{width:300px}
+  img.computer{width:min(100%,900px)} img.phone{width:300px} img.short{width:290px}
   .none{color:#9a2020}
 </style></head><body>
 <h1>Flashcards as built: every step</h1>
-<p class="lead">These are pictures of the real pages from the build on branch feat/flashcards-flow, not mockups. Computer on the left (1440 by 900), phone on the right (390 by 844). The words and verbs are real cards from Set 1.</p>
+<p class="lead">These are pictures of the real pages from the build on branch feat/flashcards-flow, not mockups. Computer on the left (1440 by 900), then a phone (390 by 844). Where the height of the screen matters there is a third picture: a short phone (375 by 548, about what Safari shows on the smallest iPhone). The words and verbs are real cards from Set 1.</p>
 ${STEPS.map(([id, title, what], i) => `<section><h2><span>${i + 1}</span>${title}</h2><p class="what">${what}</p>
-<div class="pair"><figure><figcaption>Computer</figcaption>${img(id, 'computer', 1440)}</figure><figure><figcaption>Phone</figcaption>${img(id, 'phone', 390)}</figure></div></section>`).join('\n')}
+<div class="pair"><figure><figcaption>Computer</figcaption>${img(id, 'computer', 1440)}</figure><figure><figcaption>Phone</figcaption>${img(id, 'phone', 390)}</figure>${SHORT.has(id) ? `<figure><figcaption>Short phone</figcaption>${img(id, 'short', 375)}</figure>` : ''}</div></section>`).join('\n')}
 </body></html>`;
   fs.writeFileSync(OUT + '.tmp', html);
   fs.renameSync(OUT + '.tmp', OUT);
-  console.log(`wrote ${OUT}: ${Object.keys(shots).length} pictures, ${(html.length / 1048576).toFixed(1)} MB${missing.length ? `; MISSING ${missing.join(', ')}` : ''}`);
+  console.log(`wrote ${OUT}: ${(html.match(/<img /g) || []).length} pictures, ${(html.length / 1048576).toFixed(1)} MB${missing.length ? `; MISSING ${missing.join(', ')}` : ''}`);
 })().catch(e => { console.error(e); process.exit(1); });
