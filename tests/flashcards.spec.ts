@@ -1,5 +1,5 @@
 // tests/flashcards.spec.ts: Quran word flashcards (docs/superpowers/specs/2026-12-13-flashcards-design.md).
-import { test, expect, type Page } from '@playwright/test';
+import { test, expect, type Locator, type Page } from '@playwright/test';
 import { readFileSync } from 'node:fs';
 
 const setsFile = JSON.parse(readFileSync('src/data/flashcards/sets.json', 'utf8'));
@@ -13,6 +13,17 @@ const block = (page: Page) =>
   page.addInitScript(() => { Storage.prototype.setItem = () => { throw new DOMException('blocked', 'SecurityError'); }; });
 const saved = (page: Page) => page.evaluate(k => JSON.parse(localStorage.getItem(k) ?? 'null'), KEY);
 /** New words are shown first, five at a time: goes past them to the next question. */
+/** Listen asks for the recitation of the verse (answered here, so no test plays sound from the network). */
+const listens = async (page: Page, button: Locator) => {
+  await page.route(/everyayah\.com/, r => r.fulfill({ status: 404, body: '' }));
+  const asked = page.waitForRequest(/everyayah\.com\/.+\.mp3/);
+  await button.click();
+  await asked;
+};
+/** Which comes first on the page: the Today block or the bar. */
+const firstOf = (page: Page) => page.evaluate(() =>
+  document.getElementById('today')!.compareDocumentPosition(document.getElementById('meter')!) & Node.DOCUMENT_POSITION_FOLLOWING ? 'today' : 'bar');
+const DAY = 86_400_000;
 const pastMeets = async (page: Page) => {
   await page.locator('.fc-face, .fc-done').first().waitFor();
   while (await page.locator('.fc-face.meet').count()) await page.locator('#bar button').click();
@@ -30,10 +41,18 @@ test.describe('Flashcards home', () => {
     await expect(page.locator('.fc-tiles a:visible')).toHaveCount(5);
     await expect(page.locator('.fc-nosave')).toHaveCount(0);
     expect(await page.locator('main').innerText()).not.toMatch(/66\.7|88\.3|200 words/);
+    // A first visit: the Start block comes first and says what is coming.
+    expect(await firstOf(page)).toBe('today');
+    await expect(page.locator('#today')).toContainText('10 new words, about 5 minutes.');
+    await expect(page.locator('#today')).toContainText('You meet the words five at a time, then you are asked about them.');
+    await expect(page.locator('#start-at')).toBeHidden(); // behind "Used flashcards on another device?"
+    await expect(page.locator('.fc-week')).toHaveCount(0);
+    await expect(page.locator('#lg-learning')).toBeHidden();
   });
 
   test("Start at Set 5 puts Sets 1-4 into light review and goes to the review", async ({ page }) => {
     await page.goto('/flashcards/');
+    await page.getByText('Used flashcards on another device?').click();
     await page.getByLabel('Start at').selectOption('5');
     await page.getByRole('button', { name: 'Start', exact: true }).click();
     await expect(page).toHaveURL(/\/flashcards\/review\/\?start=5$/);
@@ -58,6 +77,57 @@ test.describe('Flashcards home', () => {
     await expect(page.locator('.fc-tiles [aria-current]')).toHaveAttribute('data-set', '2');
     await expect(page.locator('#tab-1')).toContainText('17 / 100');
     await expect(page.locator('#meter-h')).toContainText('You know 17 words');
+    // Home for a learner who has started: the bar, then today, then the week ahead.
+    expect(await firstOf(page)).toBe('bar');
+    await expect(page.locator('#today + .fc-week')).toHaveCount(1);
+    await expect(page.locator('.fc-week li')).toHaveCount(7);
+    await expect(page.locator('.fc-week li.today')).toHaveText(/Today\s*3/);
+    // The 3 words that are not known yet show on the bar and in its line.
+    await expect(page.locator('#meter-h')).toContainText('3 more are being learned.');
+    await expect(page.locator('#lg-learning')).toBeVisible();
+    await expect(page.locator('#strip')).toHaveAttribute('aria-label', /Stage 1: 17 of 100 words known, 3 being learned/);
+    const stripe = await page.locator('#strip [data-stage="1"] .lr').boundingBox();
+    const stage = await page.locator('#strip [data-stage="1"]').boundingBox();
+    expect(stripe!.width / stage!.width).toBeCloseTo(0.03, 2);
+    expect((stripe!.x - stage!.x) / stage!.width).toBeCloseTo(0.17, 2);
+  });
+
+  test('the bar is first before the page script runs, so the page does not jump', async ({ page }) => {
+    const now = Date.now();
+    await seed(page, { v: 1, startedAt: now, cards: { [sets[0][0]]: { box: 2, due: now + DAY } }, myWords: {} });
+    await page.route('**/_astro/*.js', r => r.abort());
+    await page.goto('/flashcards/');
+    expect(await firstOf(page)).toBe('bar');
+    await expect(page.getByRole('heading', { name: 'Start with Set 1' })).toBeVisible(); // the page script did not run
+  });
+
+  test('a review left before its end: what is left, and a button to finish it', async ({ page }) => {
+    await page.clock.setFixedTime(new Date('2027-01-05T10:00:00'));
+    const now = new Date('2027-01-05T10:00:00').getTime(), MIN = 60_000;
+    await seed(page, { v: 1, startedAt: now - 5 * MIN, myWords: {}, cards: {
+      [sets[0][0]]: { box: 2, due: now - 5 * MIN + DAY, seen: now - 5 * MIN },   // new today, right
+      [sets[0][1]]: { box: 1, due: now + 6 * MIN, seen: now - 4 * MIN } } });    // new today, missed
+    await page.goto('/flashcards/');
+    await expect(page.getByRole('heading', { name: '9 words left for today' })).toBeVisible();
+    await expect(page.locator('#today')).toContainText('You stopped before the end: 8 are not answered yet and 1 you missed. About 4 minutes.');
+    await expect(page.locator('.fc-week li.today')).toHaveText(/Today\s*1/);
+    await page.getByRole('link', { name: 'Finish today’s review' }).click();
+    await expect(page.locator('.sv-top')).toContainText('9 words to go');
+    await expect(page.locator('.fc-face.front .fc-word')).toHaveText(cardData.get(sets[0][1])!.ar); // the missed word first
+  });
+
+  test('nothing due: when the next review is and how many words, and a tick on today', async ({ page }) => {
+    await page.clock.setFixedTime(new Date('2027-01-05T10:00:00'));
+    const now = new Date('2027-01-05T10:00:00').getTime();
+    const cards = Object.fromEntries(sets[0].slice(0, 10).map(k => [k, { box: 2, due: now - 3_600_000 + DAY, seen: now - 3_600_000 }]));
+    await seed(page, { v: 1, startedAt: now - 3_600_000, myWords: {}, cards });
+    await page.goto('/flashcards/');
+    await expect(page.getByRole('heading', { name: 'Done for today' })).toBeVisible();
+    await expect(page.locator('#today')).toContainText('Nothing is due. Your next review is tomorrow: 10 words.');
+    await expect(page.getByRole('link', { name: 'Look at Set 1' })).toHaveAttribute('href', '/flashcards/set-1/');
+    await expect(page.locator('.fc-week li.today.ok')).toContainText('nothing left');
+    await expect(page.locator('.fc-week li').nth(1)).toHaveText(/Wed\s*10/);
+    await expect(page.locator('#meter-h')).toHaveText('10 words are being learned. A word counts as known after three right answers spread over four days.');
   });
 
   test('blocked storage still offers Start and says progress will not stay', async ({ page }) => {
@@ -120,6 +190,7 @@ test.describe('Flashcards review', () => {
     await page.goto('/flashcards/review/');
     await expect(page.locator('.sv-top')).toContainText('10 words to go');
     const meet = page.locator('.fc-face.meet');
+    await listens(page, meet.locator('.ayah-play'));
     for (let i = 0; i < 5; i++) {
       const c = cardData.get(sets[0][i])!;
       await expect(meet.locator('.fc-kind')).toHaveText(`New word · ${i + 1} of 5`);
@@ -148,6 +219,7 @@ test.describe('Flashcards review', () => {
     await expect(back.locator('.fc-det-m')).toHaveText(gloss(sets[0][0]));
     await expect(back.locator('.fc-vtop .ar')).toHaveText(cardData.get(sets[0][0])!.ar);
     await expect(back.locator('.ayah-play')).toHaveAttribute('data-audio-src', /everyayah\.com/);
+    await listens(page, back.locator('.ayah-play'));
     expect((await saved(page)).cards[sets[0][0]].box).toBe(2);
     await expect(page.locator('.sv-top')).toContainText('9 words to go');
     await page.getByRole('button', { name: /Next card/ }).click();
@@ -316,6 +388,7 @@ test.describe('Flashcards set pages', () => {
     expect(shown).toEqual(sets[4].map(k => cardData.get(k)!.ar));
     await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', /\/flashcards\/set-5\/$/);
     await expect(page.locator('meta[name="description"]')).toHaveAttribute('content', /Set 5/);
+    await expect(page.locator('.fc-groups')).toHaveText('New words come five at a time: you see them first, then you are asked.');
     await page.getByRole('link', { name: 'Start this set' }).click();
     await expect(page).toHaveURL(/\/flashcards\/review\/\?set=5$/);
     await expect(page.locator('.fc-word')).toHaveText(cardData.get(sets[4][0])!.ar);
@@ -411,6 +484,17 @@ test.describe('Flashcards accessibility (axe, WCAG 2.1 AA, page content)', () =>
     return r.violations.map(v => `${v.id}: ${v.nodes.map(n => n.target.join(' ')).join(', ')}`);
   };
   test('home', async ({ page }) => { await page.goto('/flashcards/'); expect(await scan(page)).toEqual([]); });
+  test('home, for a learner who has started: the bar with words being learned, and the week ahead', async ({ page }) => {
+    const now = Date.now();
+    const cards = Object.fromEntries(sets[0].map((k, i) => [k, i < 8 ? { box: 5, due: now + 9e8, seen: 1 } : { box: 2, due: now + (i % 3) * DAY - 1000, seen: 1 }]));
+    await seed(page, { v: 1, startedAt: now, cards, myWords: {} });
+    await page.goto('/flashcards/');
+    await expect(page.locator('.fc-week li')).toHaveCount(7);
+    expect(await scan(page)).toEqual([]);
+    await page.setViewportSize({ width: 390, height: 844 });
+    expect(await scan(page)).toEqual([]);
+    expect(await page.evaluate(() => { scrollTo(999, scrollY); return scrollX; })).toBe(0);
+  });
   test('set page', async ({ page }) => { await page.goto('/flashcards/set-1/'); expect(await scan(page)).toEqual([]); });
   test('review: choice card, before and after picking', async ({ page }) => {
     await page.goto('/flashcards/review/');

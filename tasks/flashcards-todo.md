@@ -456,7 +456,7 @@ Not changed: the sets, the seven boxes and their waits, the saved progress (same
   - Acceptance: the numbers in the first line add up. The messages for nothing due and for a file that did not load are still there.
   - Files: the shell and the two review scripts, `flashcards.css`, the spec files. Depends on: F3. Size: M
 
-- [ ] **F5: Home pages (Home 2)**
+- [x] **F5: Home pages (Home 2)**
   - First visit: the Start block first and shorter, "Start at" behind "Used flashcards on another device?". Coming back: the bar first, as now,
     then today, then the week ahead. New states: left unfinished, and how many words the next review has. The bar shows words being learned
     with stripes and a label. The fill of the bar stays as it is (by words known in a stage) and sits in one function. The verb home gets the
@@ -466,7 +466,7 @@ Not changed: the sets, the seven boxes and their waits, the saved progress (same
   - Files: `src/pages/flashcards/index.astro`, `verbs/index.astro`, `src/scripts/flashcards-home.ts`, `flashcards-verb-home.ts`,
     `flashcards-common.ts`, `flashcards.css`, the spec files. Depends on: F1. Size: M
 
-- [ ] **F6: Set pages**
+- [x] **F6: Set pages**
   - A line that says new words come five at a time. On a verb set page, a key for the lines under the letters.
   - Files: `src/pages/flashcards/set-[n].astro`, `verbs/set-[n].astro`, `flashcards.css`. Size: S
 

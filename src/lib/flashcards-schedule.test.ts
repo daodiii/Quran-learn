@@ -2,7 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { GAPS, BOXES, TOTAL_WORDS, answer, cardType, session, startAt, known, isDue, weekAhead, nextReview, learning, answeredToday, dayStart, type Cards } from './flashcards-schedule.ts';
+import { GAPS, BOXES, TOTAL_WORDS, answer, cardType, session, startAt, known, isDue, weekAhead, nextReview, learning, answeredToday, missed, dayStart, type Cards } from './flashcards-schedule.ts';
 
 const T = 1_000_000_000_000;
 const MIN = 60_000, DAY = 86_400_000;
@@ -214,4 +214,16 @@ test('answeredToday: counts answers since midnight, in any box, and not yesterda
   assert.equal(answeredToday(c, NOON), 3);
   assert.equal(answeredToday({}, NOON), 0);
   assert.equal(answeredToday(startAt({}, sets, 2, NOON - 5 * DAY), NOON), 0, 'words placed by Start at days ago were never answered');
+  // Set 3 placed today is due in 3 days, the wait of its box: without `seen` it would look answered just now.
+  assert.equal(answeredToday(startAt({}, sets, 6, NOON), NOON), 0);
+  assert.equal(answeredToday(startAt({}, sets, 6, NOON - DAY), NOON), 0);
+  assert.equal(answeredToday({ w: { box: 1, due: NOON } }, NOON), 0, 'a word from the finder was never answered here');
+});
+
+test('missed: words in box 1 that an answer put there', () => {
+  let c: Cards = { finder: { box: 1, due: NOON - 1000 } };
+  c = answer(c, 'a', false, NOON);
+  c = answer(c, 'b', true, NOON);
+  assert.equal(missed(c), 1);
+  assert.equal(missed(answer(c, 'a', true, NOON + MIN)), 0);
 });

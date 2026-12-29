@@ -1,10 +1,10 @@
 // tests/flashcards-verbs.spec.ts: the verb deck (docs/superpowers/specs/2026-12-13-flashcards-design.md, Release 3).
-import { test, expect, type Page } from '@playwright/test';
+import { test, expect, type Locator, type Page } from '@playwright/test';
 import { readFileSync } from 'node:fs';
 
 const file = JSON.parse(readFileSync('src/data/flashcards/verb-sets.json', 'utf8'));
 const sets: string[][] = file.sets.map((s: { words: { k: string }[] }) => s.words.map(w => w.k));
-interface Card { k: string; ar: string; en: string; count: number; note: string | null }
+interface Card { k: string; ar: string; en: string; count: number; note: string | null; parts: { role: string }[] }
 const cards = new Map<string, Card>();
 for (let n = 1; n <= sets.length; n++) for (const c of JSON.parse(readFileSync(`public/data/flashcards/verbs/set-${n}.json`, 'utf8')).cards) cards.set(c.k, c);
 const KEY = 'qg-flashcards-verbs', WORDS = 'qg-flashcards';
@@ -18,6 +18,13 @@ const saved = (page: Page) => page.evaluate(k => JSON.parse(localStorage.getItem
 const option = (page: Page, text: string) => page.locator('.fc-opt', { has: page.getByText(text, { exact: true }) });
 const formOn = async (page: Page) => (await page.locator('.fc-word').textContent())!.normalize('NFC');
 const arOf = (k: string) => cards.get(k)!.ar.normalize('NFC');
+/** Listen asks for the recitation of the verse (answered here, so no test plays sound from the network). */
+const listens = async (page: Page, button: Locator) => {
+  await page.route(/everyayah\.com/, r => r.fulfill({ status: 404, body: '' }));
+  const asked = page.waitForRequest(/everyayah\.com\/.+\.mp3/);
+  await button.click();
+  await asked;
+};
 /** New forms are shown first, five at a time: goes past them to the next question. */
 const pastMeets = async (page: Page) => {
   await page.locator('.fc-face, .fc-done').first().waitFor();
@@ -35,10 +42,11 @@ const small = (page: Page) => page.locator('main a:visible, main button:visible,
 test.describe('Verb review', () => {
   test('a first review: 5 new forms, only the files it needs, and the ayah without its meaning', async ({ page }) => {
     const files: string[] = [];
-    page.on('request', r => { if (r.url().includes('/data/')) files.push(new URL(r.url()).pathname); });
+    page.on('request', r => { if (r.url().includes('/data/flashcards/')) files.push(new URL(r.url()).pathname); });
     await page.goto('/flashcards/verbs/review/');
     await expect(page.locator('.sv-top')).toContainText('5 forms to go');
     await expect(page.locator('header, footer')).toHaveCount(0); // the study view: no site menu
+    await listens(page, page.locator('.fc-face.meet .ayah-play'));
     // Each new form is shown first: what it means and how it is built.
     for (let i = 0; i < 5; i++) {
       const meet = page.locator('.fc-face.meet');
@@ -72,6 +80,7 @@ test.describe('Verb review', () => {
     await expect(more.locator('table')).toBeVisible();
     await expect(page.locator('.fc-face.back .fc-wbw small').first()).toBeVisible();
     await expect(page.locator('.fc-face.back .ayah-play')).toHaveAttribute('data-audio-src', /everyayah\.com/);
+    await listens(page, page.locator('.fc-face.back .ayah-play'));
     expect((await saved(page)).cards[sets[0][0]].box).toBe(2);
     await page.getByRole('button', { name: /Next card/ }).click();
     const right = cards.get(sets[0][1])!.en;
@@ -224,6 +233,10 @@ test.describe('Verb home', () => {
   test('a first visit: Set 1, when to start, the table and the shares from the data', async ({ page }) => {
     await page.goto('/flashcards/verbs/');
     await expect(page.getByRole('heading', { name: 'Start with Set 1' })).toBeVisible();
+    await expect(page.locator('#today')).toContainText('5 new forms, about 3 minutes.');
+    await expect(page.locator('#today')).toContainText('You meet the forms, then you are asked about them.');
+    await expect(page.locator('#start-at')).toBeHidden(); // behind "Used the verb cards on another device?"
+    await expect(page.locator('.fc-week')).toHaveCount(0);
     await expect(page.locator('#when-to-start')).toContainText('Good to start after word Set 4');
     await expect(page.locator('#known')).toBeHidden();
     const used = all.reduce((t, k) => t + cards.get(k)!.count, 0);
@@ -245,6 +258,9 @@ test.describe('Verb home', () => {
     await expect(page.locator('#known')).toContainText('You know 47 verb forms. They make up about');
     await expect(page.getByRole('heading', { name: '1 verb form due today' })).toBeVisible();
     await expect(page.locator('#today')).toContainText('1 to go over, then 5 new from Set 3');
+    await expect(page.locator('#today + .fc-week li')).toHaveCount(7);
+    await expect(page.locator('.fc-week li.today')).toHaveText(/Today\s*1/);
+    await expect(page.locator('.fc-week')).toContainText('Forms that come back for review each day. New forms come after them.');
     await expect(page.locator('#when-to-start')).toBeHidden();
     const says = all.filter(k => k.endsWith('|IMPF|3MP')), got = all.slice(0, 47).filter(k => k.endsWith('|IMPF|3MP'));
     await expect(page.locator('[data-form="IMPF|3MP"] small')).toHaveText(`${got.length} of ${says.length}`);
@@ -257,11 +273,19 @@ test.describe('Verb home', () => {
     await seed(page, KEY, verbs(Object.fromEntries(all.map(k => [k, { box: 4, due: Date.now() + 86_400_000, seen: 1 }]))));
     await page.goto('/flashcards/verbs/');
     await expect(page.getByRole('heading', { name: 'Done for today' })).toBeVisible();
-    await expect(page.locator('#today')).toContainText('Your next review is tomorrow');
+    await expect(page.locator('#today')).toContainText('Nothing is due. Your next review is tomorrow: 200 verb forms.');
+    await expect(page.locator('.fc-week li.today.ok')).toContainText('nothing left');
+  });
+
+  test('forms being learned are named before any is known', async ({ page }) => {
+    await seed(page, KEY, verbs(Object.fromEntries(sets[0].slice(0, 3).map(k => [k, { box: 2, due: Date.now() + FAR, seen: 1 }]))));
+    await page.goto('/flashcards/verbs/');
+    await expect(page.locator('#known')).toHaveText('3 verb forms are being learned. A form counts as known after three right answers spread over four days.');
   });
 
   test('Start at Set 3 puts Sets 1 and 2 into light review and starts at Set 3', async ({ page }) => {
     await page.goto('/flashcards/verbs/');
+    await page.getByText('Used the verb cards on another device?').click();
     await page.getByLabel('Start at').selectOption('3');
     await page.getByRole('button', { name: 'Start', exact: true }).click();
     await expect(page).toHaveURL(/\/flashcards\/verbs\/review\/\?start=3$/);
@@ -354,7 +378,13 @@ test('end to end: start on the home page, finish, and come back the next day', a
   await page.getByRole('link', { name: 'Start Set 1' }).click();
   await answer(sets[0].slice(0, 2), 5);
   await page.reload();
-  await answer(sets[0].slice(2, 5), 3);
+  await answer(sets[0].slice(2, 3), 3);
+  // Left before the end: the home page says what is left and offers to finish.
+  await page.goto('/flashcards/verbs/');
+  await expect(page.getByRole('heading', { name: '2 verb forms left for today' })).toBeVisible();
+  await expect(page.locator('#today')).toContainText('You stopped before the end: 2 are not answered yet. About 1 minute.');
+  await page.getByRole('link', { name: 'Finish today’s review' }).click();
+  await answer(sets[0].slice(3, 5), 2);
   await expect(page.getByRole('heading', { name: 'Done for today' })).toBeVisible();
   await page.getByRole('link', { name: 'Back to Verbs' }).click();
   await expect(page.getByRole('heading', { name: 'Done for today' })).toBeVisible(); // no more new forms today
@@ -408,6 +438,7 @@ test.describe('Verb progress is safe', () => {
     await page.addInitScript(() => Object.defineProperty(window, 'localStorage', { get() { throw new DOMException('blocked', 'SecurityError'); } }));
     await page.goto('/flashcards/verbs/');
     await expect(page.locator('#today')).toContainText('will not stay');
+    await page.getByText('Used the verb cards on another device?').click();
     await page.getByLabel('Start at').selectOption('3');
     await page.getByRole('button', { name: 'Start', exact: true }).click();
     expect(await formOn(page)).toBe(arOf(sets[2][0]));
@@ -444,5 +475,24 @@ test.describe('Verb progress is safe', () => {
       await page.goto(`/flashcards/verbs/set-${n}/`);
       await expect(page.locator('main')).toContainText(`20 forms that appear ${uses.toLocaleString('en-US')} times in the Quran: ${((100 * uses) / 19356).toFixed(1)}%`);
     }
+  });
+
+  test('set pages: a key for the lines under the letters, naming only the marks on the page', async ({ page }) => {
+    const lines = { front: 'solid line: a front letter', end: 'dotted line: an ending', attached: 'dashed line: a joined word' };
+    const seen = new Set<string>();
+    for (let n = 1; n <= sets.length; n++) {
+      const roles = new Set(sets[n - 1].flatMap(k => cards.get(k)!.parts.map(p => p.role)));
+      const sig = Object.keys(lines).map(r => (roles.has(r) ? 1 : 0)).join('');
+      if (seen.has(sig)) continue; // one page for each mix of marks
+      seen.add(sig);
+      await page.goto(`/flashcards/verbs/set-${n}/`);
+      await expect(page.locator('.fc-groups')).toHaveText('New forms come five at a time: you see them first, then you are asked.');
+      for (const [role, text] of Object.entries(lines)) {
+        if (roles.has(role)) await expect(page.locator('.fc-key'), `Set ${n}`).toContainText(text);
+        else await expect(page.locator('.fc-key'), `Set ${n}`).not.toContainText(text);
+      }
+      await expect(page.locator(`.fc-key .p-front, .fc-key .p-end, .fc-key .p-attached`)).toHaveCount([...roles].filter(r => r in lines).length);
+    }
+    expect(seen.size).toBeGreaterThan(0);
   });
 });

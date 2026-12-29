@@ -5,6 +5,8 @@
  * sets of one stage at a time (layout E, docs/redesign/mockups/flashcards/e50-tiles.html). Everything shown here is
  * built from src/data/flashcards/sets.json; a client script (flashcards-home.ts) fills the Today block, opens the
  * learner's stage and colours the bar from the progress on this device. Without JavaScript every stage is open.
+ * A first visit has the Start block first. For a learner who has started the bar comes first, then today, then the
+ * week ahead (docs/redesign/mockups/flashcards/flow.html, Home 2): a small inline script moves the bar before paint.
  */
 import { metaTitle, metaDescription } from '../../lib/seo';
 import SiteNav from '../../components/SiteNav.astro';
@@ -16,6 +18,7 @@ import '../../styles/learn.css';
 import '../../styles/flashcards.css';
 import setsFile from '../../data/flashcards/sets.json';
 import { STAGES } from '../../lib/flashcards-stages';
+import { NEW_PER_DAY } from '../../lib/flashcards-schedule';
 
 const { total, sets } = setsFile;
 const sumCounts = (n: number) => sets.slice(0, n).reduce((t, s) => t + s.words.reduce((a, w) => a + w.count, 0), 0);
@@ -66,39 +69,51 @@ const ogImageURL = new URL('/images/og-default.jpg', Astro.site);
   <h1 class="h1">Flashcards</h1>
   <p class="dek">{fmt(wordCount)} words make up {allShare}% of the Quran’s words. Learn them 20 at a time, most common first.</p>
 
-  <section class="fc-meter" aria-labelledby="meter-h">
+  <section class="fc-today" id="today" aria-labelledby="today-h">
+    <h2 id="today-h">Start with Set 1</h2>
+    <p>{NEW_PER_DAY} new words, about {Math.round((NEW_PER_DAY * 30) / 60)} minutes.</p>
+    <a class="fc-btn" href="/flashcards/review/" id="start">Start Set 1</a>
+    <p class="fc-quiet">You meet the words five at a time, then you are asked about them. No account needed. Your progress stays on this device.</p>
+    <details class="fc-dev js-only">
+      <summary>Used flashcards on another device?</summary>
+      <form class="fc-start" id="start-at">
+        <label for="start-set">Start at</label>
+        <select id="start-set">{stages.map((st) => (
+          <optgroup label={`Stage ${st.n}`}>{st.sets.map((s) => <option value={s.n}>Set {s.n}</option>)}</optgroup>
+        ))}</select>
+        <button class="fc-btn" type="submit">Start</button>
+        <p class="fc-start-help">Pick the set you were on. The sets before it go into light review.</p>
+      </form>
+    </details>
+    <noscript><p class="fc-nosave">Flashcards need JavaScript. The <a href="/resources/200-most-used-words/">200 most used words</a> page works without it.</p></noscript>
+  </section>
+
+  <section class="fc-meter" id="meter" aria-labelledby="meter-h">
     <div class="fc-meter-k">
       <p id="meter-h">Set 1 alone is <b>{sets[0].share}% of the Quran’s words</b>.</p>
       <small>Bar = all {fmt(total)} words of the Quran</small>
     </div>
     <div class="fc-strip" id="strip" role="img" aria-label={`Six stages. ${stages.map((s) => `Stage ${s.n}: ${s.share}% of the Quran’s words`).join('. ')}.`}>
       {stages.map((s) => (
-        <div class={s.n === 1 ? 'now' : 'next'} data-stage={s.n} style={`width:${s.share}%`}><span>Stage {s.n} · {s.share}%</span></div>
+        <div class={s.n === 1 ? 'now' : 'next'} data-stage={s.n} style={`width:${s.share}%`}><b class="lr"></b><span>Stage {s.n}<em> · {s.share}%</em></span></div>
       ))}
     </div>
     <div class="fc-axis" aria-hidden="true" style={`--at:${allShare}%`}><span>0%</span><span class="mid">All {sets.length} sets: {allShare}%</span></div>
     <p class="fc-legend">
       <span><i style="background:var(--accent)"></i>Known</span>
+      <span id="lg-learning" hidden><i class="lr"></i>Learning</span>
       <span><i style="background:var(--amber-tint);border:1px solid var(--accent-2)"></i>Stage you are in</span>
       <span><i style="background:var(--teal-tint)"></i>Still to learn</span>
       <span><i style="background:repeating-linear-gradient(135deg,var(--soft) 0 3px,var(--surface) 3px 6px);border:1px solid var(--line-2)"></i>Rarer words, not in the sets</span>
     </p>
   </section>
-
-  <section class="fc-today" id="today" aria-labelledby="today-h">
-    <h2 id="today-h">Start with Set 1</h2>
-    <p>About 5 minutes. No account needed, your progress stays on this device.</p>
-    <a class="fc-btn" href="/flashcards/review/" id="start">Start Set 1</a>
-    <form class="fc-start js-only" id="start-at">
-      <label for="start-set">Start at</label>
-      <select id="start-set">{stages.map((st) => (
-        <optgroup label={`Stage ${st.n}`}>{st.sets.map((s) => <option value={s.n}>Set {s.n}</option>)}</optgroup>
-      ))}</select>
-      <button class="fc-btn" type="submit">Start</button>
-      <p class="fc-start-help">Used flashcards on another device? Pick the set you were on. The sets before it go into light review.</p>
-    </form>
-    <noscript><p class="fc-nosave">Flashcards need JavaScript. The <a href="/resources/200-most-used-words/">200 most used words</a> page works without it.</p></noscript>
-  </section>
+  <!-- A learner who has started gets the bar first. Done here, before the first paint, so the page does not jump. -->
+  <script is:inline>
+    try {
+      var s = JSON.parse(localStorage.getItem('qg-flashcards') || '{}'), t = document.getElementById('today');
+      if (Object.keys(s.cards || {}).length || Object.keys(s.myWords || {}).length) t.parentNode.insertBefore(document.getElementById('meter'), t);
+    } catch (e) {}
+  </script>
 
   <section class="fc-stages" aria-labelledby="sets-h">
     <h2 id="sets-h" class="fc-sr">Sets</h2>

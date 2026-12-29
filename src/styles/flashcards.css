@@ -35,6 +35,13 @@
 .fc-strip span{position:absolute;left:12px;top:50%;transform:translateY(-50%);padding:2px 0;font-size:.85rem;font-weight:500;white-space:nowrap}
 .fc-strip>div:not(:first-child) span{display:none}
 .fc-strip .part span{left:8px;padding:2px 8px;border-radius:6px;background:var(--surface)}
+.fc-strip span em{font-style:normal}
+/* Known is solid; words being learned are a striped stretch after it. While the fill is short, the label sits after it. */
+.fc-strip>div>b.lr{position:absolute;top:0;bottom:0;left:var(--k,0%);width:var(--l,0%);background:repeating-linear-gradient(135deg,var(--accent) 0 3px,var(--teal-tint) 3px 7px)}
+.fc-strip .part.far span{left:calc(var(--k,0%) + var(--l,0%) + 10px);padding:2px 0;background:none}
+.fc-legend i.lr{background:repeating-linear-gradient(135deg,var(--accent) 0 2px,var(--teal-tint) 2px 5px)}
+.fc-legend [hidden]{display:none}
+.fc-meter-k p span{color:var(--muted)}
 .fc-strip .lit span{color:var(--on-accent)}
 .fc-axis{position:relative;height:1.3rem;margin-top:6px;font-size:.8rem;color:var(--muted)}
 .fc-axis span{position:absolute;top:0}
@@ -56,6 +63,10 @@
 .fc-start label{font-weight:500}
 .fc-start select{min-height:48px;padding:0 2.2rem 0 .9rem;font:inherit;border:1.5px solid var(--line-2);border-radius:12px;background:var(--surface);color:var(--ink)}
 .fc-start-help{font-size:.92rem;max-width:44ch}
+.fc-today .fc-quiet{margin:12px 0 0;font-size:.92rem;opacity:.85}
+.fc-dev{margin-top:18px;padding-top:6px;border-top:1px solid oklch(100% 0 0/.18)}
+.fc-dev summary{display:flex;align-items:center;min-height:44px;cursor:pointer;font-weight:500}
+.fc-dev .fc-start{margin-top:4px;padding-top:0;border:0}
 .fc-nosave{margin-top:14px!important;padding:10px 12px;border-radius:10px;background:oklch(100% 0 0/.1);font-size:.92rem}
 .fc-mine{margin-top:20px;padding-top:16px;border-top:1px solid oklch(100% 0 0/.18);font-size:.95rem}
 .fc-mine a{color:inherit}
@@ -90,6 +101,7 @@ html:not(.js) .fc-stage+.fc-stage{margin-top:32px}
   .fc-today{display:block}
   .fc-today .fc-btn{width:100%}
   .fc-today>.fc-btn{margin-top:18px}
+  .fc-strip .part span em{display:none}
 }
 
 /* ---------- Review: the study view (docs/redesign/mockups/flashcards/flow.html). Nothing but the card. ---------- */
@@ -303,6 +315,11 @@ mark.fc-hit{background:var(--amber-tint);color:inherit;border-radius:6px;padding
 .fc .crumb a{display:inline-flex;align-items:center;min-height:44px;text-decoration:none}
 .fc .crumb a:hover{color:var(--ink);text-decoration:underline}
 .fc-go{margin-top:22px}
+.fc-groups{margin:.6rem 0 0;font-size:.95rem;color:var(--muted)}
+/* What the lines under the letters of a verb form mean. */
+.fc-key{display:flex;flex-wrap:wrap;gap:6px 22px;margin:18px 0 0;font-size:.95rem;color:var(--muted)}
+.fc-key>span{display:inline-flex;align-items:center}
+.fc-key .ar{font-size:1.5rem;line-height:1.6;margin-right:.45rem}
 .fc-minewords{margin-top:36px;padding:22px 24px;border:1px solid var(--line);border-radius:18px;background:var(--surface);display:grid;gap:.5rem;justify-items:start;max-width:62ch}
 .fc-minewords h2{margin:0;font-size:1.1rem;font-weight:600}
 .fc-minewords p{margin:0}

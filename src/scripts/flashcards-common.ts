@@ -11,6 +11,8 @@ export function h(tag: string, attrs: Record<string, string> = {}, ...kids: Kid[
   for (const k of kids) if (k) n.append(k);
   return n;
 }
+/** The kids that are there, for replaceChildren and append (which would print "null"). */
+export const real = (kids: Kid[]) => kids.filter((k): k is Node | string => !!k);
 export const ar = (text: string, extra = ''): HTMLElement =>
   h('span', { class: `ar ${extra}`.trim(), lang: 'ar', dir: 'rtl' }, text);
 
@@ -67,4 +69,40 @@ export function weekSection(cards: Cards, now: number, opts: { title: string; wh
     h('ol', {}, ...days.map((n, i) => h('li', { class: [i ? '' : 'today', n ? '' : i ? 'none' : 'ok'].filter(Boolean).join(' ') },
       h('small', {}, name(i)),
       n || i ? h('b', {}, String(n)) : h('b', {}, svg(icon.tick), h('span', { class: 'vh' }, 'nothing left'))))));
+}
+
+/** "You stopped before the end: 4 are not answered yet and 2 you missed." */
+export function stoppedText(open: number, missed: number): string {
+  const parts = [
+    open ? `${open.toLocaleString('en-US')} ${open === 1 ? 'is' : 'are'} not answered yet` : '',
+    missed ? `${missed.toLocaleString('en-US')} you missed${open ? '' : missed === 1 ? ' comes back' : ' come back'}` : '',
+  ].filter(Boolean);
+  return `You stopped before the end: ${parts.join(' and ')}.`;
+}
+
+export interface Today {
+  due: number; fresh: number;                 // to go over, and new
+  missed: number; answered: number;           // of the due ones, missed and not yet right; answered since midnight
+  next: { at: number; words: number } | null; // the next review after today
+  set?: number | null;                        // the set new ones come from
+}
+/**
+ * What the Today block of a home page holds: a review to start, a review that was left before its end, or nothing
+ * due and when the next one is. `one` is "word" or "verb form"; `line` is the page's own "14 words to go over, then …".
+ */
+export function todayKids(t: Today, now: number, o: { one: string; line: string; review: string; setHref: string }): (Node | string)[] {
+  const total = t.due + t.fresh;
+  const mins = plural(Math.max(1, Math.round((t.due * 20 + t.fresh * 30) / 60)), 'minute');
+  if (total && t.answered && (t.missed || t.fresh)) return [
+    h('h2', { id: 'today-h' }, `${plural(total, o.one)} left for today`),
+    h('p', {}, `${stoppedText(total - t.missed, t.missed)} About ${mins}.`),
+    h('a', { class: 'fc-btn', href: o.review }, 'Finish today’s review')];
+  if (total) return [
+    h('h2', { id: 'today-h' }, t.due ? `${plural(t.due, o.one)} due today` : `${plural(t.fresh, `new ${o.one}`)} today`),
+    h('p', {}, `${o.line}. About ${mins}.`),
+    h('a', { class: 'fc-btn', href: o.review }, 'Start review')];
+  return real([
+    h('h2', { id: 'today-h' }, 'Done for today'),
+    h('p', {}, t.next ? `Nothing is due. Your next review is ${whenText(t.next.at, now)}: ${plural(t.next.words, o.one)}.` : 'Nothing is due.'),
+    t.set ? h('a', { class: 'fc-btn quiet', href: o.setHref }, `Look at Set ${t.set}`) : null]);
 }

@@ -1,12 +1,12 @@
 // src/scripts/flashcards-verb-home.ts
 // /flashcards/verbs/: fills today's review, the forms the learner knows, the who-and-when table and the set tiles from
-// progress saved on this device. A first visit keeps the page as built.
+// progress saved on this device. A first visit keeps the page as built. A learner who has started also sees the week ahead.
 
 import * as store from '../lib/flashcards-verb-store';
 import * as words from '../lib/flashcards-store';
-import { KNOWN_BOX, startAt } from '../lib/flashcards-schedule';
+import { KNOWN_BOX, startAt, learning, answeredToday, missed, nextReview } from '../lib/flashcards-schedule';
 import { whenWho } from '../lib/flashcards-verb-text';
-import { h, setsData, setProgress, canSave, pct, plural, whenText, NO_SAVE } from './flashcards-common';
+import { h, setsData, setProgress, canSave, pct, plural, todayKids, weekSection, NO_SAVE } from './flashcards-common';
 
 const { data, sets, counts } = setsData();
 const now = Date.now(), saving = canSave();
@@ -16,11 +16,11 @@ const started = Object.keys(state.cards).length > 0;
 const today = document.getElementById('today')!;
 
 function paint() {
-  const k = store.knownForms(state.cards, counts, data.total), known = document.getElementById('known')!;
-  if (k.forms) {
-    known.replaceChildren('You know ', h('b', {}, plural(k.forms, 'verb form')), `. ${k.forms === 1 ? 'It makes' : 'They make'} up about `, h('b', {}, pct(k.share)), ' of the verbs in the Quran.');
-    known.hidden = false;
-  }
+  const k = store.knownForms(state.cards, counts, data.total), known = document.getElementById('known')!, busy = learning(state.cards);
+  if (k.forms) known.replaceChildren('You know ', h('b', {}, plural(k.forms, 'verb form')), `. ${k.forms === 1 ? 'It makes' : 'They make'} up about `, h('b', {}, pct(k.share)), ' of the verbs in the Quran.',
+    busy ? ` ${busy.toLocaleString('en-US')} more ${busy === 1 ? 'is' : 'are'} being learned.` : '');
+  else if (busy) known.replaceChildren(h('b', {}, plural(busy, 'verb form')), ` ${busy === 1 ? 'is' : 'are'} being learned. A form counts as known after three right answers spread over four days.`);
+  known.hidden = !k.forms && !busy;
   document.querySelectorAll<HTMLElement>('.fc-map [data-form]').forEach(td => {
     const list = sets.flat().filter(x => whenWho(x).join('|') === td.dataset.form);
     const got = list.filter(x => (state.cards[x]?.box ?? 0) >= KNOWN_BOX).length;
@@ -44,20 +44,15 @@ function renderToday() {
   const met = words.read().cards;
   hint.hidden = started || sets[0].every(k => met[k.split('|').slice(0, 2).join('|')]);
   if (!started) return; // first visit: the built page is already right
+  // A saved form that is in no set (none today) has no card: it is left out of every count here.
+  const mine = Object.fromEntries(Object.entries(state.cards).filter(([k]) => k in counts));
   const due = ses.due.filter(k => k in counts).length, fresh = ses.fresh.length;
-  if (due || fresh) {
-    const parts = [due ? `${due} to go over` : '', fresh ? `${fresh} new from Set ${ses.set}` : ''].filter(Boolean);
-    today.replaceChildren(
-      h('h2', { id: 'today-h' }, due ? `${plural(due, 'verb form')} due today` : `${plural(fresh, 'new verb form')} today`),
-      h('p', {}, `${parts.join(', then ')}. About ${plural(Math.max(1, Math.round((due * 20 + fresh * 30) / 60)), 'minute')}.`),
-      h('a', { class: 'fc-btn', href: '/flashcards/verbs/review/' }, 'Start review'));
-  } else {
-    const next = Math.min(...Object.values(state.cards).map(c => c.due));
-    today.replaceChildren(
-      h('h2', { id: 'today-h' }, 'Done for today'),
-      h('p', {}, `Nothing is due. Your next review is ${whenText(next, now)}.`),
-      ses.set ? h('a', { class: 'fc-btn quiet', href: `/flashcards/verbs/set-${ses.set}/` }, `Look at Set ${ses.set}`) : '');
-  }
+  const parts = [due ? `${due} to go over` : '', fresh ? `${fresh} new from Set ${ses.set}` : ''].filter(Boolean);
+  today.replaceChildren(...todayKids(
+    { due, fresh, missed: missed(mine), answered: answeredToday(mine, now), next: nextReview(mine, now), set: ses.set }, now,
+    { one: 'verb form', line: parts.join(', then '), review: '/flashcards/verbs/review/', setHref: `/flashcards/verbs/set-${ses.set}/` }));
+  document.querySelector('.fc-week')?.remove();
+  today.after(weekSection(mine, now, { title: 'The week ahead', what: 'Forms' }));
 }
 
 // "Start at Set N": Sets 1…N−1 go into light review, new forms come from Set N.

@@ -105,12 +105,20 @@ export const learning = (cards: Cards): number => Object.values(cards).filter(c 
 
 /**
  * Words answered since midnight. No answer time is saved: it is the due time less the wait of the card's box.
- * (Words placed by "Start at" on this same day can count too; they were never answered.)
+ * Only words first met in the flashcards count (they have `seen`): a word placed by "Start at" or brought from the
+ * finder has a due time that no answer made, so it would be counted on a day it was never answered.
  */
 export function answeredToday(cards: Cards, now: number): number {
   const start = dayStart(now);
-  return Object.values(cards).filter(c => { const at = c.due - GAPS[c.box - 1]; return at >= start && at <= now; }).length;
+  return Object.values(cards).filter(c => {
+    if (c.seen === undefined) return false;
+    const at = c.due - GAPS[c.box - 1];
+    return at >= start && at <= now;
+  }).length;
 }
+
+/** Words missed and not yet right again: box 1, put there by an answer (see answeredToday for why `seen`). */
+export const missed = (cards: Cards): number => Object.values(cards).filter(c => c.box === 1 && c.seen !== undefined).length;
 
 /** Words known (box 4 and up) and the share of the Quran's words they make up. */
 export function known(cards: Cards, counts: Record<string, number>): { words: number; share: number } {

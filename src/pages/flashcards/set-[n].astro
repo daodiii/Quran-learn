@@ -64,6 +64,7 @@ const ogImageURL = new URL('/images/og-default.jpg', Astro.site);
   <h1 class="h1">Set {n}</h1>
   <p class="dek">{cards.length} words that appear {fmt(total)} times in the Quran: {set.share}% of all its words.</p>
   <p class="fc-go"><a class="fc-btn primary" href={`/flashcards/review/?set=${n}`}>Start this set</a></p>
+  <p class="fc-groups">New words come five at a time: you see them first, then you are asked.</p>
 
   <ul class="fc-words">
     {cards.map((c) => (
