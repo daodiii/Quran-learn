@@ -73,6 +73,13 @@
 body:has([data-lx]) #cookie-banner {
   bottom: 5.6rem !important;
 }
+/* On a phone the notice is a strip: it sits on the bar (74 px high), with no room for a home indicator under it. */
+@media (max-width: 600px) {
+  body:has([data-lx]) #cookie-banner {
+    bottom: 4.625rem !important;
+    padding-bottom: 8px;
+  }
+}
 html:has([data-lx]) {
   scroll-padding-top: 5.5rem;
   scroll-padding-bottom: 6.5rem;
