@@ -413,3 +413,70 @@ two owner gates: the mockup pick after V1 and the merge in V14.
        An invisible joiner between letters broke words apart in WebKit, so a font setting does that job (`apart` in `flashcards-verb-text.ts`).
     7. Keyboard, touch at 390 px, 44 px and axe (`tests/flashcards-verbs.spec.ts`).
     8. Full Playwright run: 91 failures here, 90 on main. The extra one is an axe contrast check on a surah page, which passes alone on both.
+
+# Release 4: A sitting from start to end (the owner picked Home 2 and Meet 1 on 2026-12-29)
+
+Changes 1 to 5 of `docs/research/flashcards-review-2026-12-28/report.md`, as drawn in `docs/redesign/mockups/flashcards/flow.html` (notes.md,
+"Release 4"). Do the tasks in order, one commit each, on branch `feat/flashcards-flow`. Stop only at the owner's two open choices and at the merge.
+
+Not changed: the sets, the seven boxes and their waits, the saved progress (same keys, same fields), My words, the finder.
+
+- [ ] **F1: A missed word stays due, and what is ahead**
+  - A word in box 1 is due at once, so a missed word is still in today's review after a reload. One rule (`isDue`) for the review, both home
+    pages and the line on the site's home page. New counts made from the saved `box`, `due` and `seen` only: the week ahead, words being learned,
+    words answered today.
+  - Acceptance: unit tests for each. `GAPS` is unchanged. Every old schedule test passes with no edit.
+  - Verify: `npx tsx --test src/lib/flashcards-schedule.test.ts src/lib/flashcards-store.test.ts src/lib/flashcards-verb-store.test.ts`
+  - Files: `src/lib/flashcards-schedule.ts`, its test, `src/lib/flashcards-verb-store.ts`, `src/scripts/home.ts`. Size: S
+
+- [ ] **F2: The order of a sitting**
+  - A pure module: words from before first, then new words five at a time (meet five, then five questions). A missed word comes back three
+    questions later, until it is right once. It gives the count of words to go and the numbers for the end screen. The four answers come in a new
+    order on each try, and the right one never stays in its place.
+  - Acceptance: unit tests, with these cases: nothing due, only new words, a set of 20, a miss with fewer than three questions left, a miss on the
+    last card, two misses of one word. "Moved up" and "second try" add up to the words gone over.
+  - Verify: `npx tsx --test src/lib/flashcards-sitting.test.ts`
+  - Files: `src/lib/flashcards-sitting.ts`, its test, `package.json` (`test:site`). Size: M
+
+- [ ] **F3: The study view** (words, My words and verbs share it)
+  - The review pages have no site menu: a way back, "N words to go", the card, and one bar for Next word, Turn over, Not yet, I knew it and
+    Next card (fixed to the bottom on a phone). A new word is shown first (Meet 1); a verb form shows "How it is built" first. After a pick the
+    back takes the place of the four answers. A tap on a turn-over card turns it. On the back the Arabic stays beside the meaning. "Other forms
+    of this verb" opens with a tap.
+  - Acceptance: by keyboard alone and by touch at 390 px. These still hold: two tabs keep each other's answers, blocked storage still works,
+    only the needed files load, a second Space does not answer, Enter on a link does not skip the card, a reload keeps the daily limit, a verb
+    review leaves word progress alone. A missed word comes back in the same sitting and ends in box 2. The axe check passes.
+  - Verify: `npx playwright test tests/flashcards.spec.ts tests/flashcards-verbs.spec.ts --reporter=line` on a free `PLAYWRIGHT_PORT`
+  - Files: `src/scripts/flashcards-review-shell.ts`, `flashcards-review.ts`, `flashcards-verb-review.ts`, the two `review.astro` pages,
+    `src/styles/flashcards.css`, the two spec files. Depends on: F1, F2. Size: L
+
+- [ ] **F4: The end of a sitting**
+  - How many words, from before and new; how many moved up; the words that needed a second try; what comes next (seven days); known and being
+    learned, and what "known" means; one lesson that uses today's words. From a set page the second button stays "Back to Set N".
+  - Acceptance: the numbers in the first line add up. The messages for nothing due and for a file that did not load are still there.
+  - Files: the shell and the two review scripts, `flashcards.css`, the spec files. Depends on: F3. Size: M
+
+- [ ] **F5: Home pages (Home 2)**
+  - First visit: the Start block first and shorter, "Start at" behind "Used flashcards on another device?". Coming back: the bar first, as now,
+    then today, then the week ahead. New states: left unfinished, and how many words the next review has. The bar shows words being learned
+    with stripes and a label. The fill of the bar stays as it is (by words known in a stage) and sits in one function. The verb home gets the
+    same Start block, states and week.
+  - Acceptance: the order is the real order of the page, set before the first paint, tested with saved progress. Without JavaScript every set
+    can still be reached. 44 px targets on a phone.
+  - Files: `src/pages/flashcards/index.astro`, `verbs/index.astro`, `src/scripts/flashcards-home.ts`, `flashcards-verb-home.ts`,
+    `flashcards-common.ts`, `flashcards.css`, the spec files. Depends on: F1. Size: M
+
+- [ ] **F6: Set pages**
+  - A line that says new words come five at a time. On a verb set page, a key for the lines under the letters.
+  - Files: `src/pages/flashcards/set-[n].astro`, `verbs/set-[n].astro`, `flashcards.css`. Size: S
+
+- [ ] **F7: Everything fits, on five screen sizes**
+  - Playwright on the production build at 1440×900, 390×844, 390×660, 360×640 and 375×548: all four answers on the first screen for the word,
+    the look-alike word and the verb form with the longest answers of all sets; the bar never over an answer; no sideways scroll; targets 44 px.
+    Measure the real cookie notice against Start on a first visit at each size and write the numbers down.
+  - Files: `tests/flashcards-fit.spec.ts`. Depends on: F3, F5. Size: M
+
+- [ ] **F8: Release**
+  - All unit tests, the full Playwright run compared with the known failures on main, a review of the diff, a list of anything held.
+  - **The owner decides:** the cookie notice on phones (a short strip, and the shorter sentence), and whether the bar fills by share of the
+    Quran. **The owner approves the merge.** Tick V14 with this release.
