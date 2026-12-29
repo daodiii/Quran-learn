@@ -397,7 +397,7 @@ two owner gates: the mockup pick after V1 and the merge in V14.
 
 ## Phase 4: Release
 
-- [ ] **V14: Release**
+- [x] **V14: Release**
   - All unit tests, the full Playwright run compared with the known failures on main, the coloured letters in three browsers, a review of the diff, and a list of
     anything held. Then the pull request.
   - Acceptance: spec criteria 1–8 are met. **The owner approves the merge.** The live pages are checked after the deploy.
@@ -476,10 +476,11 @@ Not changed: the sets, the seven boxes and their waits, the saved progress (same
     Measure the real cookie notice against Start on a first visit at each size and write the numbers down.
   - Files: `tests/flashcards-fit.spec.ts`. Depends on: F3, F5. Size: M
 
-- [ ] **F8: Release**
+- [x] **F8: Release**
   - All unit tests, the full Playwright run compared with the known failures on main, a review of the diff, a list of anything held.
   - **The owner decides:** whether the bar fills by share of the Quran. **The owner approves the merge.** Tick V14 with this release.
   - The cookie notice on phones is the short strip the owner said yes to; numbers in `docs/redesign/mockups/flashcards/notes.md`.
+  - The owner approved the merge and the strip's short sentence on 2026-12-29.
   - Full Playwright run with the strip (at 79688de): 349 pass, 98 fail. 91 are every name on the list for main saved by the earlier session (the
     90 counted before, plus a surah contrast test that passes alone); the other 7 pass when run alone (the computer was in standby
     during the re-run). The three flashcards files gave 111 of 114 in one run; the other 3 (home line) pass alone and in the full run.
