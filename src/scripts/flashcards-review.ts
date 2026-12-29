@@ -3,7 +3,7 @@
 // audio comes later). The card itself (turning, keys, judging) is in flashcards-review-shell.ts.
 
 import * as store from '../lib/flashcards-store';
-import { session, startAt, cardType, known } from '../lib/flashcards-schedule';
+import { session, startAt, cardType, known, isDue } from '../lib/flashcards-schedule';
 import { choiceCard, setsToLoad, type Option } from '../lib/flashcards-choices';
 import { readList as readFinderWords } from '../lib/finder-saved';
 import { h, setsData, pct, plural } from './flashcards-common';
@@ -81,7 +81,7 @@ run(async () => {
   const all = session(state.cards, sets, now, { only });
   const s = mineOnly ? { due: [], fresh: [] } : all;
   current = only ?? all.set ?? sets.length;
-  const mine = only ? [] : Object.entries(state.myWords).filter(([, c]) => c.due <= now);
+  const mine = only ? [] : Object.entries(state.myWords).filter(([, c]) => isDue(c, now));
   // Load only the sets this review needs; the others stay empty lists.
   const load = setsToLoad([...s.due, ...s.fresh].map(setOf).filter(n => n > 0), current, sets.length);
   options = sets.map(() => []);

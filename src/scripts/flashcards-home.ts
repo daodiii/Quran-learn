@@ -3,7 +3,7 @@
 // progress saved on this device. A first visit keeps the page as built (Start Set 1, and "Start at" for learners from another device).
 
 import * as store from '../lib/flashcards-store';
-import { session, startAt, known } from '../lib/flashcards-schedule';
+import { session, startAt, known, isDue } from '../lib/flashcards-schedule';
 import { readList as readFinderWords } from '../lib/finder-saved';
 import { cardKeyForFinder } from '../lib/flashcards-keys';
 import { STAGES, stageOf } from '../lib/flashcards-stages';
@@ -82,7 +82,7 @@ function paint() {
 function renderToday() {
   if (!started) return; // first visit: the built page is already right
   const s = ses;
-  const mineDue = Object.values(state.myWords).filter(c => c.due <= now).length;
+  const mineDue = Object.values(state.myWords).filter(c => isDue(c, now)).length;
   const due = s.due.length + mineDue;
   const parts: string[] = [];
   if (due) parts.push(`${plural(due, 'word')} to go over`);
@@ -120,7 +120,7 @@ function renderMine() {
   const mine = Object.keys(state.myWords).length;
   const inSets = new Set(finderWords.map(w => cardKeyForFinder(w.k)).filter((k): k is string => !!k && setKeys.has(k))).size;
   if (!mine && !inSets && !moved.unmapped.length) return;
-  const due = Object.values(state.myWords).filter(c => c.due <= now).length;
+  const due = Object.values(state.myWords).filter(c => isDue(c, now)).length;
   const kids: (Node | string)[] = [h('h2', {}, 'My words')];
   if (mine) kids.push(h('p', {}, `${plural(mine, 'word')} you saved in the word finder. ${due ? `${due} due now.` : 'None due now.'}`),
     due ? h('a', { class: 'fc-btn', href: '/flashcards/review/?deck=mine' }, 'Go over My words') : '');
