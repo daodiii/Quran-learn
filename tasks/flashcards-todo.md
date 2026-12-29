@@ -470,7 +470,7 @@ Not changed: the sets, the seven boxes and their waits, the saved progress (same
   - A line that says new words come five at a time. On a verb set page, a key for the lines under the letters.
   - Files: `src/pages/flashcards/set-[n].astro`, `verbs/set-[n].astro`, `flashcards.css`. Size: S
 
-- [ ] **F7: Everything fits, on five screen sizes**
+- [x] **F7: Everything fits, on five screen sizes**
   - Playwright on the production build at 1440×900, 390×844, 390×660, 360×640 and 375×548: all four answers on the first screen for the word,
     the look-alike word and the verb form with the longest answers of all sets; the bar never over an answer; no sideways scroll; targets 44 px.
     Measure the real cookie notice against Start on a first visit at each size and write the numbers down.

@@ -123,3 +123,24 @@ iPhone, Safari, Firefox.
 **Picked by the owner, 2026-12-29: Home 2 (the bar first) and Meet 1 (one word per screen).** `flow-picks.html` (not in git) puts the two
 choices side by side. The first visit is the same in both: the Start block comes first. Built on branch `feat/flashcards-flow`, tasks F1 to F8
 in `tasks/flashcards-todo.md`. Still for the owner: the cookie notice on phones, and whether the bar fills by share of the Quran.
+
+**Measured on the built site, 2026-12-29** (`tests/flashcards-fit.spec.ts`, production build, headless Chrome, first visit, the same for
+the word home and the verb home). Start is a 48 px button at y 469 to 517 on a phone:
+
+| Screen | Cookie notice | Start covered |
+|---|---|---|
+| 1440×900 | y 736 to 874, bottom left | 0 of 48 px (Start is at y 428 to 476) |
+| 390×844 | y 695 to 830 | 0 of 48 px |
+| 390×660 | y 511 to 646 | 6 of 48 px |
+| 360×640 | y 491 to 626 | 26 of 48 px |
+| 375×548 | y 399 to 534 | 48 of 48 px, all of it |
+
+So the shorter Start block clears the notice on tall phones only. On short screens the notice (135 px high) still covers Start until the
+learner answers it. `CookieBanner.astro` is not changed: the notice is on every page of the site, so its size and wording are the owner's
+choice (a short strip at the bottom on phones would clear Start at all five sizes).
+
+The same test file checks the study view at the five sizes with the three wrong answers swapped for the longest answers in all the sets:
+all four answers are on the first screen, the bar is over none of them, nothing scrolls sideways, targets are 44 px. On a card whose front
+also holds a verse (every verb form, and look-alike words) the word and the verse now take their size from the height of the screen.
+Checked by hand as well at 360×720 (fits) and 320×568 (the look-alike word with the longest verse is 24 px over, the verb form with the
+longest verse 11 px over, with the longest answers; that size is not in the test). **Not checked:** WebKit, a real iPhone, Safari, Firefox.

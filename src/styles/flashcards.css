@@ -136,10 +136,10 @@ html:not(.js) .fc-stage+.fc-stage{margin-top:32px}
 }
 
 .fc-opts{display:grid;gap:.5rem;margin-top:12px}
-.fc-opt{display:flex;align-items:center;gap:.85rem;width:100%;min-height:52px;padding:.65rem 1rem;text-align:left;background:var(--surface);border:1.5px solid var(--line);border-radius:12px;cursor:pointer;transition:border-color .15s,background-color .15s}
+.fc-opt{display:flex;align-items:center;gap:.85rem;width:100%;min-height:52px;padding:.5rem 1rem;text-align:left;background:var(--surface);border:1.5px solid var(--line);border-radius:12px;cursor:pointer;transition:border-color .15s,background-color .15s}
 .fc-opt:hover{border-color:var(--line-2)}
 .fc-ol{display:grid;place-items:center;flex:none;width:2rem;height:2rem;border-radius:8px;background:var(--soft);border:1px solid var(--line);font-size:.85rem;font-weight:500;color:var(--muted)}
-.fc-ot{flex:1;font-size:1.05rem}
+.fc-ot{flex:1;font-size:1.05rem;line-height:1.3}
 
 .fc-det{display:grid;gap:1rem}
 .fc-det p{margin:0}
@@ -188,6 +188,12 @@ mark.fc-hit{background:var(--amber-tint);color:inherit;border-radius:6px;padding
   .sv-ask{flex:1 1 150px;max-height:330px;display:grid;align-content:center}
   .sv-ask .fc-word{font-size:clamp(3.6rem,17vw,4.4rem)}
   .fc-face{padding:16px}
+  /* A front that also holds a verse (every verb form, and look-alike words) has less room for its four answers:
+     its sizes follow the height of the screen, so the answers stay on the first screen. */
+  .sv-ask:has(.fc-ayah){padding:12px 14px}
+  .sv-ask:has(.fc-ayah) .sv-front{gap:clamp(2px,.8vh,8px)}
+  .sv-ask:has(.fc-ayah) .fc-word{font-size:clamp(2.6rem,7.4vh,4.4rem);line-height:1.3}
+  .sv-ask:has(.fc-ayah) .fc-ayah-ar{font-size:clamp(1.3rem,3.1vh,1.5rem);line-height:1.6}
   .sv-bar{position:fixed;left:0;right:0;padding:10px 20px calc(12px + env(safe-area-inset-bottom));background:var(--page);border-top:1px solid var(--edge)}
   .fc-vtop>.ar{font-size:2.2rem}
   .fc-det-m{font-size:1.45rem}
@@ -201,7 +207,7 @@ mark.fc-hit{background:var(--amber-tint);color:inherit;border-radius:6px;padding
   .sv-front{gap:2px}
   .sv-front .fc-ayah-ar{font-size:1.3rem;line-height:1.6}
   .fc-opts{margin-top:8px;gap:.35rem}
-  .fc-opt{min-height:48px}
+  .fc-opt{min-height:48px;padding:.4rem .9rem}
   .fc-prog{margin-bottom:8px}
 }
 /* Other forms of a verb, behind one tap. */
@@ -218,7 +224,7 @@ mark.fc-hit{background:var(--amber-tint);color:inherit;border-radius:6px;padding
 .fc-done h2{margin:0;font-size:1.1rem;font-weight:500}
 .fc-done section{display:grid;gap:2px}
 .fc-done .fc-week{margin-top:0}
-.fc-done a:not(.fc-btn){color:var(--accent)}
+.fc-done a:not(.fc-btn){display:inline-flex;align-items:center;min-height:44px;color:var(--accent)}
 .sv-list{list-style:none;margin:8px 0 0;padding:0;border-top:1px solid var(--line)}
 .sv-list li{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:2px 16px;padding:10px 2px;border-bottom:1px solid var(--line)}
 .sv-list .ar{grid-column:2;grid-row:1/span 2;font-size:2rem;line-height:1.5}
